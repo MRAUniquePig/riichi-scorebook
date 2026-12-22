@@ -1,0 +1,29 @@
+// 离线脚本测试：用假的 caches / fetch 跑 sw.js，看联网取新、断网用旧、换版清旧
+// node test/sw.mjs 网页版所在的文件夹
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import assert from 'node:assert/strict';
+const dir = process.argv[2] || 'docs', O = 'https://x.github.io', B = O + '/riichi/';
+const store = new Map(), key = q => new URL(typeof q == 'string' ? q : q.url, B).href;
+class Cache { constructor() { this.m = new Map() } async match(q) { return this.m.get(key(q))?.clone() } async put(q, r) { this.m.set(key(q), r) } async addAll(l) { for (const f of l) { const r = await net(new URL(f, B).href); if (!r.ok) throw new Error('装不上 ' + f); this.m.set(key(f), r) } } }
+const caches = { async open(n) { if (!store.has(n)) store.set(n, new Cache()); return store.get(n) }, async keys() { return [...store.keys()] }, async delete(n) { return store.delete(n) }, async match(q) { for (const c of store.values()) { const r = await c.match(q); if (r) return r } } };
+let online = true, tag = '', hits = [];
+const net = async q => { const u = new URL(key(q)); hits.push(u.href); if (!online) throw new TypeError('断网'); if (u.origin != O) return new Response('字体'); const f = path.join(dir, u.pathname.slice('/riichi/'.length) || 'index.html'); return fs.existsSync(f) ? new Response(fs.readFileSync(f).toString('latin1') + tag) : new Response('', { status: 404 }) };
+const load = src => { const on = {}, self = { addEventListener: (k, f) => on[k] = f, skipWaiting: async () => {}, clients: { claim: async () => {} } }; vm.runInNewContext(src, { self, caches, fetch: net, location: new URL(B + 'sw.js'), URL, Promise, setTimeout, console }); return on };
+const wait = async (f, e = {}) => { let p; f({ ...e, waitUntil: x => p = x, respondWith: x => p = x }); return p };
+const get = (on, u, mode = 'no-cors', method = 'GET') => wait(on.fetch, { request: { url: new URL(u, B).href, mode, method } });
+
+const src = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), css = html.match(/tiles\.css\?v=\w+/)[0];
+assert(!/@@/.test(src + html), '还有没换掉的占位符'); assert(src.includes(css), '离线清单里的 tiles.css 版本要和页面一致');
+let on = load(src); await wait(on.install); await wait(on.activate); assert.equal(store.size, 1);
+// 联网：页面取最新的，贴图走缓存
+tag = '<!--新-->'; assert.match(await (await get(on, './?demo', 'navigate')).text(), /<!--新-->$/);
+hits = []; assert.equal((await get(on, css)).status, 200); assert.equal(hits.length, 0, '贴图不该再下载');
+await (await get(on, 'https://fonts.googleapis.com/css2?x')).text(); await new Promise(z => setTimeout(z, 20));
+// 断网：页面、贴图、演示、字体都还在，页面用的是上次存下的最新一份
+online = false; assert.match(await (await get(on, './', 'navigate')).text(), /<!--新-->$/); assert.match(await (await get(on, './?demo', 'navigate')).text(), /日麻|æ/);
+for (const f of [css, 'demo.js', 'manifest.webmanifest', 'icon-192.png', 'https://fonts.googleapis.com/css2?x']) assert.equal((await get(on, f)).status, 200, f);
+// 提交类请求不拦
+assert.equal(await get(on, './', 'cors', 'POST'), undefined);
+// 换版：旧缓存清掉，字体留着
+online = true; on = load(src.replace(/P\+'\w+', FILES/, "P+'next', FILES")); await wait(on.install); await wait(on.activate); assert.deepEqual([...store.keys()].sort(), ['riichi-scorebook-fonts', 'riichi-scorebook-next']);
+for (const f of JSON.parse(fs.readFileSync(path.join(dir, 'manifest.webmanifest'), 'utf8')).icons.map(i => i.src).concat('apple-touch-icon.png', 'cover.jpg', '.nojekyll')) assert(fs.existsSync(path.join(dir, f)), '缺 ' + f);
+console.log('离线 ok：联网取新，断网可开，换版清旧');

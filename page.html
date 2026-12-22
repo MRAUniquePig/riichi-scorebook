@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日麻战绩本</title>
+<meta name="claude:search" content="日麻（立直麻将）记分与战绩平台：在牌桌上点座位逐局记录立直、荣和、自摸和流局，自动算点、顺位和马点，也可以只录最终点数。带逆转条件、役种统计、按天的成绩表、排行榜、累计得分曲线、个人数据和战绩图，支持四麻和三麻，多台手机同步记同一桌。青绿牌桌配经典日麻牌面。Riichi mahjong score tracker and league table.">
+@@HEAD@@
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<header><div class="in"><div class="bar"><h1><a href="#play">日麻战绩本</a></h1><nav aria-label="主导航"><a href="#play"><span class="tl"><i class="tE"></i></span>对局</a><a href="#rank"><span class="tl"><i class="t1m"></i></span>排行</a><a href="#log"><span class="tl"><i class="tC"></i></span>记录</a><a href="#rules"><span class="tl"><i class="t1p"></i></span>设置</a></nav><button id="inv" data-a="inv" data-on>邀请朋友</button></div><div id="band"></div></div></header>
+<div class="sheet"><main id="app" class="in"><p class="dim">正在读取战绩…</p></main></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script id="core">
+@@CORE@@
+</script>
+<script>
+@@UI@@
+</script>
+</body>
+</html>

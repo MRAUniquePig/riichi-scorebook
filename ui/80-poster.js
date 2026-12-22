@@ -1,0 +1,64 @@
+/* ---------- 战绩图：发到群里的那张图。单场、单日、排行三种构图，都直接画在台布上 ---------- */
+const tileImg=c=>new Promise(r=>{const e=document.createElement('i');e.className='t'+c;document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
+const PC={w:'#fff',d:'#c4e2dd',f:'#c4e2dd',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
+// 画笔：先按最高的画布画，最后裁到实际用掉的高度
+async function pen(H,serif){
+  const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Noto Serif SC","Songti SC","Noto Serif CJK SC",'+F;
+  try{await Promise.all([document.fonts.load('900 60px "Noto Serif SC"','日麻战绩本0123456789月日周'+serif),document.fonts.load('600 60px "Barlow Semi Condensed"','0')])}catch{}
+  const im={};await Promise.all([1,2,3,4,5,6,7,8,9].map(async i=>im[i]=await tileImg(i+'m')));const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
+  const c=document.createElement('canvas');c.width=PW;c.height=H;const x=c.getContext('2d');
+  const bg=x.createRadialGradient(PW*.22,-80,0,PW*.22,-80,Math.max(1200,H*1.02));bg.addColorStop(0,'#1a9a91');bg.addColorStop(.46,'#0c6a68');bg.addColorStop(1,'#053f44');x.fillStyle=bg;x.fillRect(0,0,PW,H);if(felt){x.fillStyle=x.createPattern(felt,'repeat');x.fillRect(0,0,PW,H)}x.textBaseline='alphabetic';
+  const font=(k,s)=>x.font=k=='n'?`600 ${s}px ${NF}`:k=='s'?`900 ${s}px ${SF}`:k=='b'?`600 ${s}px ${F}`:`400 ${s}px ${F}`;
+  const p={c,x,wid:(t,k,s)=>{font(k,s);return x.measureText(t).width},
+    // 写字：太长先缩小，再不行就截断。al 为 r 时 X 是右边界。返回实际宽度
+    t:(t,X,Y,k,s,{f=PC.w,mw=1e4,min=s*.62,al='l'}={})=>{t=String(t);font(k,s);while(s>min&&x.measureText(t).width>mw)font(k,s-=2);if(x.measureText(t).width>mw){const a=[...t];while(a.length>1&&x.measureText(a.join('')+'…').width>mw)a.pop();t=a.join('')+'…'}x.fillStyle=f;x.textAlign=al=='r'?'right':'left';x.fillText(t,X,Y);const w=x.measureText(t).width;x.textAlign='left';return w},
+    line:(Y,a=PX,b=PW-PX)=>{x.fillStyle=PC.l;x.fillRect(a,Y,b-a,2)},
+    // 一张牌：象牙正面、侧边、朱红牌背，影子落在右下（光从左上来）
+    tile:(k,X,Y,w,rot=0)=>{const m=im[k],h=w*1.34,r=w*.14,box=(a,b,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};x.save();x.translate(X+w/2,Y+h/2);x.rotate(rot*Math.PI/180);x.translate(-w/2,-h/2);
+      x.save();x.shadowColor='#00201fa6';x.shadowBlur=w*.26;x.shadowOffsetX=w*.07;x.shadowOffsetY=w*.14;box(0,w*.11,'#c63d1f');x.restore();box(0,w*.11,'#d9492a');box(0,w*.05,'#dcd5c1');box(0,0,'#fbf8ef');if(m){x.clip();x.imageSmoothingQuality='high';x.drawImage(m,0,0,w,h)}x.restore()},
+    foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+96},
+    // 几项亮点：小标题、局名或名字、右边一个大数，下面一行说明
+    facts:(Y,l)=>{for(const[h,m,v,d,k='s']of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});Y+=186}return Y}};
+  return p}
+function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW;c.height=Math.round(H);c.getContext('2d').drawImage(p.c,0,0);
+  return new Promise(r=>c.toBlob(b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);shot={b,u:URL.createObjectURL(b),n:name+'.jpg'};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="height:auto" alt="${esc(title)}的战绩图"><p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p><div class="row">${dls?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${dls?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92))}
+/* 单场：一位的牌和点数最大，往下是各家怎么算的、点数怎么走的、关键的一局 */
+async function pGame(g){
+  const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),h=g.rounds?.length>1?replay(g).h:null,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'东南西北一二三四局本场'),{x}=p;let y=112;
+  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmn(g.ts)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
+  p.tile(1,PX+6,y+66,238,-5);const X=390,mw=PW-X-PX;
+  p.t(N(w),X,y+126,'b',74,{mw});p.t(nf(g.final[w]),X-6,y+306,'n',206,{mw});const a=p.t(sg(s.pt[w]),X,y+388,'n',66);p.t(P[w],X+a+26,y+384,'t',27,{f:PC.d,mw:mw-a-26,min:20});
+  y+=442;for(const i of o.slice(1)){p.line(y);p.tile(s.rank[i],PX,y+24,64);const c=PW-PX-176,pw=p.t(nf(g.final[i]),c,y+84,'n',64,{al:'r',f:g.final[i]<0?PC.n:PC.w});p.t(sg(s.pt[i]),PW-PX,y+82,'n',50,{al:'r',f:PC.d});const m=c-pw-34-(PX+96);p.t(N(i),PX+96,y+64,'b',42,{mw:m});p.t(P[i],PX+96,y+104,'t',25,{f:PC.f,mw:m,min:20});y+=134}
+  if(h){p.line(y);const T0=y+44,B=y+332,R=PW-PX-150,v=g.seats.map((_,i)=>[g.rule.start,...h.map(q=>q.st.sc[i])]),A=v.flat(),lo=Math.min(...A),hi=Math.max(...A),L=v[0].length-1,Xc=i=>PX+(R-PX)*i/L,Yc=q=>B-(B-T0)*(q-lo)/((hi-lo)||1);
+    x.setLineDash([3,9]);x.strokeStyle='#ffffff52';x.lineWidth=2;x.beginPath();x.moveTo(PX,Yc(g.rule.start));x.lineTo(R,Yc(g.rule.start));x.stroke();x.setLineDash([]);x.lineJoin=x.lineCap='round';
+    const C=['#fff','#a9dcd4','#7fbab3','#ef8a6c'],lab=o.map((i,j)=>({i,j:j==g.mode-1?3:j,y:Yc(v[i].at(-1))})).sort((a,b)=>a.y-b.y);lab.forEach((l,q)=>{l.t=q?Math.max(l.y,lab[q-1].t+36):l.y});for(let q=lab.length-1,m=B+16;q>=0;q--){lab[q].t=Math.min(lab[q].t,m);m=lab[q].t-36}
+    for(const l of[...lab].sort((a,b)=>b.j-a.j)){x.strokeStyle=C[l.j];x.lineWidth=l.j?4:8;x.beginPath();v[l.i].forEach((q,n)=>x[n?'lineTo':'moveTo'](Xc(n),Yc(q)));x.stroke();x.fillStyle=C[l.j];x.beginPath();x.arc(R,l.y,l.j?7:11,0,7);x.fill();p.t(N(l.i),R+26,l.t+10,l.j?'t':'b',28,{f:C[l.j],mw:PW-PX-R-26,min:24})}
+    if(k?.turn){const q=k.turn.i+1;x.fillStyle='#0a5a59';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(Xc(q),Yc(v[w][q]),12,0,7);x.fill();x.stroke()}y+=376}
+  const f=[];if(k?.big){const b=k.big,q=b.q.w;f.push(['最大和牌',b.k,nf(b.q.pts),bigTxt(g,b)+'，'+[hlx(q,g.rule),...(q.yaku||[])].join('、')])}
+  if(k?.turn)f.push([k.turn.last?'最后一局逆转':'抢下一位',k.turn.k,Y=>{const R=PW-PX,a=R-216;p.tile(k.turn.from,a,Y+33,60);p.tile(1,R-78,Y+20,76);x.strokeStyle=PC.d;x.lineWidth=4;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a+82,Y+75);x.lineTo(a+118,Y+75);x.moveTo(a+108,Y+65);x.lineTo(a+118,Y+75);x.lineTo(a+108,Y+85);x.stroke();return 216},turnTxt(g,k,1)]);else if(k?.led)f.push(['一路领先',k.led.k,'',`${N(w)} 从这一局起没有让出过一位`]);
+  y=p.facts(y,f);return out(p,p.foot(y,ruleTxt(g.rule)),d+' '+kind(g),'战绩-'+day(g.ts))}
+/* 单日：一人一行，每场的顺位排成一条牌河 */
+async function pDay(k,gs){
+  if(!gs.length)return;const R=gs.map(g=>settle(g.final,g.rule)),P=Object.create(null);gs.forEach((g,j)=>g.seats.forEach((q,i)=>{const e=P[q]??={pt:0,r:Array(gs.length).fill(0),w:0};e.pt+=R[j].pt[i];e.r[j]=R[j].rank[i];if(R[j].rank[i]==1)e.w++}));
+  const l=Object.entries(P).sort((a,b)=>b[1].pt-a[1].pt),n=gs.length,per=n<=10?n:Math.ceil(n/Math.ceil(n/10)),rows=Math.ceil(n/per),p=await pen(900+l.length*(150+rows*80)+800,'东南西北一二三四局本场'),[dd,wk]=dn(k).split(' ');let y=134;
+  const a=p.t(dd,PX,y,'s',76);p.t(`${wk||''}　${n} 场`,PX+a+28,y,'t',34,{f:PC.d});
+  const[w0,q0]=l[0],tw=n<=3?124:Math.min(124,(PW-2*PX)/Math.min(n,7)-14),pr=Math.max(1,Math.floor((PW-2*PX+14)/(tw+14)));
+  y+=54;const mine=q0.r.filter(Boolean),info=`${mine.length} 场，一位 ${q0.w} 次`,big=(a,b,k,w)=>p.wid(nm(w0),'b',k)+p.wid(sg(q0.pt),'n',a)+36>w?b:a;if(mine.length<3){const X=PX+mine.length*152+24,nw=p.t(sg(q0.pt),PW-PX,y+158,'n',big(150,112,60,PW-PX-X),{al:'r'});mine.forEach((r,i)=>p.tile(r,PX+i*152,y+12,132));p.t(nm(w0),X,y+100,'b',70,{mw:PW-PX-X-nw-36,min:36});p.t(info,X,y+152,'t',30,{f:PC.d});y+=246}else{const ns=big(190,136,70,PW-2*PX),nw=p.wid(sg(q0.pt),'n',ns);p.t(nm(w0),PX,y+104,'b',82,{mw:PW-2*PX-nw-50,min:44});p.t(info,PX,y+158,'t',31,{f:PC.d});p.t(sg(q0.pt),PW-PX,y+158,'n',ns,{al:'r'});y+=206;
+  mine.forEach((r,i)=>p.tile(r,PX+(i%pr)*(tw+14),y+Math.floor(i/pr)*(tw*1.34+30),tw));y+=Math.ceil(mine.length/pr)*(tw*1.34+30)+30}
+  const x1=PW-PX-190,cw=Math.min(74,(x1-PX-250)/per),x0=x1-per*cw,t=Math.min(52,cw-8),rh=t*1.34+16;
+  for(const[id,q]of l.slice(1)){p.line(y);const H=Math.max(112,rows*rh+36),m=y+H/2;p.t(nm(id),PX,m+15,'b',42,{mw:x0-PX-24});p.t(sg(q.pt),PW-PX,m+22,'n',62,{al:'r',f:q.pt<0?PC.n:PC.w});
+    q.r.forEach((r,i)=>{const X=x0+(i%per)*cw,Y=m-(rows*rh)/2+Math.floor(i/per)*rh+5;if(r)p.tile(r,X,Y,t);else{p.x.fillStyle='#ffffff14';p.x.beginPath();p.x.roundRect(X,Y,t,t*1.34,t*.14);p.x.fill()}});y+=H}
+  const B=bests(gs),f=[],G=id=>gs.find(g=>g.id==id);
+  if(B.hand){const g=G(B.hand.g),b=keyR(g).big;f.push([B.hand.w.han>=13?'役满':'最大和牌',nm(B.hand.id),nf(B.hand.v),`${hm(g.ts)} 那场 ${b.k}，${[hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')}`,'b'])}
+  if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${hm(G(B.back.g).ts)} 那场一度落后，还是拿下了一位`,'b']);
+  if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${hm(G(B.lo.g).ts)} 那场的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${hm(G(B.hi.g).ts)} 那场的终局点数`,'b']);
+  y=p.facts(y,f);return out(p,p.foot(y),dn(k),'战绩-'+k)}
+/* 排行：rows 每项 {r 名次,t 名字,s 说明,v 数值,neg,d 各顺位次数} */
+async function poster(title,sub,rows,name){
+  const p=await pen(520+rows.length*176+260,title),{x}=p,mx=Math.max(1,...rows.map(r=>r.d?.length||0));let y=134;p.t(title,PX,y,'s',76,{mw:PW-2*PX});p.t(sub,PX,y+58,'t',32,{f:PC.d,mw:PW-2*PX});y+=104;
+  const bar=(d,X,Y,w,h)=>{const n=d.reduce((a,b)=>a+b,0)||1,C=['#fff','#9fd6cd','#5d9f98','#ef6a48'],l=d.map((v,i)=>[v,C[i==d.length-1?3:i]]).filter(q=>q[0]),W=w-(l.length-1)*4;x.save();x.beginPath();x.roundRect(X,Y,w,h,h/2);x.clip();let a=X;for(const[v,c]of l){x.fillStyle=c;x.fillRect(a,Y,W*v/n,h);a+=W*v/n+4}x.restore()};
+  rows.forEach((r,i)=>{const top=!i,H=top?286:166,w=top?150:78,X=PX+(top?192:112),m=y+(top?118:70);if(i)p.line(y);if(r.r<10)p.tile(r.r,PX+(top?4:0),y+(top?34:26),w,top?-4:0);else p.t(r.r,PX+18,y+96,'n',52,{f:PC.d});
+    const vw=p.t(r.v,PW-PX,m+(top?26:12),'n',top?132:68,{al:'r',f:r.neg?PC.n:PC.w});p.t(r.t,X,m-(top?12:8),'b',top?64:42,{mw:PW-PX-X-vw-36});if(r.s)p.t(r.s,X,m+(top?36:30),'t',top?30:26,{f:PC.d,mw:PW-PX-X-vw-36});if(r.d)bar(r.d,X,m+(top?72:52),PW-PX-X,top?20:14);y+=H});
+  if(rows[0]?.d){p.line(y);let X=PX;['#fff','#9fd6cd','#5d9f98','#ef6a48'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
+  return out(p,p.foot(y),title,name)}
+const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${{all:'全部时间',today:'今天',month:'本月',year:'今年'}[S.ft]}，${filt().length} 场`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};

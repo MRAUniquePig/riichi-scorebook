@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""拼出 dist/index.html（正式页）和 dist/t/index.html（带模拟数据的测试页），然后跑算分测试。用法：python3 build.py"""
+import glob,os,re,shutil,subprocess,time
+D=os.path.dirname(os.path.abspath(__file__));os.chdir(D);r=lambda f:open(f).read().rstrip('\n')
+J=lambda g:'\n'.join(r(f) for f in sorted(glob.glob(g)))
+h0=r('page.html').replace('@@CSS@@',J('css/*.css')).replace('@@CORE@@',r('core.js')).replace('@@UI@@',J('ui/*.js'))+'\n';h=h0.replace('@@HEAD@@','<link rel="stylesheet" href="tiles.css">')
+os.makedirs('dist/t',exist_ok=True);open('dist/index.html','w').write(h)
+for f in('tiles.css','server.mjs'):shutil.copy(f,'dist/')
+i=h.index('</script>',h.index('<script id="core">'))+9
+open('dist/t/index.html','w').write(h[:i]+r('test/mock.html')+f'<script src="seed.js?{time.time()}"></script>'+h[i:])
+for f in('tiles.css','test/seed.js','test/sweep.html'):shutil.copy(f,'dist/t/')
+js=[m for m in re.findall(r'<script(?: id="core")?>(.*?)</script>',h,re.S)];open('dist/check.js','w').write('\n'.join(js));subprocess.run(['node','--check','dist/check.js'],check=True)
+subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test/yaku.js'],check=True);print(len(h.encode()),'字节')
+# GitHub Pages 版：多了图标、离线和演示数据
+import hashlib;W='docs/';os.makedirs(W,exist_ok=True);H=lambda b:hashlib.sha256(b).hexdigest()[:10];rb=lambda f:open(f,'rb').read()
+tv=H(rb('tiles.css'));site=os.environ.get('SITE','https://mrauniquepig.github.io/riichi-scorebook').rstrip('/');w=re.sub(r'<meta name="claude:search"[^>]*>\n','',h0).replace('@@HEAD@@',r('web/head.html').replace('@@TV@@',tv).replace('@@SITE@@',site+'/' if site else ''))
+open(W+'index.html','w').write(w);ver=H(w.encode()+rb('web/demo.js')+rb('web/sw.js'))
+for f in('demo.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','cover.jpg'):
+    if os.path.exists('web/'+f):shutil.copy('web/'+f,W)
+shutil.copy('tiles.css',W);open(W+'sw.js','w').write(r('web/sw.js').replace('@@VER@@',ver).replace('@@TV@@',tv)+'\n');open(W+'.nojekyll','w').close()
+for f in('web/demo.js','docs/sw.js'):subprocess.run(['node','--check',f],check=True)

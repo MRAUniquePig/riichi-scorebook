@@ -1,0 +1,52 @@
+// 服务端测试：用临时目录和随机端口，不碰真实数据
+import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert';import http from 'node:http';
+const SRC=new URL('../dist/server.mjs',import.meta.url).pathname,dir=fs.mkdtempSync(path.join(os.tmpdir(),'rs-'));
+const boot=(args=[])=>new Promise((ok,no)=>{const c=spawn('node',[SRC,...args],{env:{...process.env,PORT:'0',DATA_DIR:dir}});let o='';c.stdout.on('data',b=>{o+=b;const m=o.match(/http:\/\/localhost:\d+\/t\/[\w-]+\//);if(m&&o.includes('数据保存'))ok({c,u:m[0],o})});c.stderr.on('data',b=>o+=b);c.on('exit',()=>no(new Error(o)))});
+const stop=s=>new Promise(r=>{s.c.on('exit',r);s.c.kill('SIGTERM')});
+let S=await boot();
+const post=(k,b,h={})=>fetch(S.u+'api/doc/'+k,{method:'POST',headers:{'content-type':'application/json',...h},body:typeof b=='string'?b:JSON.stringify(b)}).then(async r=>({s:r.status,...await r.json()}));
+const listen=()=>{const ev=[],ac=new AbortController;fetch(S.u+'api/live',{signal:ac.signal}).then(async r=>{let b='';for await(const c of r.body){b+=Buffer.from(c).toString();let i;while((i=b.indexOf('\n\n'))>=0){const t=b.slice(0,i);b=b.slice(i+2);const m=t.match(/^event: (\w+)\ndata: (.*)$/s);if(m)ev.push([m[1],JSON.parse(m[2])])}}}).catch(()=>{});return{ev,close:()=>ac.abort()}};
+const until=async f=>{for(let i=0;i<200;i++){if(f())return;await new Promise(r=>setTimeout(r,10))}throw Error('等不到：'+f)};
+const G={mode:4,len:'south',rule:{start:25000,ret:30000,uma:[30,10,-10,-30]},seats:['a','b','c','d'],rounds:[],ts:1,status:'live',note:''};
+try{
+  // 页面和错误的链接
+  let r=await fetch(S.u);assert.equal(r.status,200);assert.match(await r.text(),/日麻战绩本/);assert.match(r.headers.get('referrer-policy'),/no-referrer/);
+  assert.equal((await fetch(S.u+'tiles.css',{headers:{'if-none-match':(await fetch(S.u+'tiles.css')).headers.get('etag')}})).status,304);
+  const O=new URL(S.u).origin;for(const p of['/','/t/','/t/wrongkey99/','/t/wrongkey99/api/live','/data/scorebook.json','/server.mjs'])assert.equal((await fetch(O+p)).status,404,p);
+  for(const p of['server.mjs','data/link-key.txt','..%2fserver.mjs','api/doc/games/x'])assert.equal((await fetch(S.u+p)).status,404,p);
+  // 实时推送
+  const A=listen(),B=listen();await until(()=>A.ev.some(e=>e[0]=='all')&&B.ev.some(e=>e[0]=='all'));
+  await until(()=>A.ev.some(e=>e[0]=='ping'&&e[1]==2));
+  let p=await post('players/a',{op:'set',base:0,data:{name:'小林',ts:1}});assert.equal(p.s,200);
+  await until(()=>B.ev.some(e=>e[0]=='doc'&&e[1].k=='players/a'&&e[1].d.name=='小林'));
+  // 两台手机同时记同一局：只有一个成功，另一个拿到最新内容
+  let g=await post('games/g1',{op:'set',base:0,data:G});assert.equal(g.s,200);
+  const two=await Promise.all([1,2].map(n=>post('games/g1',{op:'set',base:g.v,data:{...G,rounds:[{type:'abort',n}]}})));
+  assert.deepEqual(two.map(x=>x.s).sort(),[200,409]);const lose=two.find(x=>x.s==409),win=two.find(x=>x.s==200);assert.equal(lose.d.rounds.length,1);assert.equal(lose.v,win.v);
+  // 30 台同时抢：正好一个成功
+  const many=await Promise.all([...Array(30)].map((_,n)=>post('games/g1',{op:'set',base:win.v,data:{...G,rounds:[{type:'abort'},{type:'abort',n}]}})));assert.equal(many.filter(x=>x.s==200).length,1);
+  // 立直标记的局部更新不会丢掉已记的局
+  let v=many.find(x=>x.s==200).v,q=await post('games/g1',{op:'update',base:v,data:{ri:[2]}});assert.equal(q.s,200);
+  await until(()=>A.ev.some(e=>e[0]=='doc'&&e[1].v==q.v&&e[1].d.ri[0]==2&&e[1].d.rounds.length==2));
+  // 坏内容
+  for(const[k,b]of[['games/x',{op:'set',base:0,data:{...G,mode:5}}],['games/x',{op:'set',base:0,data:{...G,seats:['a']}}],['games/x',{op:'set',base:0,data:{...G,status:'done'}}],['players/x',{op:'set',base:0,data:{name:''}}],['players/x',{op:'set',base:0,data:[]}],['settings/zz',{op:'set',base:0,data:{}}],['players/x',{op:'nope',base:0,data:{name:'a'}}],['players/x','{坏']])assert.equal((await post(k,b)).s,400,JSON.stringify(b).slice(0,60));
+  const W={type:'ron',riichi:[0],loser:1,w:[{p:0,han:3,fu:40,yaku:['立直'],dora:1}],note:''},one=r=>({op:'set',base:0,data:{...G,rounds:[r]}});
+  for(const r of[{type:'ron'},{...W,loser:0},{...W,loser:9},{...W,riichi:[7]},{...W,w:[{p:0,han:'3',fu:40}]},{...W,w:[{p:0,han:3,fu:'<img src=x>'}]},{...W,w:[{p:0,han:3,fu:30,dora:'<b>'}]},{...W,w:[{p:0,han:3,fu:30,yaku:[{}]}]},{type:'adj',d:[1,2]},{type:'adj',d:['1','0','0','-1']},{type:'chombo'},{type:'zzz'},null])assert.equal((await post('games/bad',one(r))).s,400,JSON.stringify(r));
+  assert.equal((await post('games/x',{op:'set',base:0,data:{...G,ri:[9]}})).s,400);assert.equal((await post('settings/main',{op:'set',base:0,data:{r4:{uma:null}}})).s,400);
+  for(const[i,r]of[W,{type:'tsumo',riichi:[],w:[{p:2,han:13,fu:30}],note:'x'},{type:'draw',riichi:[1],tenpai:[1,2],nagashi:[]},{type:'abort',riichi:[]},{type:'chombo',riichi:[],p:3,ri0:[1]},{type:'adj',riichi:[],d:[1000,-1000,0,0]}].entries())assert.equal((await post('games/ok'+i,one(r))).s,200,JSON.stringify(r));
+  assert.equal((await post('players/x','null')).s,400);assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{origin:'null'})).s,403);
+  assert.equal(await new Promise((ok,no)=>{const u=new URL(S.u);http.get({host:u.hostname,port:u.port,path:'//'},r=>{r.resume();ok(r.statusCode)}).on('error',no)}),404);
+  assert.equal((await post('nope/x',{op:'set',data:{}})).s,404);assert.equal((await post('players/__proto__',{op:'set',base:0,data:{name:'p',ts:1}})).s,200);assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{origin:'https://evil.example'})).s,403);
+  assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{'content-type':'text/plain'})).s,415);
+  await post('players/x',{op:'set',base:0,data:{name:'a',z:'x'.repeat(70000)}}).then(x=>assert.equal(x.s,413),()=>{});
+  // 删除留底
+  const d=await post('players/a',{op:'delete',base:p.v});assert.equal(d.s,200);assert.match(fs.readFileSync(path.join(dir,'deleted.jsonl'),'utf8'),/小林/);
+  // 重启后数据还在、链接不变；换链接后旧的失效、数据还在
+  const old=S.u;A.close();B.close();await stop(S);S=await boot();assert.equal(new URL(S.u).pathname,new URL(old).pathname);
+  let C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.equal(C.ev.find(e=>e[0]=='all')[1]['games/g1'].d.rounds.length,2);C.close();await stop(S);
+  S=await boot(['--new-link']);assert.notEqual(new URL(S.u).pathname,new URL(old).pathname);assert.equal((await fetch(new URL(new URL(old).pathname,S.u))).status,404);
+  C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.ok(C.ev.find(e=>e[0]=='all')[1]['games/g1']);C.close();await stop(S);
+  // 数据文件坏了要拒绝启动，不能覆盖
+  fs.writeFileSync(path.join(dir,'scorebook.json'),'{坏');await assert.rejects(boot());assert.equal(fs.readFileSync(path.join(dir,'scorebook.json'),'utf8'),'{坏');
+  console.log('server ok');
+}catch(e){console.error(e);process.exitCode=1}finally{try{S.c.kill('SIGKILL')}catch{}fs.rmSync(dir,{recursive:true,force:true})}

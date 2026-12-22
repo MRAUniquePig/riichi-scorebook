@@ -1,0 +1,86 @@
+{
+const $=s=>document.querySelector(s),app=$('#app'),band=$('#band');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+x.toFixed(d);return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
+// 全角数字、各种负号都认
+const nz=x=>String(x??'').normalize('NFKC').replace(/[−–—]/g,'-');
+const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—',av=(a,b,d=0)=>b?(a/b).toFixed(d):'—';
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=x=>String(x).padStart(2,'0'),day=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// 零点到五点算前一天的牌局，时间前面写明“深夜”
+const hmn=t=>(new Date(t).getHours()<5?'深夜 ':'')+hm(t);
+const CUT=5*36e5,dkey=t=>day(t-CUT); // 凌晨 5 点前算前一天，一晚的牌局不会被拆开
+const dn=k=>{const[y,m,d]=k.split('-').map(Number),w='日一二三四五六'[new Date(y,m-1,d).getDay()];return`${y==new Date().getFullYear()?'':y+'年'}${m}月${d}日 周${w}`};
+// 网页字体异步加载，只取用到的字；加载不到就用系统字体
+for(const q of ['Noto+Serif+SC:wght@900&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
+// 麻将牌：图案在 tiles.css，代码 1m–9m 1p–9p 1s–9s、E S W N（风）、P F C（白发中）
+const T=c=>`<span class="tl"><i class="t${c}"></i></span>`,wind=i=>T('ESWN'[i]),BK='<span class="tl bk"></span>';
+
+/* ---------- 共享数据 ---------- */
+// 在 claude.ai 里用它的数据库；由 server.mjs 打开时（地址是 /t/钥匙/）用下面这一套，不需要账号
+const NET=!window.claude&&/^\/t\/[\w-]+\/$/.test(location.pathname);let online=0;
+function netDb(){
+  const D=Object.create(null),subs=[],J=x=>JSON.parse(JSON.stringify(x));let es,seen=0,ready=false,down=0,dead=false;
+  const fire=c=>{if(ready)for(const[k,f]of subs)if(!c||k==c)f({docs:Object.keys(D).filter(x=>x.startsWith(k+'/')).sort().map(x=>({id:x.slice(k.length+1),data:()=>J(D[x].d)})),metadata:{fromCache:false}})};
+  const up=()=>{clearTimeout(down);down=0;if(err){err='';soft()}},lost=()=>{down||=setTimeout(()=>{err='和记分服务断开了，正在重新连接。请确认网络正常，开着服务的电脑没有休眠。';soft()},4000)};
+  const open=()=>{es?.close();seen=Date.now();es=new EventSource('api/live');const on=(n,f)=>es.addEventListener(n,e=>{seen=Date.now();f(JSON.parse(e.data))});
+    on('all',a=>{for(const k in D)delete D[k];Object.assign(D,a);ready=true;up();fire()});
+    on('doc',({k,v,d})=>{if(d){if((D[k]?.v||0)>=v)return;D[k]={v,d}}else delete D[k];fire(k.split('/')[0])});
+    on('ping',n=>{online=n;for(const e of document.querySelectorAll('[data-on]'))e.textContent=n>1?n+' 台在线':'邀请朋友'});
+    const me=es;es.onerror=()=>{lost();if(me.readyState==2)setTimeout(async()=>{if(es!=me)return;
+      if((await fetch('api/links').catch(()=>null))?.status==404){dead=true;clearTimeout(down);err='这个链接已经换了，请找记分的朋友要一次新链接。';return soft()}open()},3000)}};
+  const stale=n=>{if(!dead&&document.visibilityState=='visible'&&Date.now()-seen>n){lost();open()}};
+  setInterval(()=>stale(40000),10000);document.addEventListener('visibilitychange',()=>stale(20000));addEventListener('online',()=>stale(0));
+  // 网络不稳时回应可能丢了，其实已经存上。带着同一个 base 重发不会存两遍：已经存过就会得到 409，内容又正好一样，算成功
+  const send=async(p,op,data)=>{const base=D[p]?.v||0,c=p.split('/')[0],want=op=='delete'?null:op=='set'?J(data):{...D[p]?.d,...J(data)},put=(v,d)=>{if(d)D[p]={v,d};else delete D[p];fire(c)};
+    for(let k=0;;k++){let r,x;
+      try{r=await fetch('api/doc/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,base,data}),signal:AbortSignal.timeout?.(8000)});x=await r.json().catch(()=>({}))}
+      catch{if(k>1)throw{code:'offline'};await new Promise(z=>setTimeout(z,400*(k+1)));continue}
+      if(r.status==409){if(!x.d||(D[p]?.v||0)<x.v)put(x.v,x.d);if(k&&same(x.d,want))return;throw{code:'conflict'}}
+      if(!r.ok)throw{code:r.status==507?'quota_exceeded':r.status==404?'gone':'server'};
+      if((D[p]?.v||0)==base)put(x.v,want);return}};
+  open();return{doc:p=>({set:d=>send(p,'set',d),update:d=>send(p,'update',d),delete:()=>send(p,'delete')}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(ready)fire(c)}})}
+}
+
+/* ---------- 状态 ---------- */
+let S={mode:4,len:'south',seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:''};
+let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
+try{me=localStorage.getItem('me')||''}catch{}
+const pl=id=>players?.find(p=>p.id==id)||guest?.pl?.find(p=>p.id==id),nm=id=>pl(id)?.name||'已删除',preOf=(n,r)=>PRE[n].findIndex(p=>p.start==r.start&&p.ret==r.ret&&p.uma.join()==r.uma.join()),rule=n=>{const r={...defRule(n),...(okRule(conf['r'+n],n)?conf['r'+n]:{})};return{...r,name:PRE[n][preOf(n,r)]?.name||'自定义'}};
+const done=()=>games.filter(g=>g.status=='done').sort((a,b)=>a.ts-b.ts),lives=()=>games.filter(g=>g.status=='live').sort((a,b)=>b.ts-a.ts);
+const okGame=g=>(g.mode==3||g.mode==4)&&Array.isArray(g.seats)&&g.seats.length==g.mode&&g.seats.every(x=>typeof x=='string')&&Number.isFinite(g.ts)&&okRule(g.rule,g.mode)&&(g.rounds||[]).every(r=>okRound(r,g.mode))&&(g.status=='live'||(Array.isArray(g.final)&&g.final.length==g.mode&&g.final.every(Number.isFinite)));
+const good=g=>{try{return okGame(g)}catch{return false}};
+const kind=g=>(g.mode==4?'四麻':'三麻')+(g.len=='east'?'东风':'半庄');
+// 第二个参数是提示条上的按钮：[操作, 文字, 参数]
+let tt;const toast=(m,act,ms)=>{$('#toast').innerHTML=`<span>${esc(m)}</span>${act?`<button data-a="${act[0]}" data-v="${esc(act[2])}">${act[1]}</button>`:''}`;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',ms||(act?7000:3600))};
+const chip=(a,v,t,on,x='')=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" ${x}>${t}</button>`;
+const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
+const seg=(...b)=>`<div class="seg">${b.join('')}</div>`;
+const view=()=>(location.hash.slice(1)||'play');
+
+async function save(path,data,msg){
+  if(!db){toast(NET?'还没连上记分服务，请稍等':'还没连上共享数据，请确认已登录 claude.ai');return false}
+  if(busy){toast('上一步还在保存，请稍等');return false}busy=true;
+  const gid=path.startsWith('games/')&&path.slice(6),cur=()=>gid&&games?.find(g=>g.id==gid),slow=setTimeout(()=>{toast('正在保存…');clearTimeout(tt)},700);
+  // data 可以是函数：按最新内容算出要存的东西，返回 null 表示内容已经被别人改过，不该再存
+  try{await rq;for(let k=0;;k++){const x=typeof data=='function'?data():data;if(x===null&&data)throw{code:'conflict'};const was=whole(cur());
+      try{x?await db.doc(path).set(JSON.parse(JSON.stringify(x))):await db.doc(path).delete()}
+      catch(e){if(!(x&&gid&&whole(cur())==whole(x))){if(e?.code!='conflict'||typeof data!='function'||k>3)throw e;continue}} // 报错但其实已经存上，算成功
+      if(x&&gid&&whole(cur())==was)put({...x,id:gid}); // 推送先到的话，本地已经是最新的，不能再用自己这份盖回去
+      if($('#toast')?.textContent=='正在保存…')$('#toast').textContent='';if(msg)toast(msg);return x||true}}
+  catch(e){if(e?.code=='ri')syncRi();else if(e?.code=='conflict'&&gid){endHand();S.form=null}toast(why(e));return false}
+  finally{busy=false;clearTimeout(slow)}
+}
+const why=e=>({invalid_argument:'没有保存：你只有查看权限，请让拥有者邀请你为编辑者',quota_exceeded:'没有保存：存储空间已满',conflict:OT+'刚改过，已换成最新的，请看一下再记',ri:'立直刚有变化，请核对后再点一次',gone:'没有保存：链接已经换了，请再要一次新链接',offline:'网络不通，没有保存。连上后再点一次'})[e?.code]||'没有保存，请检查网络后重试';
+// 立直标记存在对局里，所有手机同步。连着点几下也按顺序存；这一局已经被记掉就作罢，不能算到下一局
+let rq=Promise.resolve(),rw=0;
+const syncRi=()=>{const g=lg();if(g&&!rw&&S.hand?.at==null)S.ri=[...(g.ri||[])]};
+function mark(i,on=!S.ri.includes(i)){
+  if(on==S.ri.includes(i))return;S.ri=tog(S.ri,i);if(S.hand?.at!=null)return;const id=S.live,n=(lg()?.rounds||[]).length,cur=()=>games.find(g=>g.id==id&&g.status=='live');rw++;
+  rq=rq.then(async()=>{for(let k=0;k<4;k++){const g=cur();if(!g||!db)return;if((g.rounds||[]).length!=n){if(on)toast('这一局刚刚记完了，立直没有加上');return}
+    const l=g.ri||[],ri=on?[...new Set([...l,i])]:l.filter(x=>x!=i),was=whole(g);
+    try{await db.doc('games/'+id).update({ri});const c=cur();if(c&&whole(c)==was)put({...c,ri});return}catch(e){if(e?.code!='conflict')return toast(why(e))}}}).finally(()=>{rw--;syncRi();soft()})}
+const strip=({id,...g})=>g;
+// 对局内容的指纹，用来发现别人改过。键名先排序，数据库可能不保留原来的顺序
+const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x,sig=g=>JSON.stringify(canon([g.status,g.rounds,g.final,g.seats])),same=(a,b)=>JSON.stringify(canon(a??null))==JSON.stringify(canon(b??null)),whole=g=>g?JSON.stringify(canon(strip(g))):'';
+const put=x=>{games=[...games.filter(g=>g.id!=x.id),x]};

@@ -1,0 +1,27 @@
+/* ---------- 设置 ---------- */
+// 用一个例子算一遍，填的时候跟着变
+const RQ=(n,k)=>$('#'+k+n)?.value??'',RN=x=>{const s=nz(x).replace(/[,\s]/g,'');return s?Number(s):NaN};
+const ruleRaw=n=>Object.fromEntries(['start','ret','uma','tie','kiri'].map(k=>[k,k=='uma'?[...Array(n)].map((_,i)=>RQ(n+'_'+i,k)):RQ(n,k)])),ruleOf=d=>({start:RN(d.start),ret:RN(d.ret),uma:(Array.isArray(d.uma)?d.uma:String(d.uma).split(' ')).map(RN),tie:d.tie,kiri:!!d.kiri}),ruleIn=n=>ruleOf(ruleRaw(n));
+function ruleBad(n,r){
+  if(!(r.start>0&&r.start%100==0&&r.ret%100==0))return'起始点数和返点要是 100 的整数倍';if(r.ret<r.start)return'返点不能低于起始点数';
+  if(r.uma.length!=n||r.uma.some(x=>!Number.isFinite(x)))return'马点每一位都要填数字';const su=r.uma.reduce((a,b)=>a+b,0);if(Math.abs(su)>1e-6)return`马点合计要为 0，现在是 ${sg(su,su%1?1:0)}`;return''}
+function ruleEg(n,r){const t=r.start*n,no=ruleBad(n,r);if(no)return`<p class="neg sm">${no}</p>`;
+  const k=t/(n==4?1e5:105e3),sc=(n==4?[48200,26900,17400]:[52300,33900]).map(x=>Math.round(x*k/100)*100);sc.push(t-sc.reduce((a,b)=>a+b,0));
+  const s=settle(sc,r),oka=(r.ret-r.start)*n/1000,g=x=>sg(x,x%1?1:0),w=[4,3].map((h,i)=>nf(c100(base(h,i?60:30,r.kiri)*4)));
+  return`<h3>举个例子</h3><table><tbody>${sc.map((x,i)=>`<tr><td>${T(i+1+'m')}</td><td class="n">${nf(x)}</td><td class="sm dim">${sg((x-r.ret)/1000)} <span>马点</span> ${g(r.uma[i])}${!i&&oka?` <span>头名</span> ${g(oka)}`:''}</td><td class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</td></tr>`).join('')}</tbody></table>
+  <p class="sm dim">${oka?`头名 ${g(oka)}：每家交的 ${nf(r.ret-r.start)} 点归一位。`:'没有返点，一位不另外加分。'}子家 30符4番荣和 ${w[0]} 点，60符3番 ${w[1]} 点。<a class="ln" href="#yaku-pt">番符点数表</a></p>`}
+document.addEventListener('input',e=>{const m=/^(pre|start|ret|uma|tie|kiri)([34])(?:_\d)?$/.exec(e.target.id);if(m)setTimeout(()=>{const n=+m[2],r=ruleIn(n),el=$('#eg'+n);if(!el)return;el.innerHTML=ruleEg(n,r);if(m[1]!='pre')$('#pre'+n).value=preOf(n,r);
+  S.rd[n]=ruleRaw(n)},0)}); // 没保存的先记着，页面刷新时不丢
+function vRules(){const used=new Set(games.flatMap(g=>g.seats));
+  const R=n=>{const d=S.rd[n],r=d?ruleOf(d):rule(n),t=d||r,i=preOf(n,r);return`<section class="card"><h2>${n==4?'四麻':'三麻'}规则</h2><label class="f">常用规则<select id="pre${n}" data-c="pre" data-i="${n}">${opts([...PRE[n].map((p,j)=>[j,p.name]),[-1,'自定义']],i)}</select></label>
+  <div class="row"><label class="f grow">起始点数<input id="start${n}" inputmode="numeric" value="${esc(t.start)}"></label><label class="f grow">返点<input id="ret${n}" inputmode="numeric" value="${esc(t.ret)}"></label></div>
+  <fieldset class="um"><legend>马点，合计要为 0</legend>${[...Array(n)].map((_,j)=>`<label class="f">${j+1}位<input id="uma${n}_${j}" autocomplete="off" value="${esc(t.uma[j]??'')}"></label>`).join('')}</fieldset>
+  <label class="f">同分时<select id="tie${n}">${opts([['split','平分马点'],['seat','按起始座位，靠前者顺位高']],r.tie)}</select></label>
+  <label class="f">切上满贯（30符4番、60符3番算满贯）<select id="kiri${n}">${opts([['1','采用'],['','不采用']],r.kiri?'1':'')}</select></label>
+  <div class="eg" id="eg${n}" role="status">${ruleEg(n,r)}</div>
+  ${n==3?'<p class="dim sm">三麻按自摸损计算；每本场荣和加 200 点，自摸每家加 100 点。</p>':''}<button class="go" data-a="saverule" data-v="${n}">保存${n==4?'四麻':'三麻'}规则</button></section>`};
+  return[`<div class="hd"><div><h2>设置</h2><p>新规则只用于之后的对局，已有对局保留当时的规则。</p></div><div class="fan" aria-hidden="true">${T('1s')+T('1p')}</div></div>`,`<div class="cols">${R(4)}${R(3)}
+  <section class="card"><h2>雀士</h2><div class="row"><input id="nw" data-c="nw" class="grow" maxlength="16" placeholder="新雀士的名字" aria-label="新雀士的名字" value="${esc(S.nw)}"><button data-a="addp">添加</button></div>
+  <ul class="pl">${players.map(p=>`<li>${S.rn==p.id?`<input id="rn" class="grow" maxlength="16" value="${esc(p.name)}" aria-label="新名字"><button class="go" data-a="rnsave" data-v="${esc(p.id)}">保存</button><button data-a="rn" data-v="">取消</button>`:`<span class="grow">${esc(p.name)}${p.off?'<span class="dim">（已停用）</span>':''}</span><button class="tx" data-a="rn" data-v="${esc(p.id)}">改名</button>${used.has(p.id)?`<button class="tx" data-a="off" data-v="${esc(p.id)}">${p.off?'启用':'停用'}</button>`:`<button class="tx bad" data-a="delp" data-v="${esc(p.id)}">删除</button>`}`}</li>`).join('')||'<li class="dim">还没有雀士。</li>'}</ul></section>
+  <section class="card"><h2>备份</h2>${LS?`<p>战绩存在这台设备的这个浏览器里，不会上传。清除浏览器数据、换手机都会丢，记得隔一阵下载一份。</p>`:''}${LS||NET?`<div class="row"><button class="go" data-a="bk">下载备份</button><label class="btn">从备份恢复<input id="bkf" type="file" accept=".json,application/json"></label></div>${LS&&!DEMO&&done().length?`<p class="dim sm">${bkGet().t?`上次备份：${dn(day(bkGet().t))}${bkLeft()?`，之后又打了 ${bkLeft()} 场`:'，已经是最新的'}。`:'还没有备份过。'}</p>`:''}`:''}<div class="row"><button data-a="csv">复制成表格</button><span class="dim sm grow">所有对局，可以直接贴进 Excel 或 Numbers。</span></div>
+  <details ${!(LS||NET)||S.imp?'open':''}><summary>${LS||NET?'不方便存文件？用复制粘贴':'复制粘贴备份'}</summary><div class="row"><button data-a="json">复制完整备份</button></div><label class="f">导入备份<textarea id="imp" rows="3" placeholder="把“复制完整备份”得到的内容贴在这里" data-c="imp">${esc(S.imp)}</textarea></label><div class="row"><button data-a="imp">导入</button><span class="dim sm grow">只补上缺少的雀士和对局，不会改动已有的。</span></div></details>${bad?`<p class="neg sm">有 ${bad} 场对局的内容不完整，没有显示，也没有删除。</p>`:''}</section>${LS?`<section class="card"><h2>放到主屏幕</h2><p>像 App 一样打开，断网也能记。</p><ul class="hs"><li><b>iPhone</b>用 Safari 打开，点“分享”，再点“添加到主屏幕”。Safari 可能清掉一周没打开过的网站数据，放到主屏幕后就不会。</li><li><b>安卓、电脑</b>Chrome 或 Edge 的菜单里点“安装”或“添加到主屏幕”。</li></ul><p class="dim sm">放到主屏幕后是一本新的，先在这里“下载备份”，再到那边“从备份恢复”。</p></section>`:''}</div>`]}

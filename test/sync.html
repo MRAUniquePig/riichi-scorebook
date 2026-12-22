@@ -1,0 +1,42 @@
+<!DOCTYPE html><meta charset="utf-8"><title>同步测试</title><style>body{margin:0;background:#777;display:flex;gap:4px;flex-wrap:wrap}iframe{border:0;width:390px;height:844px}pre{width:100%;background:#fff;margin:0;padding:8px}</style><pre id="o"></pre>
+<script>
+const K='@@K@@',wait=ms=>new Promise(z=>setTimeout(z,ms)),ctl=q=>fetch('/ctl?'+q),api=(p,b)=>fetch(K+'api/doc/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const until=async(f,m,t=9000)=>{const e=Date.now()+t;for(;;){let x;try{x=f()}catch{}if(x)return x;if(Date.now()>e)throw Error('等不到：'+m);await wait(25)}};
+window.res=[];const say=(n,ok,x='')=>{res.push([n,ok,x]);o.textContent+=(ok?'✓ ':'✗ ')+n+' '+x+'\n'};
+let D=[];
+class Dev{constructor(i){this.f=document.createElement('iframe');this.f.src=K+'?d='+i+'#play';document.body.append(this.f)}
+  get d(){return this.f.contentDocument}$(s){return this.d.querySelector(s)}
+  async click(s,m){const b=await until(()=>{const e=[...this.d.querySelectorAll(s)].find(e=>!e.disabled&&e.getClientRects().length);return e},m||s);b.click();await wait(30)}
+  get pts(){return[...this.d.querySelectorAll('.mat .seat')].sort((a,b)=>a.dataset.v-b.dataset.v).map(e=>+(e.getAttribute('aria-label').match(/，(−?[\d,]+) 点/)?.[1]||'').replace('−','-').replace(/,/g,''))}
+  get ri(){return[...this.d.querySelectorAll('.mat .seat')].filter(e=>/已立直/.test(e.getAttribute('aria-label'))).map(e=>+e.dataset.v).sort()}
+  get toast(){return this.$('#toast')?.textContent||''}
+  get kyoku(){return this.$('.con strong')?.textContent||''}
+  async tsumo(p,han=5){await this.click('[data-a=hand][data-v=tsumo]');await this.click(`.mat [data-a=seat][data-v="${p}"]`);await this.click(`[data-a=han][data-v="${han}"],[data-a=hf][data-v^="${han},"]`);await this.click('[data-a=commit]')}
+  gone(){this.f.remove()}}
+const P=['a1','a2','a3','a4'],G=(o={})=>({mode:4,len:'south',rule:{start:25000,ret:30000,uma:[30,10,-10,-30],tie:'split',kiri:true},seats:P,rounds:[],ts:Date.now(),status:'live',note:'',...o});
+let db;const es=new EventSource(K+'api/live');es.addEventListener('all',e=>db=JSON.parse(e.data));es.addEventListener('doc',e=>{const{k,v,d}=JSON.parse(e.data);d?db[k]={v,d}:delete db[k]});
+const games=()=>Object.entries(db).filter(([k])=>k.startsWith('games/')&&k!='games/bad').map(([k,x])=>({id:k.slice(6),...x.d}));
+async function fresh(n,g,id='g'+Date.now().toString(36)){D.forEach(d=>d.gone());D=[];for(const x of games())await api('games/'+x.id,{op:'delete',base:db['games/'+x.id].v});if(g)await api('games/'+id,{op:'set',base:0,data:g});await until(()=>games().length==(g?1:0),'清空');
+  D=[...Array(n)].map((_,i)=>new Dev(i));await until(()=>D.every(d=>d.$(g?'.mat .seat':'nav a')&&!/正在读取/.test(d.$('#app').textContent)),'打开');await wait(120);return D}
+const T={
+async '回应慢时，不会盖掉别人点的立直'(){const[a,b]=await fresh(2,G());await ctl('res0=700');await a.click('.mat [data-v="0"]');await wait(200);await b.click('.mat [data-v="2"]');await wait(1200);await ctl('res0=0');
+  if(a.ri+''!='0,2'||b.ri+''!='0,2')throw a.ri+' | '+b.ri;await a.tsumo(1);await until(()=>games()[0].rounds.length==1,'记下');return games()[0].rounds[0].riichi.sort()+''=='0,2'},
+async '回应慢时，不会吃掉别人接着记的一局'(){const[a,b]=await fresh(2,G());await ctl('res0=1500');const p=a.tsumo(0);await until(()=>games()[0].rounds.length==1,'甲');await p;await until(()=>b.pts[0]>25000,'乙看到');await b.tsumo(1,8);await until(()=>games()[0].rounds.length==2,'乙');await wait(1700);await ctl('res0=0');
+  await a.tsumo(2);await until(()=>games()[0].rounds.length==3,'甲再记');return games()[0].rounds.map(r=>r.w[0].p)+''=='0,1,2'&&a.pts+''==b.pts+''},
+async '回应丢了，不会重复记'(){const[a]=await fresh(1,G());await ctl('drop0=1');await a.tsumo(1);await until(()=>/已记下/.test(a.toast),'提示');await wait(300);return games()[0].rounds.length==1},
+async '回应丢了，期间别人又记一局，也不会重复或丢'(){const[a,b]=await fresh(2,G());await ctl('drop0=1');const p=a.tsumo(1);await until(()=>games()[0].rounds.length==1,'甲');await api('games/'+games()[0].id,{op:'set',base:db['games/'+games()[0].id].v,data:{...G(games()[0]),rounds:[...games()[0].rounds,{type:'abort',riichi:[]}],id:undefined}});await p;await wait(1500);return games()[0].rounds.length==2&&a.pts+''==b.pts+''},
+async '断线时不会说成别人改过'(){const[a]=await fresh(1,G());await ctl('cut=1');await a.tsumo(1);await until(()=>/网络不通/.test(a.toast),'提示',12000);const keep=!!a.$('[data-a=commit]');await ctl('cut=0');await a.click('[data-a=commit]');await until(()=>games()[0].rounds.length==1,'重试');return keep},
+async '迟到的立直不会算到下一局'(){const[a,b]=await fresh(2,G());await ctl('req0=4000');await a.click('.mat [data-v="3"]');await b.tsumo(1);await until(()=>games()[0].rounds.length==1,'乙先记下');if((games()[0].ri||[]).length)throw'立直先到了，这次没测到';await ctl('req0=0');await until(()=>/没有加上/.test(a.toast),'提示');return!a.ri.length&&!b.ri.length&&!(games()[0].ri||[]).length},
+async '同一局两台同时提交，只记一次'(){const[a,b]=await fresh(2,G());const go=async(d,p)=>{await d.click('[data-a=hand][data-v=tsumo]');await d.click(`.mat [data-v="${p}"]`);await d.click('[data-a=han][data-v="5"],[data-a=hf][data-v^="5,"]')};await go(a,1);await go(b,2);a.$('[data-a=commit]').click();b.$('[data-a=commit]').click();await wait(900);return games()[0].rounds.length==1&&a.pts+''==b.pts+''&&!a.$('[data-a=commit]')&&!b.$('[data-a=commit]')},
+async '点撤销前别人又记了一局，不会撤错'(){const[a,b]=await fresh(2,G());await a.tsumo(0);await until(()=>a.$('.last [data-a=undo]'),'撤销钮');await until(()=>games()[0].rounds.length==1,'甲');await wait(150);await b.tsumo(1);await until(()=>games()[0].rounds.length==2,'乙');await wait(200);a.$('.last [data-a=undo]').dataset.v='1';await a.click('.last [data-a=undo]');await wait(400);return games()[0].rounds.length==2&&/没有撤销/.test(a.toast)},
+async '撤销后可以恢复，立直标记也回来'(){const[a]=await fresh(1,G());await a.click('.mat [data-v="2"]');await until(()=>(games()[0].ri||[]).length,'立直');await a.tsumo(0);await a.click('.last [data-a=undo]');await until(()=>!games()[0].rounds.length,'撤销');await wait(150);const r=a.ri+'';await a.click('.last [data-a=redo]');await until(()=>games()[0].rounds.length==1,'恢复');await wait(100);return r=='2'&&!a.ri.length&&games()[0].rounds[0].riichi+''=='2'},
+async '两台同时开同一桌，合成一场'(){const[a,b]=await fresh(2,null);for(const d of[a,b]){for(const p of P)if(!d.$(`[data-a=unsit]`)||[...d.d.querySelectorAll('[data-a=sit]')].find(e=>e.dataset.v==p)?.getAttribute('aria-pressed')!='true')await d.click(`[data-a=sit][data-v="${p}"]`);await until(()=>d.$('[data-a=start]:not(:disabled)'),'开始')}await ctl('req0=250&req1=250');a.$('[data-a=start]').click();b.$('[data-a=start]').click();await wait(1500);await ctl('req0=0&req1=0');await until(()=>games().length==1,'合并');await a.click('.mat [data-v="1"]');await until(()=>b.ri+''=='1','乙看到立直');return true},
+async '一台结算，另一台跟过去'(){const[a,b]=await fresh(2,G({rounds:[...Array(8)].map((_,i)=>({type:'tsumo',riichi:[],w:[{p:(i+1)%4,han:3,fu:30}]}))}));await b.click('[data-a=hand][data-v=tsumo]').catch(()=>{});await a.click('[data-a=finish]');await a.click('[data-a=saveform]');await until(()=>games()[0].status=='done','结算');await until(()=>/^#g-/.test(b.f.contentWindow.location.hash),'乙跳转');return/^#g-/.test(a.f.contentWindow.location.hash)},
+async '坏数据不会让页面打不开'(){const[a]=await fresh(1,G());const seen=!!db['games/bad'];await until(()=>a.$('.mat .seat'),'对局页');a.f.contentWindow.location.hash='rank';await wait(300);const t=a.$('#app').textContent;return seen&&!/正在读取/.test(t)&&t.length>20},
+};
+addEventListener('error',e=>say('页面报错',false,e.message));
+(async()=>{await until(()=>db,'连接');for(const[i,p]of P.entries())await api('players/'+p,{op:'set',base:db['players/'+p]?.v||0,data:{name:['小林','阿哲','老周','Mia'][i],ts:i+1}});await api('games/seed',{op:'set',base:0,data:{...G(),status:'done',final:[40000,30000,20000,10000]}});
+  const only=new URLSearchParams(location.search).get('only');
+  for(const[n,f]of Object.entries(T)){if(only&&!n.includes(only))continue;try{await ctl('cut=0&req0=0&req1=0&res0=0&res1=0&drop0=0&drop1=0');const r=await f();say(n,r===true||r==='true'||!!r)}catch(e){say(n,false,String(e.message||e)+'｜'+D.map(d=>{try{return d.toast}catch{return''}}).join('｜'))}}
+  o.textContent+='完\n';window.fin=true})();
+</script>

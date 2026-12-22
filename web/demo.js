@@ -1,0 +1,20 @@
+// 演示数据：六个朋友打了一个半月。每次打开都一样，只留在内存里，不会存进浏览器
+window.demoData=()=>{
+  let s=11;const M={},rnd=()=>(s=(s*16807)%2147483647)/2147483647,ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
+  const N=['小林','阿哲','老周','Mia','大鹏','南风'],SK=[1.04,1.12,1.05,1,.92,.95],now=Date.now(),D=864e5;N.forEach((name,i)=>M['players/p'+i]={name,ts:i+1});
+  // 番数、符数、役种要对得上；第三项为真表示有副露
+  const RON=[[1,30,['断幺九'],1],[1,40,['中'],1],[1,40,['立直'],0],[2,30,['立直','平和'],0],[2,25,['七对子'],0],[2,40,['对对和'],1],[2,30,['断幺九'],1,1],[3,30,['立直','平和','断幺九'],0],[3,40,['立直','断幺九'],0,1],[3,30,['混一色','发'],1],[4,30,['立直','断幺九','三色同顺'],0],[5,30,['混一色','中'],1,2],[5,30,['立直','一发','平和','断幺九'],0,1],[7,30,['清一色'],1,2],[8,30,['立直','平和','清一色'],0]];
+  const TS=[[1,30,['门前清自摸和'],0],[2,30,['立直','门前清自摸和'],0],[2,30,['白'],1,1],[3,20,['立直','门前清自摸和','平和'],0],[3,30,['立直','门前清自摸和','断幺九'],0],[4,20,['立直','门前清自摸和','平和','断幺九'],0],[5,30,['立直','一发','门前清自摸和','断幺九'],0,1],[6,30,['立直','门前清自摸和','一气通贯','平和'],0,1]];
+  const mk=(mode,id,ts,seats,len,stop)=>{const rule=defRule(mode),g={mode,len,rule,seats:seats.map(x=>'p'+x),rounds:[],ts,status:'live',note:''};let st=init(mode,rule),hb=0;const lim=mode*(len=='east'?1:2);
+    for(let k=0;k<30&&st.k<lim&&!st.sc.some(x=>x<0);k++){if(stop!=null&&st.k>=stop)break;
+      const r={riichi:[],note:''},t=rnd(),wt=seats.map(x=>SK[x]*(.5+rnd())),w=wt.indexOf(Math.max(...wt));for(let p=0;p<mode;p++)if(p!=w&&rnd()<.16&&st.sc[p]>=1000)r.riichi.push(p);
+      const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),[han,fu,yaku,open,dora]=ym?[13,30,['国士无双'],0]:q;if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
+        const x={p:w,han,fu,yaku,...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}
+      else Object.assign(r,{type:'draw',tenpai:[...new Set([...r.riichi,...seats.map((_,i)=>i).filter(()=>rnd()<.4)])],nagashi:[]});
+      r.riichi.sort();g.rounds.push(r);st=apply(st,r,mode,rule).st;hb=Math.max(hb,st.honba)}
+    if(stop==null){const sc=[...st.sc];sc[settle(sc,rule).order[0]]+=st.sticks*1000;g.final=sc;g.status='done'}else g.ri=[];M['games/'+id]=g;return hb<4&&g.rounds.length>4};
+  const mix=n=>[0,1,2,3,4,5].map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+  let i=0;for(const d of[44,40,37,30,26,23,16,12,9,5,2]){const t=new Date(now-d*D);t.setHours(19,40+ri(15),0,0);const c=2+ri(3);for(let j=0;j<c;j++,i++){const a=[d==26?3:4,'g'+i,+t+j*(58+ri(14))*6e4,mix(d==26?3:4),rnd()<.85?'south':'east'];for(let q=0;q<30&&!mk(...a);q++);}}
+  for(let q=0;q<80;q++){mk(4,'live',now-35*6e4,[3,2,4,1],'south',5);const g=M['games/live'];let st=init(4,g.rule);for(const r of g.rounds)st=apply(st,r,4,g.rule).st;
+    if(st.k==5&&st.honba<2&&!st.sticks&&Math.min(...st.sc)>12000&&Math.max(...st.sc)<44000&&g.rounds.length>5)break}
+  return M};

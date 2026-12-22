@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset=utf-8><body><script>
+const out=[],W=[360,390,720,1024,1280],Q=[['nolive',['play','rank','log','rules','g-g40','g-g43','p-p1','p-zzz','yaku','yaku-2','yaku-3','yaku-13','yaku-pt','yaku-y18']],['x',['play']],['last',['play']],['sanma',['play']],['nolive&longnames',['play','rank','log','g-g40','p-p2']],['longnames',['play']],['empty',['play','rank','log','rules','yaku']]];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function one(w,q,vs){const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:844px;position:absolute;left:0;top:0;border:0`;document.body.append(f);const errs=[];
+ await new Promise(r=>{f.onload=r;f.src='index.html?'+q+'&w'+w+'#'+vs[0]});const X=f.contentWindow,D=f.contentDocument;X.onerror=m=>errs.push(m);X.addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));await wait(350);
+ const chk=l=>{const cw=D.documentElement.clientWidth;if(D.documentElement.scrollWidth>cw)out.push(`${w} ${q} ${l} 页面超宽 ${D.documentElement.scrollWidth}`);
+  for(const e of D.querySelectorAll('button,h2,.pt,.sub,.say,select,.t,.nx,.v,.kpi b,.res .n,.con strong,.tag,.lvc b,.bst b')){const r=e.getBoundingClientRect();if(!r.width||e.closest('.met,.scroll,.wide'))continue;if(r.right>cw+1||r.left<-1)out.push(`${w} ${q} ${l} 出界 ${e.className||e.tagName} ${e.textContent.slice(0,14)} ${r.left|0}-${r.right|0}`);if(e.scrollWidth>e.clientWidth+1&&!(e.matches('.seat')&&e.querySelector('.tag')&&e.scrollWidth<=e.clientWidth+2)&&getComputedStyle(e).overflow=='visible'&&getComputedStyle(e).display!='inline')out.push(`${w} ${q} ${l} 挤 ${e.className||e.tagName} ${e.textContent.slice(0,14)} ${e.scrollWidth}>${e.clientWidth}`)}
+  for(const s of D.querySelectorAll('.scroll'))if(s.scrollWidth>s.clientWidth+1)out.push(`${w} ${q} ${l} 表格要横滑 ${s.scrollWidth}>${s.clientWidth}`)};
+ for(const v of vs){X.location.hash=v;await wait(120);chk(v)}
+ if(D.body.className.includes('is-live')){const c=async s=>{D.querySelector(s)?.click();await wait(40)};await c('.seat.p0');await c('.seat.p1');chk('立直');for(const k of['ron','tsumo','draw','abort']){await c(`[data-a=hand][data-v=${k}]`);await c('.seat.p0');await c('.seat.p1');chk(k);if(k=='ron'){await c('.seat.p2');chk('一炮多响');await c('[data-a=yk]');await c('[data-a=ym]');chk('役种')}if(k=='abort'){await c('[data-a=ht][data-v=adj]');chk('调整')}await c('.foot [data-a=hand]')}await c('[data-a=nd]');chk('逆转');await c('[data-a=diff]');chk('点差');await c('[data-a=finish]');chk('结算')}
+ else if(q.includes('nolive')&&vs[0]=='play'){X.location.hash='play';await wait(100);D.querySelector('[data-a=quick]').click();await wait(60);chk('只录结果')}
+ for(const e of errs)out.push(`${w} ${q} 报错 ${e}`);f.remove()}
+(async()=>{await Promise.all(W.map(async w=>{for(const[q,v]of Q)await one(w,q,v)}));document.title='done';window.res=[...new Set(out)]})()
+</script>

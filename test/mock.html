@@ -1,0 +1,2 @@
+<script>window.M={};{const L=[];const snap=c=>({docs:Object.keys(M).filter(k=>k.startsWith(c+'/')).sort().map(k=>({id:k.split('/')[1],exists:true,data:()=>JSON.parse(JSON.stringify(M[k]))})),metadata:{fromCache:false}});const fire=()=>L.forEach(([c,f])=>f(snap(c)));
+window.claude={use:async()=>({doc:p=>({set:async d=>{M[p]=d;fire()},update:async d=>{M[p]={...M[p],...d};fire()},delete:async()=>{delete M[p];fire()}}),collection:c=>({onSnapshot:f=>{L.push([c,f]);setTimeout(()=>f(snap(c)),0)}})})};window.fire=fire;}</script>

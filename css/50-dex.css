@@ -1,0 +1,52 @@
+/* 例牌：手牌、和牌张、副露分开摆。--u 总宽几张牌，--g 缝隙共几像素 */
+.xh{--w:min(25px,358px/var(--u),(100vw - 40px - var(--g)*1px)/var(--u));display:flex;align-items:flex-end;gap:6px}.xh>span{display:flex;gap:1px;align-items:flex-end}
+.xh.cp{padding-bottom:21px}.xh .w{position:relative}.xh em{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:13px;line-height:18px;color:var(--dim)}
+/* 横放的牌：光照不变，只有牌面转过来 */
+.tl.sd{width:calc(var(--w)*1.34);height:var(--w);position:relative}.tl.sd i{position:absolute;width:var(--w);height:calc(var(--w)*1.34);left:calc(var(--w)*.17);top:calc(var(--w)*-.17);transform:rotate(-90deg)}
+/* 图鉴 */
+.yt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px;background:#00262a47;border-radius:16px;padding:4px;max-width:560px}.yt a{display:block;text-align:center;border-radius:12px;padding:7px 0 6px;font-size:15px;line-height:1.35;white-space:nowrap}.yt small{display:block;color:var(--md);font-size:14px}
+.yt a[aria-current]{background:#fff;color:#0c2a2b;font-weight:600}.yt a[aria-current] small{color:#55696a}
+@media(hover:hover){.yt a:not([aria-current]):hover{background:#ffffff1c}}
+.ys{display:flex;gap:2px;margin-top:16px;--w:min(26px,(100vw - 68px)/15)}
+.yl{display:grid;gap:0 64px}.yl li{display:grid;gap:3px;padding:20px 0;border-top:1px solid var(--line)}.yl li:first-child{border:0;padding-top:0}.yl .xh{margin:9px 0 5px}
+.yh{display:flex;align-items:baseline;gap:4px 10px}.yh h3{font:900 21px/1.35 var(--serif)}.yh>.sm{flex:1}.yn{flex:none;font-size:14px;color:var(--dim)}.yn .n{font-size:24px;line-height:1;color:var(--ink);margin-left:7px}.yn .zh{display:inline-block;font-style:normal;vertical-align:2px}
+.yw{display:flex;flex-wrap:wrap;gap:0 14px}.yl p{color:var(--dim)}.yl p :is(a,b){color:var(--ink);font-weight:400}.yw .ln,.h .ln{padding-block:10px;margin-block:-10px}
+.yl .no .tl{box-shadow:0 0 0 .5px #00262a40;margin-bottom:0;opacity:.58}.yl .no :is(h3,.sm){color:var(--dim)}
+.yl .at{background:var(--tint);margin-inline:-20px;padding-inline:20px;border-radius:20px;border-color:#0000}
+.ys.fp .tl:not(.bk){animation:flip .5s both cubic-bezier(.2,.8,.3,1)}
+@media(min-width:900px){.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.yl li:nth-child(2){border:0;padding-top:0}.yl li{align-content:start}.yl .at{padding-block:20px}.ys{--w:28px;gap:4px}}
+/* 算分 */
+.fu{table-layout:fixed}.fu th,.fu td{text-align:center;padding:7px 2px}.fu th:first-child{width:50px;text-align:start;white-space:nowrap}.fu tbody th b{font-size:18px;color:var(--ink)}.fu td b.n{display:block;font-size:20px;line-height:1.2}.fu td small{display:block;color:var(--dim);font-size:clamp(11.5px,3.3vw,13px);line-height:1.3;letter-spacing:-.02em;white-space:nowrap}.fu .na{color:var(--dim);opacity:.5}
+.fu:not(.li) .mg{background:var(--tint)}.fu.li th:first-child{width:34%}.fu.li td:first-child{text-align:start}.fu.li td{font-size:18px}.lm{font:900 18px/1.3 var(--serif)}
+details{margin-top:0!important}summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--dim)}details .fu thead{display:none}
+.fs li{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;padding:3px 0}.fs b{font-size:20px;color:var(--pos)}
+.ks td{padding:9px 6px}.ks td:first-child{display:flex;align-items:center;gap:12px}.ks .n{font-size:20px}.xh.s{--w:21px;gap:1px;width:92px;flex:none}
+/* 雀士：牌河 */
+.river a{display:block}.river .lo .tl{background:linear-gradient(155deg,#b9c4bf,#aab6b1)}
+@media(max-width:560px){.river{grid-template-columns:repeat(8,minmax(0,1fr));--w:calc((100vw - 75px)/8)}.river a:nth-last-child(n+17){display:none}}
+/* 称号牌：竖着刻字 */
+.tt{display:grid;gap:18px}.tt li{display:flex;align-items:center;gap:18px}.tt h3{font:900 22px/1.35 var(--serif)}
+.nt{--w:52px;display:grid;place-content:center;color:#0c2a2b;font:900 36px/1 var(--serif)}.tt li>.tl{--w:52px}
+/* 点棒：正中红点是同伴平均 */
+.sk5{display:grid;gap:18px}.sty>.sk5{margin-top:26px}.sk5 li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;align-items:baseline}.sk5 li>span{font-size:15px}.sk5 b{font-size:24px;line-height:1.2}.sk5 small{text-align:end;color:var(--dim);font-size:14px}
+.bo{grid-column:1/-1;position:relative;display:block;height:12px;margin-top:3px;border-radius:6px;background:radial-gradient(circle,#d02d1f 0 3.2px,#0000 3.8px),linear-gradient(#fffdf7,#ebe4d2);box-shadow:0 0 0 .5px #00262a3d,0 2px 4px #00262a26}
+.bo .ar{position:absolute;top:4px;height:4px;background:#0c6a68}.bo .me{position:absolute;top:-6px;width:12px;height:24px;margin-left:-6px;border-radius:6px;background:var(--sel);box-shadow:0 0 0 2px var(--bg)}
+/* 最大和牌 */
+.mx{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;text-decoration:none!important}.mx small{flex:1 0 100%;color:var(--dim);font-size:14px;line-height:1.55}.mx .n{font-size:44px;line-height:1.15}.mx strong{font:900 26px/1.2 var(--serif)}
+.yk a{min-height:40px;display:flex;align-items:center}.yk li{padding:0}
+/* 图：点名字高亮 */
+.plot{position:relative}.who1{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.who1 button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 13px;font-size:14px;max-width:11em;white-space:nowrap}.who1 button span{overflow:hidden;text-overflow:ellipsis}.who1 [aria-pressed=true]{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sel)}
+/* 排行 */
+.rk .nx{display:flex;flex-wrap:wrap;gap:0 9px;align-items:baseline;height:27px;overflow:hidden;font-size:18px}.nx b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.nk{font:900 14px/27px var(--serif);color:var(--dim)}.hero h2 .nk{color:var(--md);font-size:17px;margin-left:12px;white-space:nowrap}
+.rk .v{grid-row:1;align-self:end}.rk .gap{grid-column:3;grid-row:2;text-align:end;font-size:14px;color:var(--dim)}.gap .n{font-size:15px}
+.mx em,.ym em{font-style:normal;font-weight:600;color:var(--ink)}.mx+.bst{margin-top:26px}
+.ym a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);text-decoration:none!important}.ym li:first-child a{border:0;padding-top:0}.ym strong{font:900 24px/1.35 var(--serif)}.ym .n{grid-row:1/3;grid-column:2;font-size:28px}.ym .sm{color:var(--dim)}.ym .hd3{grid-column:1/-1;display:flex;gap:1px;margin-top:9px;--w:min(24px,(100vw - 78px)/14)}.hd3 u{width:5px}
+.yd{display:flex;align-items:center;gap:20px;text-decoration:none!important}.yd .fan{--w:36px}.yd>span:last-child{flex:1}.yd .sm{display:block;margin-top:3px;line-height:1.45}
+@media(max-width:899px){.rkp>div+div{border-top:1px solid var(--line);padding-top:28px}}
+@media(min-width:900px){.rkp{grid-template-rows:auto 1fr}.rkp>:nth-child(2){grid-area:1/2/3/3}.rkp>:nth-child(3){grid-area:2/1;border-top:1px solid var(--line);padding-top:36px}.sty+.card .kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rk0 h2{font:900 clamp(28px,8vw,40px)/1.2 var(--serif)}.rk0 p{font-size:16px;margin-top:8px}
+/* 起家位置 */
+.qj{display:flex;align-items:center;gap:12px;--w:22px}
+/* 规则举例 */
+.eg{--w:22px;padding-block:4px}.eg>*+*{margin-top:8px}.eg td{padding:6px 5px;font-size:18px}.eg td:first-child{width:30px}.eg td.sm{font:600 14px/1.4 var(--num)}.eg td span:not(.tl){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:13px}.eg tr:first-child{border:0}.eg td:last-child{font-size:21px}
+[data-chart] svg:focus:not(:focus-visible){outline:0}
