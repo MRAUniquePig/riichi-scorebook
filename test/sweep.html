@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset=utf-8><body><script>
-const out=[],W=[360,390,720,1024,1280],Q=[['nolive',['play','rank','log','rules','g-g40','g-g43','p-p1','p-zzz','yaku','yaku-2','yaku-3','yaku-13','yaku-pt','yaku-y18']],['x',['play']],['last',['play']],['sanma',['play']],['nolive&longnames',['play','rank','log','g-g40','p-p2']],['longnames',['play']],['empty',['play','rank','log','rules','yaku']]];
+const out=[],W=[360,390,720,900,1024,1280],Q=[['nolive',['play','rank','log','rules','g-g40','g-g43','p-p1','p-zzz','yaku','yaku-2','yaku-3','yaku-13','yaku-pt','yaku-y18']],['x',['play']],['last',['play']],['sanma',['play']],['nolive&longnames',['play','rank','log','g-g40','p-p2']],['longnames',['play']],['empty',['play','rank','log','rules','yaku']]];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function one(w,q,vs){const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:844px;position:absolute;left:0;top:0;border:0`;document.body.append(f);const errs=[];
  await new Promise(r=>{f.onload=r;f.src='index.html?'+q+'&w'+w+'#'+vs[0]});const X=f.contentWindow,D=f.contentDocument;X.onerror=m=>errs.push(m);X.addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));await wait(350);
