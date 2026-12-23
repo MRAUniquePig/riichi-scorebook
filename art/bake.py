@@ -198,7 +198,7 @@ def main():
     gl = {k: base64.b64decode(v.split(',')[1]) for k, v in json.load(open(os.path.join(HERE, 'glyphs.json'))).items()}
     glyphs = {k: glyph(gl['5' + k[1]] if k[0] == '0' else gl[k], k[0] == '0') for k in [*gl, '0m', '0p', '0s'] if k not in 'PB'}
     parts = {'.tl,.bt,.hw': body(400), '.tl.bk': body(400, back=True), '.tl.sd': body(536, wide=True), '.face': console(), '.face .wd.e': lamp(), '.bn': stick(1), '.bn.hb': stick(0)}
-    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#12393b', '#071c1e', share=.7), '.mat::after': rim()}
+    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before,.fxr b::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#12393b', '#071c1e', share=.7), '.mat::after': rim()}
     if len(sys.argv) > 1:
         o = Image.new('RGB', (1900, 1500), (16, 112, 106))
         x = y = 16
