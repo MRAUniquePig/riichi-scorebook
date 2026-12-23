@@ -166,7 +166,7 @@ def felt(n=384):
     """绒布：极短的纤维，几乎看不出，只让台面不发死。四边能接上"""
     p = lambda s: norm(G(rng.normal(size=(n, n)), s, mode='wrap'))
     f = norm(p(.55) * .5 + p((.6, 2.1)) * .5 + p((2.1, .6)) * .5 + p(1.2) * .25)
-    a = np.clip(np.abs(f) * 5.2, 0, 17)
+    a = np.clip(np.abs(f) * 4.4, 0, 15)
     o = np.zeros((n, n, 4))
     o[..., :3] = np.where(f[..., None] > 0, [214, 255, 248], [0, 26, 28])
     o[..., 3] = np.where(f > 0, a * .8, a * 1.5)
@@ -193,7 +193,7 @@ def main():
     gl = {k: base64.b64decode(v.split(',')[1]) for k, v in json.load(open(os.path.join(HERE, 'glyphs.json'))).items()}
     glyphs = {k: glyph(gl['5' + k[1]] if k[0] == '0' else gl[k], k[0] == '0') for k in [*gl, '0m', '0p', '0s'] if k not in 'PB'}
     parts = {'.tl,.bt,.hw': body(400), '.tl.bk': body(400, back=True), '.tl.sd': body(536, wide=True), '.face': console(), '.face .wd.e': lamp(), '.bn': stick(1), '.bn.hb': stick(0)}
-    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before': slab(RED, SIDE, lip=6, share=.6), '.mat::after': rim()}
+    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#12393b', '#071c1e', share=.7), '.mat::after': rim()}
     if len(sys.argv) > 1:
         o = Image.new('RGB', (1900, 1500), (16, 112, 106))
         x = y = 16

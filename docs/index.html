@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="tiles.css?v=9277d57051">
+<link rel="stylesheet" href="tiles.css?v=87ce660116">
 <style>
 /* 青绿牌桌、牌白、朱红牌背。大块颜色只有牌桌和白纸两种，朱红只给立直、庄家和最重要的按钮 */
 :root{color-scheme:light dark;
@@ -63,7 +63,7 @@ header button,header select{background-color:#ffffff1c;color:#fff}header button[
 /* 牌一样的实体键，按下去会沉 */
 .key,header .key{position:relative;z-index:0;background:none;color:#0c2a2b;font:900 21px/1 var(--serif);border-radius:14px;min-height:64px;padding:4px 22px 12px;box-shadow:0 2px 3px #001e2180,0 9px 18px #001e2159}
 /* 渲染好的象牙键和朱红键，九宫格拉伸；按下去时整块下沉，下面的厚度被桌面挡住 */
-.key::before,button.go::before,.mat .seat.on::before{content:"";position:absolute;z-index:-1;inset:0;border-style:solid;border-width:1px;border-color:#0000;border-image-slice:54 54 78 fill;border-image-width:18px 18px 26px;pointer-events:none}
+.key::before,button.go::before,.mat .seat.on::before,.mat .seat.lo::before{content:"";position:absolute;z-index:-1;inset:0;border-style:solid;border-width:1px;border-color:#0000;border-image-slice:54 54 78 fill;border-image-width:18px 18px 26px;pointer-events:none}
 @media(hover:hover){header .key:hover:not(:disabled){background:none}.key:hover:not(:disabled)::before{filter:brightness(1.03)}}
 .key:active:not(:disabled),header .key[aria-pressed=true]{transform:translateY(5px);box-shadow:0 -3px 4px #001e2140;color:#0c2a2b;background:none}.key:active:not(:disabled)::before,.key[aria-pressed=true]::before{clip-path:inset(0 0 5px round 0 0 13px 13px)}
 .key:disabled{opacity:.5}
@@ -151,13 +151,16 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 /* ---------- 对局中：台布、机芯、座位 ---------- */
 /* 绒面：一小块静态纤维平铺，几乎看不出，但台面不再是一片平的渐变 */
 header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px at 24% -120px,var(--m0),var(--m1) 52%,var(--m2))}
+/* 对局时灯只照着牌桌：桌外压暗，桌里的台布从左上亮到右下 */
+.is-live header{background:var(--felt) 0 0/192px,radial-gradient(max(120vw,900px) 900px at 26% -60px,color-mix(in srgb,var(--m1) 88%,#000),color-mix(in srgb,var(--m2) 92%,#000) 60%,color-mix(in srgb,var(--m2) 72%,#000))}
 /* 台面印线：外框加四条角线，把桌面分给四家 */
 .mat{--c:126px;--r:138px;--t:118px;--ln:#ffffff24;--hc:calc(50% - var(--c)/2);position:relative;display:grid;grid-template:var(--t) var(--c) var(--r)/minmax(0,1fr) var(--c) minmax(0,1fr);max-width:620px;margin:10px -9px 26px;--rim:9px}
 .mat.n3{--t:30px}
 .mat::before,.zn{content:"";position:absolute;inset:0;border-radius:22px}
 /* 桌框：一圈黑漆边，里口压住台布，外口落在桌面上 */
 .mat::after{content:"";position:absolute;inset:calc(var(--rim)*-1);pointer-events:none;border-style:solid;border-width:1px;border-color:#0000;border-image-slice:138;border-image-width:calc(var(--rim)*46/11)}
-.mat::before{box-shadow:inset 0 3px 10px #001e2199,inset 0 0 0 1px #001e2166,inset 0 0 46px #001e2138,0 0 0 calc(var(--rim) - 2px) #061f22,0 3px 4px var(--rim) #001e2159,0 16px 30px 6px #001e2180;background:linear-gradient(to top right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 0 0/var(--hc) var(--t),linear-gradient(to bottom right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 100% 0/var(--hc) var(--t),linear-gradient(to bottom right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 0 100%/var(--hc) var(--r),linear-gradient(to top right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 100% 100%/var(--hc) var(--r);background-repeat:no-repeat;background-color:#ffffff0b;pointer-events:none}
+.mat::before{box-shadow:inset 0 3px 10px #001e2199,inset 0 0 0 1px #001e2166,inset 0 0 46px #001e2138,0 0 0 calc(var(--rim) - 2px) #061f22,0 3px 4px var(--rim) #001e2159,0 16px 30px 6px #001e2180;background:linear-gradient(to top right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 0 0/var(--hc) var(--t),linear-gradient(to bottom right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 100% 0/var(--hc) var(--t),linear-gradient(to bottom right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 0 100%/var(--hc) var(--r),linear-gradient(to top right,#0000 calc(50% - .7px),var(--ln) 50%,#0000 calc(50% + .7px)) 100% 100%/var(--hc) var(--r);background-repeat:no-repeat;pointer-events:none}
+.mat{isolation:isolate}.mat>.ft0{position:absolute;z-index:-1;inset:0;border-radius:22px;background:var(--felt) 0 0/192px,radial-gradient(115% 105% at 28% 0,color-mix(in srgb,var(--m0) 92%,#fff),var(--m0) 26%,color-mix(in srgb,var(--m1) 82%,var(--m0)) 62%,color-mix(in srgb,var(--m1) 90%,#000))}
 .p0{grid-area:3/1/4/4}.p1{grid-area:2/3}.p2{grid-area:1/1/2/4}.p3,.n3 .p2{grid-area:2/1}
 /* 立直的一侧：台面亮一点，一根千点棒横在机芯前面，座位旁边挂朱红的“立直” */
 .mat>.zn{grid-area:auto;pointer-events:none;background:#ffffff14}
@@ -169,22 +172,23 @@ header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px a
 .ry.p1{transform:rotate(-90deg)}.ry.p3,.n3 .ry.p2{transform:rotate(90deg)}.mat:not(.n3) .ry.p2 .rb{top:auto;bottom:calc(100% + 8px)}
 @keyframes show{from{opacity:0}}
 /* 座位 */
-header .seat{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:1px;width:100%;min-height:92px;padding:4px 2px;border-radius:14px;background:none;color:#fff;font-weight:400;--w:20px;align-self:center;justify-self:center}
+header .seat{position:relative;z-index:1;text-shadow:0 1px 2px #00262a73;display:grid;justify-items:center;align-content:center;gap:1px;width:100%;min-height:92px;padding:4px 2px;border-radius:14px;background:none;color:#fff;font-weight:400;--w:20px;align-self:center;justify-self:center}
 header .seat.p0{width:190px;min-height:88px;align-self:end;margin-bottom:4px}header .mat:not(.n3) .seat.p2{width:190px;min-height:88px;align-self:start;margin-top:3px}
 header .seat:is(.p1,.p3),header .n3 .seat.p2{width:auto;justify-self:stretch}.seat.p1{margin:0 1px 0 24px}.seat.p3,.n3 .seat.p2{margin:0 24px 0 1px}
 @media(hover:hover){header .seat:hover:not(:disabled){background:#ffffff14}}
 .seat .nm{display:flex;align-items:center;gap:7px;max-width:100%;font-size:15px;line-height:1.3}.seat .nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zh{flex:none;font:900 13px/19px var(--serif);background:var(--back);color:#fff;border-radius:5px;padding:0 4px}
+.zh{flex:none;font:900 13px/19px var(--serif);background:linear-gradient(170deg,#e65a35,#c63c1b);color:#fff;border-radius:5px;padding:0 4px;box-shadow:inset 0 .5px 0 #ffb39a99,0 1px 2px #00262a66}
 .seat .pt{font:600 clamp(33px,9.4vw,38px)/1.05 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.015em}.seat .pt.neg{color:#ffbfae}
 .seat:is(.p1,.p3) .pt,.n3 .p2 .pt{font-size:clamp(29px,8.4vw,34px)}.seat .pt.df.df{font-size:clamp(28px,7.8vw,33px)}.seat:is(.p1,.p3) .pt.df.df,.n3 .seat.p2 .pt.df.df{font-size:clamp(23px,6.7vw,28px)}
 /* 近大远小：坐在牌桌下方的这一家最大，两侧其次，对面最小 */
 .seat.p0{--w:23px}.seat.p0 .nm{font-size:17px}.seat.p0 .pt{font-size:clamp(42px,12.3vw,50px);line-height:1}.mat:not(.n3) .seat.p2 .pt{font-size:clamp(30px,8.6vw,35px)}
 .seat .sub{font-size:13px;line-height:18px;color:var(--md);white-space:nowrap}.seat .sub .n{font-size:15px}.seat .sub .d.n{font-size:17px}.seat .sub .pos{color:#a4f0df}.seat .sub .neg{color:#ffbfae}
-.mat.pick .seat{background:#ffffff17;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 0 0 1px #ffffff1f}
-.mat .seat[aria-pressed=true]{background:none;color:#fff}.mat .seat.on.on{background:none;color:#0c2a2b;box-shadow:0 2px 3px #001e2180,0 9px 16px #001e2166;padding-bottom:12px}.seat.on .sub{color:#55696a}.seat.on .sub .pos{color:#0b6e64}.seat.on .sub .neg,.mat .seat.on .pt.neg{color:#bf2f18}
-.mat .seat.lo.lo{background:#06292c;color:#fff;box-shadow:inset 0 0 0 2px var(--back)}
-.tag{position:absolute;top:-17px;left:8px;background:#0c2a2b;color:#fff;border-radius:7px;padding:1px 8px;font-size:13px;line-height:20px;font-style:normal;font-weight:600}
-.tag.rch{background:#c23e1f;font:900 13px/22px var(--serif);letter-spacing:.06em;padding:0 6px 0 7px;border-radius:6px;white-space:nowrap}.mat .seat.p0 .tag,.mat:not(.n3) .seat.p2 .tag{left:auto;right:calc(100% - 2px);top:calc(50% - 6px);white-space:nowrap}
+/* 选人时，每家座位前是一格浅浅凹下去的牌位；点中的那家放上一块象牙牌，放铳的是黑漆牌 */
+.mat.pick .seat{background:#00262a33;box-shadow:inset 0 2px 5px #001e2199,inset 0 0 0 .5px #001e2166,0 1px 0 #ffffff24}
+.mat .seat[aria-pressed=true]{background:none;color:#fff}.mat .seat.on.on{background:none;color:#0c2a2b;text-shadow:none;box-shadow:0 2px 3px #001e2180,0 9px 16px #001e2166;padding-bottom:12px}.seat.on .sub{color:#55696a}.seat.on .sub .pos{color:#0b6e64}.seat.on .sub .neg,.mat .seat.on .pt.neg{color:#bf2f18}
+.mat .seat.lo.lo{background:none;color:#fff;box-shadow:0 2px 3px #001e2180,0 9px 16px #001e2166;padding-bottom:12px}
+.tag{position:absolute;top:-17px;left:8px;background:linear-gradient(#17383a,#0a2224);box-shadow:inset 0 .5px 0 #ffffff40,0 2px 5px #001e2199;color:#fff;border-radius:7px;padding:1px 8px;font-size:13px;line-height:20px;font-style:normal;font-weight:600}
+.tag.rch{background:linear-gradient(170deg,#d94f2b,#b43417);box-shadow:inset 0 .5px 0 #ffb39a99,0 2px 5px #001e2180;font:900 13px/22px var(--serif);letter-spacing:.06em;padding:0 6px 0 7px;border-radius:6px;white-space:nowrap}.mat .seat.p0 .tag,.mat:not(.n3) .seat.p2 .tag{left:auto;right:calc(100% - 2px);top:calc(50% - 6px);white-space:nowrap}
 .seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}
 body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:not(.is-hand) .mat .seat.p0 .rch,body:not(.is-hand) .mat:not(.n3) .seat.p2 .rch{right:calc(100% + 9px);top:50%;translate:0 -50%}body:not(.is-hand) .n3 .seat.p2 .pw:has(.rch){position:static}
 /* 记完一局后的增减 */
@@ -197,9 +201,9 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .con{--z:19.8px;grid-area:2/2;position:relative;z-index:1;perspective:700px;margin:2px}
 .face{position:absolute;inset:-2px;border-radius:14.8%;background-size:100% 100%;box-shadow:0 2px 4px #001e21b3,0 10px 20px 2px #001e2199;color:#b5d0cc;backface-visibility:hidden}
 .face .wd{position:absolute;inset:0;display:grid;place-items:end center;font:900 12px/20px var(--serif);color:#9cc0bb;padding-bottom:calc(var(--z)*.08);background:center bottom/100% 30% no-repeat}
-.face .wd.e{color:#fff;text-shadow:0 0 6px #ffd9c4}.face .wd.p1{transform:rotate(-90deg)}.face .wd.p2{transform:rotate(180deg)}.face .wd.p3,.n3 .face .wd.p2{transform:rotate(90deg)}
+.face .wd.e{color:#fff;text-shadow:0 0 3px #ffcfb5}.face .wd.p1{transform:rotate(-90deg)}.face .wd.p2{transform:rotate(180deg)}.face .wd.p3,.n3 .face .wd.p2{transform:rotate(90deg)}
 .fi{position:absolute;inset:16.2%;display:grid;place-content:center;justify-items:center;text-align:center}
-.con strong{font:900 27px/1.2 var(--serif);color:#fff;white-space:nowrap}.con em{font:900 12px/1 var(--serif);color:#ff9c82}
+.con strong{font:900 27px/1.2 var(--serif);color:#fff;white-space:nowrap;text-shadow:0 0 14px #8ff0e059}.con em{font:900 12px/1 var(--serif);color:#ff9c82}
 .ps{display:flex;gap:8px;margin-top:3px;font-size:11.5px;line-height:17px;white-space:nowrap}.ps .n{color:#fff;font-size:15px}
 .pk{display:grid;align-content:end;justify-items:center;gap:1px;height:19px;margin-bottom:1px}.pk .bn{height:4px}.pk i:not(.bn){width:38px;height:4px;border-radius:2px;background:#ffffff12}
 .con .fo{animation:fo .24s both ease-in}@keyframes fo{to{transform:rotateX(90deg);visibility:hidden}}
@@ -215,7 +219,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
  .ry .rb{height:17px;border-radius:4px;top:calc(100% + 10px)}.mat:not(.n3) .ry.p2 .rb{bottom:calc(100% + 10px)}.tag.rch{font-size:16px;line-height:26px;padding:0 9px 0 10px}
 }
 /* 矮一点的电脑屏幕：四个大键要留在第一屏 */
-@media(min-width:900px) and (max-height:840px){.is-live .bar{display:none}.is-live header{padding-top:8px}.mat{--c:166px;--r:164px;--t:132px;margin-bottom:22px}.con{--z:25px}.con strong{font-size:34px}.con em{font-size:14px}.ps{font-size:13.5px;gap:9px}.seat.p0{--w:28px}.seat.p0 .pt{font-size:56px}.pk{height:24px}header .seat{min-height:104px}.keys .key{min-height:70px;font-size:24px;gap:6px}}
+@media(min-width:900px) and (max-height:840px){.is-live .bar{display:none}.is-live header{padding-top:8px}.mat{--c:166px;--r:164px;--t:132px;margin-bottom:22px}.con{--z:25px}.con strong{font-size:34px}.con em{font-size:14px}.ps{font-size:13.5px;gap:9px}.pk .bn,.pk i:not(.bn){width:44px;height:5px}.seat.p0{--w:28px}.seat.p0 .pt{font-size:56px}.pk{height:24px}header .seat{min-height:104px}.keys .key{min-height:70px;font-size:24px;gap:6px}}
 /* ---------- 记分面板 ---------- */
 /* 三步：做完的是青条，正在做的是墨条加粗字 */
 .stp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.stp li{display:flex;align-items:baseline;gap:7px;border-top:3px solid var(--line);padding-top:5px;line-height:1.35;color:var(--dim)}.stp small{flex:none;font-size:13px}.stp b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -820,7 +824,7 @@ const conT=(g,st)=>`<div class="con n${g.mode}">${face(g,st,0)}</div>`;
 function mat(g,st){
   const n=g.mode,D=st.k%n,h=S.hand,r=h&&round(),pv=h&&typeof r=='object'?apply(st,r,n,g.rule).d.map((x,i)=>x+(h.type!='adj'&&S.ri.includes(i)?1000:0)):null,sc=st.sc.map((x,i)=>x-(S.ri.includes(i)?1000:0)),rk=settle(sc,g.rule).rank,top=Math.max(...sc),rot=ROT(g),mine=sc[rot],now=Date.now();
   const pick=h&&!['abort','adj'].includes(h.type),fl=fly&&fly.id==g.id&&!h?fly:null,ob=fl?.x.b,dl=t=>`animation-delay:${t-now}ms`,late=i=>rit[i]>now?`style="animation:show .01s ${rit[i]-now}ms both"`:'';
-  return`<div class="mat n${n} ${pick?'pick':''}">${S.ri.map(i=>`<i class="zn p${(i-rot+n)%n}"></i>`).join('')}${sc.map((v,i)=>{
+  return`<div class="mat n${n} ${pick?'pick':''}"><i class="ft0"></i>${S.ri.map(i=>`<i class="zn p${(i-rot+n)%n}"></i>`).join('')}${sc.map((v,i)=>{
     const on=h&&(h.w.some(w=>w.p==i)||(h.type=='draw'&&(h.nm?h.nagashi.includes(i):h.tenpai.includes(i)||S.ri.includes(i)))),lo=h&&((h.type=='ron'&&h.loser==i)||(h.type=='chombo'&&h.p==i)),tag=on?({ron:'荣和',tsumo:'自摸',draw:h.nm?'满贯':'听牌'})[h.type]:lo?(h.type=='ron'?'放铳':'错和'):'';
     const f=fl&&fl.d[i],show=diff&&i!=rot?sn(v-mine):nf(f?rolled(v-f,v):v);
     return`<button class="seat p${(i-rot+n)%n} ${on?'on':''} ${lo?'lo':''}" data-a="seat" data-v="${i}" aria-pressed="${!!(on||lo||(!h&&S.ri.includes(i)))}" aria-label="${WIND[(i-D+n)%n]}家 ${esc(nm(g.seats[i]))}，${nf(v)} 点，第 ${rk[i]}位${S.ri.includes(i)?'，已立直':''}${tag?'，'+tag:''}"><span class="nm">${wind((i-D+n)%n)}<b>${esc(nm(g.seats[i]))}</b>${i==D&&!ended(g,st)?'<i class="zh">庄</i>':''}</span><span class="pw"><span class="pt ${diff&&i!=rot?'df ':''}${(diff&&i!=rot?v<mine:v<0)?'neg':''}" ${f&&!diff?`data-from="${v-f}" data-to="${v}"`:''}>${show}</span>${tag?`<em class="tag">${tag}</em>`:S.ri.includes(i)?`<em class="tag rch" ${late(i)}>立直</em>`:''}</span><span class="sub ${f?'hid':''}" ${f?`style="${dl(fl.t)}"`:''}>${pv?`<b class="d n ${cls(pv[i])}">${sn(pv[i])}</b>`:`<b class="n">${rk[i]}</b>位${v<top?`　差<b class="n">${nf(top-v)}</b>`:''}`}</span>${f?`<em class="fly ${cls(f)}" style="${dl(fl.t)}">${sn(f)}</em>`:''}</button>`}).join('')}
@@ -842,7 +846,7 @@ const xym=k=>('　　两三四五六七八'[k]||k)+'倍役满',hl=w=>w.han>=26?x
 const yl=w=>(w.yaku||[]).length?'（'+w.yaku.join('、')+(w.dora?'、宝牌'+w.dora:'')+'）':'';
 // 一局的写法：和牌方式是一张小牌（和按键同色），满贯以上标红，立直的人在自己那一列放一根点棒
 const how=r=>{const[c,t]={ron:['r','荣'],tsumo:['t','摸'],draw:['d','流'],abort:['d','途'],chombo:['x','错'],adj:['x','调']}[r.type]||['x','·'];return`<i class="hw ${c}" aria-hidden="true">${t}</i>`};
-function line(g,{r}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N).join('、'),H=w=>` <em class="${base(w.han,w.fu,g.rule.kiri)>=2000?'big':''}">${esc(hlx(w,g.rule))}</em>${esc(yl(w))}`;
+function line(g,{r}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N).join('、'),H=w=>` <em class="${base(w.han,w.fu,g.rule.kiri)>=2000?'big':''}">${esc(hlx(w,g.rule))}</em>${esc(yl(w)).split('、').map(t=>t&&`<span class="nb">${t}</span>`).join('、')}`;
   return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'}[r.type]?.()||'')+(r.note?'；'+esc(r.note):'')}
 function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="edr" data-v="${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
 
