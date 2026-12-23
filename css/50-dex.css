@@ -4,8 +4,8 @@
 /* 横放的牌：光照不变，只有牌面转过来 */
 .tl.sd{width:calc(var(--w)*1.34);height:calc(var(--w)*1.173);position:relative}.tl.sd i{position:absolute;width:var(--w);height:calc(var(--w)*1.34);left:calc(var(--w)*.17);top:calc(var(--w)*-.17);transform:rotate(-90deg)}
 /* 图鉴 */
-.yt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px;background:#00262a47;border-radius:16px;padding:4px;max-width:560px}.yt a{display:block;text-align:center;border-radius:12px;padding:7px 0 6px;font-size:15px;line-height:1.35;white-space:nowrap}.yt small{display:block;color:var(--md);font-size:14px}
-.yt a[aria-current]{background:#fff;color:#0c2a2b;font-weight:600}.yt a[aria-current] small{color:#55696a}
+.yt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px;background:#00262a4d;box-shadow:inset 0 1.5px 4px #001e2199,0 1px 0 #ffffff1f;border-radius:16px;padding:4px;max-width:560px}.yt a{display:block;text-align:center;border-radius:12px;padding:7px 0 6px;font-size:15px;line-height:1.35;white-space:nowrap}.yt small{display:block;color:var(--md);font-size:14px}
+.yt a[aria-current]{background:linear-gradient(#fff,#f3eee1);box-shadow:var(--iv);color:#0c2a2b;font-weight:600}.yt a[aria-current] small{color:#55696a}
 @media(hover:hover){.yt a:not([aria-current]):hover{background:#ffffff1c}}
 .ys{display:flex;gap:2px;margin-top:16px;--w:min(26px,(100vw - 68px)/15)}
 .yl{display:grid;gap:0 64px}.yl li{display:grid;gap:3px;padding:20px 0;border-top:1px solid var(--line)}.yl li:first-child{border:0;padding-top:0}.yl .xh{margin:9px 0 5px}
@@ -22,7 +22,7 @@ details{margin-top:0!important}summary{cursor:pointer;min-height:44px;line-heigh
 .fs li{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;padding:3px 0}.fs b{font-size:20px;color:var(--pos)}
 .ks td{padding:9px 6px}.ks td:first-child{display:flex;align-items:center;gap:12px}.ks .n{font-size:20px}.xh.s{--w:21px;gap:1px;width:92px;flex:none}
 /* 雀士：牌河 */
-.river a{display:block}.river .lo .tl{filter:brightness(.72) saturate(.7)}
+.river a{display:block}.river .lo .tl{opacity:.46}
 @media(max-width:560px){.river{grid-template-columns:repeat(8,minmax(0,1fr));--w:calc((100vw - 75px)/8)}.river a:nth-last-child(n+17){display:none}}
 /* 称号牌：竖着刻字 */
 .tt{display:grid;gap:18px}.tt li{display:flex;align-items:center;gap:18px}.tt h3{font:900 22px/1.35 var(--serif)}

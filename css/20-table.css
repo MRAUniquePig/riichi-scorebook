@@ -80,7 +80,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .ptb{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));align-items:center;margin-inline:-6px}.ptb>*{border-top:1px solid var(--line)}.ptb>:nth-child(-n+5){border:0;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 .ptb .fu{align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;padding-left:6px;font-size:13px;line-height:1.25;color:var(--dim)}.ptb .fu .n{font-size:18px;color:var(--ink)}.ptb .fu small{flex-basis:100%;font-size:11.5px;line-height:1.1}.ptb>i{align-self:stretch}
 header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums}.ptb.nr button{font-size:clamp(15px,4.3vw,17px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
-header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:#0000;border-radius:10px}
+header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 .yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -6px}.ptb+.lim{margin-top:0}header .pan .lim button{border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;font-size:15px}.lim b{font:900 17px/1 var(--serif)}.lim .n{color:var(--dim);font-size:15px}.lim [aria-pressed=true] .n{color:#fff}
 @media(hover:hover){header .pan :is(.ptb,.lim) button:hover:not([aria-pressed=true]){background:var(--tint)}}
@@ -90,8 +90,8 @@ header .pan .yb0{display:flex;align-items:center;justify-content:space-between;g
 .pan .yh{flex-wrap:nowrap;align-items:center}.dora{flex-wrap:nowrap;gap:6px;font-size:15px}.dora .n{font-size:24px;min-width:1.3em;text-align:center}.dora button{width:48px;padding:0;font-size:20px}
 .aka{display:flex;align-items:center;gap:8px;margin-right:4px;--w:20px}
 .yg>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.yg>div:first-child{border:0;padding-top:0}.yg>div>span{font:900 14px/40px var(--serif);color:var(--dim);white-space:nowrap}.yg>div>div{display:flex;flex-wrap:wrap;gap:6px}
-header .pan .yg button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 11px;font-size:15px;--w:15px}header .pan .yg button:not([aria-pressed=true]){background:none;box-shadow:inset 0 0 0 1px var(--line)}.yg .tl{margin-block:-3px;margin-left:-3px}
-.ri{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:7px;align-items:center;font-size:14px;color:var(--dim)}.ri button{padding:4px 6px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}header .pan .ri button[aria-pressed=true]{background:var(--back)}
+header .pan .yg button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 11px;font-size:15px;--w:15px}header .pan .yg button:not([aria-pressed=true]){--bs:inset 0 1px 0 var(--bh),0 0 0 .5px var(--b4),0 1.5px 0 var(--b3)}.yg .tl{margin-block:-3px;margin-left:-3px}
+.ri{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:7px;align-items:center;font-size:14px;color:var(--dim)}.ri button{padding:4px 6px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}header .pan .ri button[aria-pressed=true]{background:linear-gradient(#b93a1a,var(--back) 30%)}
 header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disabled{opacity:1}
 #sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 手机上录入时把牌桌压矮，番和符都在第一屏：上下两家改成横排，机芯只留场况 */

@@ -1,5 +1,5 @@
 // 断网也能打开：联网时总是先取最新的页面，取不到再用上次存下的
-const P='riichi-scorebook-', C=P+'2a53aba0e0', FILES=['./','tiles.css?v=87ce660116','demo.js','manifest.webmanifest','icon-192.png'];
+const P='riichi-scorebook-', C=P+'396fae8058', FILES=['./','tiles.css?v=3dd66fdda5','demo.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!=C&&x!=P+'fonts').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const keep=(n,q,r)=>{if(r&&(r.ok||r.type=='opaque')){const c=r.clone();caches.open(n).then(x=>x.put(q,c))}return r};
