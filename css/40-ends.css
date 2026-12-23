@@ -31,6 +31,8 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 .day tbody tr{border:0}.day tbody :is(th,td){border-top:1px solid var(--line)}.day tbody td{text-align:center;vertical-align:bottom;padding:8px 0;--w:23px}.day tbody .r1k{--w:30px}.day td .tl{margin-inline:auto}.day td[data-a]{cursor:pointer}.day td .n{display:block;margin-top:5px;font-size:14px;line-height:1.15}
 .day tbody tr:first-child th span{font-size:17px}.day tbody tr:first-child th b{font-size:29px;line-height:1.05}
 @media(hover:hover){.day td[data-a]:hover .tl{transform:translateY(-3px)}}
+/* 一天打了很多场：各列平分，八场起才横滑 */
+.day.many.many{min-width:calc(82px + var(--n)*37px)}@media(max-width:389px){.day.many.many{min-width:calc(82px + var(--n)*34px)}.day.many tbody .r1k{--w:28px}}.day.many.many thead th:not(:first-child):not(.fill){width:auto}.day.many.many .fill{width:0}.day.many thead a{font-size:13px}.day.many.many td .n{font-size:12.5px;letter-spacing:-.03em}.day.many.many thead th:first-child{width:82px}@media(min-width:1000px){.day.many.many td .n{font-size:14px}.day.many.many thead th:first-child{width:112px}}
 .days{display:grid;gap:30px}.days>.card+.card{border-top:1px solid var(--line);padding-top:28px}
 @media(max-width:480px){.day:not(.few) thead th:not(:first-child):not(.fill){width:50px}.day thead th:first-child{width:86px}}@media(max-width:389px){.day:not(.few) thead th:not(:first-child):not(.fill){width:47px}.day thead th:first-child{width:80px}.day tbody tr:first-child th b{font-size:25px}}
 /* 只有一两场时横着写，矮一些 */

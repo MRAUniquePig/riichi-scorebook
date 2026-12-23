@@ -55,6 +55,11 @@ header{--bs:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff1f,0 1px 3px #001e21
 .key,header .key{position:relative;z-index:0;background:none;color:#0c2a2b;font:900 21px/1 var(--serif);border-radius:14px;min-height:64px;padding:4px 22px 12px;box-shadow:0 2px 3px #001e2180,0 9px 18px #001e2159}
 /* 渲染好的象牙键和朱红键，九宫格拉伸；按下去时整块下沉，下面的厚度被桌面挡住 */
 .key::before,button.go::before,.fxr b::before,.mat .seat.on::before,.mat .seat.lo::before{content:"";position:absolute;z-index:-1;inset:0;border-style:solid;border-width:1px;border-color:#0000;border-image-slice:54 54 78 fill;border-image-width:18px 18px 26px;pointer-events:none}
+/* 屏幕缩放不是整数倍时（不少安卓手机），九宫格的接缝会漏出底色，垫一层同色的底 */
+.key::before,button.go::before,.fxr b::before,.mat .seat.on::before,.mat .seat.lo::before{border-radius:14px;background-clip:padding-box}
+.key::before,.mat .seat.on::before{background-image:linear-gradient(#f9f6ee,#f4f1e9 calc(100% - 9px),#e6ded5 calc(100% - 7px),#c7c2a6 calc(100% - 5px),#c2bba4 calc(100% - 3px),#9d2f14 calc(100% - 2px))}
+button.go::before,.fxr b::before{background-image:linear-gradient(#d7543f,#d24323 calc(100% - 9px),#bf3d22 calc(100% - 6px),#ab3516 calc(100% - 3px),#c2b094 calc(100% - 2px))}
+.mat .seat.lo::before{background-image:linear-gradient(#3a4e4e,#1b3a3b calc(100% - 9px),#163636 calc(100% - 7px),#0b2b2c calc(100% - 4px),#000d0f calc(100% - 2px))}
 @media(hover:hover){header .key:hover:not(:disabled){background:none}.key:hover:not(:disabled)::before{filter:brightness(1.03)}}
 .key:active:not(:disabled),header .key[aria-pressed=true]{transform:translateY(5px);box-shadow:0 -3px 4px #001e2140;color:#0c2a2b;background:none}.key:active:not(:disabled)::before,.key[aria-pressed=true]::before{clip-path:inset(0 0 5px round 0 0 13px 13px)}
 .key:disabled{opacity:.5}
