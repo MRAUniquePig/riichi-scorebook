@@ -33,7 +33,7 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 @media(hover:hover){.day td[data-a]:hover .tl{transform:translateY(-3px)}}
 /* 一天打了很多场：各列平分，八场起才横滑 */
 .day.many.many{min-width:calc(82px + var(--n)*37px)}@media(max-width:389px){.day.many.many{min-width:calc(82px + var(--n)*34px)}.day.many tbody .r1k{--w:28px}}.day.many.many thead th:not(:first-child):not(.fill){width:auto}.day.many.many .fill{width:0}.day.many thead a{font-size:13px}.day.many.many td .n{font-size:12.5px;letter-spacing:-.03em}.day.many.many thead th:first-child{width:82px}@media(min-width:1000px){.day.many.many td .n{font-size:14px}.day.many.many thead th:first-child{width:112px}}
-.days{display:grid;gap:30px}.days>.card+.card{border-top:1px solid var(--line);padding-top:28px}
+.none .go{min-width:min(100%,260px);min-height:56px}.days{display:grid;gap:30px}.days>.card+.card{border-top:1px solid var(--line);padding-top:28px}
 @media(max-width:480px){.day:not(.few) thead th:not(:first-child):not(.fill){width:50px}.day thead th:first-child{width:86px}}@media(max-width:389px){.day:not(.few) thead th:not(:first-child):not(.fill){width:47px}.day thead th:first-child{width:80px}.day tbody tr:first-child th b{font-size:25px}}
 /* 只有一两场时横着写，矮一些 */
 .day.few thead th:not(:first-child):not(.fill){width:116px;text-align:start}.day.few thead a{min-height:0}.day.few tbody td{padding:7px 0 5px;text-align:start;white-space:nowrap}.day.few tbody td{vertical-align:middle}.day.few td[data-a]>span{display:inline-block;vertical-align:middle}.day.few .r1k .n{font-size:21px}.day.few td .n{margin:0 0 0 9px;font-size:18px}.day.few tbody th a{padding-block:6px}
@@ -89,7 +89,7 @@ main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden]
 /* 备份、分享 */
 .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;background:linear-gradient(var(--b1),var(--b2));box-shadow:var(--bs);padding:8px 15px;cursor:pointer;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:2px solid var(--hot);outline-offset:2px}
 .bkr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--tint);border-radius:16px;padding:12px 14px 12px 18px;font-size:15px}.bkr span{flex:1 1 220px}
-.hs{display:grid;gap:12px}.hs li{font-size:15px}.hs b{display:block;font-weight:600}.gs{font-weight:600;color:#fff;margin-right:14px}.acts>.ln{align-self:center}
+.hs{display:grid;gap:12px}.hs li{font-size:15px}.hs b{display:block;font-weight:600}.gs{font-weight:600;color:#fff;margin-right:14px}.acts>.ln{align-self:center}.acts>span:has(>.ln){margin-left:0}@media(max-width:559px){.acts>.ln{width:100%}.acts>.ln+button{margin-top:4px}}
 .km .tx{padding-inline:0;margin-top:2px;min-height:40px;color:var(--k1)}
 .um{border:0;padding:0;margin:16px 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 10px}.um legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--dim)}.um .f{margin:0!important}.um input{padding-inline:12px}
 details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details>*+*{margin-top:12px}

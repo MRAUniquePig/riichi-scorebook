@@ -24,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
 p{margin:0;text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600}.pos{color:var(--pos)}.neg{color:var(--neg)}
@@ -32,7 +32,7 @@ h2{font:900 22px/1.3 var(--serif);margin:0}h3{font-size:15px;font-weight:600;mar
 .in{max-width:1180px;margin:auto;padding-inline:20px}
 /* 牌桌：一整块台布，光从左上来 */
 header{background:radial-gradient(max(130vw,900px) 940px at 24% -120px,var(--m0),var(--m1) 52%,var(--m2));color:#fff;padding-bottom:26px}
-.sheet{box-shadow:0 -1px 0 light-dark(#ffffff66,#ffffff1c),0 -10px 26px #001e214d;position:relative;margin-top:-26px;background:var(--paper) 0 0/160px,var(--bg);border-radius:26px 26px 0 0}
+.sheet{flex:1 0 auto;box-shadow:0 -1px 0 light-dark(#ffffff66,#ffffff1c),0 -10px 26px #001e214d;position:relative;margin-top:-26px;background:var(--paper) 0 0/160px,var(--bg);border-radius:26px 26px 0 0}
 .bar{display:flex;align-items:center;gap:20px;min-height:60px}
 h1{font:900 22px/1 var(--serif);margin:0;flex:1}h1 a{display:inline-block;padding:12px 0}
 nav{display:flex;gap:6px}nav a{display:flex;align-items:center;gap:9px;padding:9px 16px 9px 11px;border-radius:12px;color:var(--md);--w:19px}nav .tl{opacity:.6}nav a[aria-current]{background:#0000002e;color:#fff;font-weight:600}nav a[aria-current] .tl{opacity:1}
@@ -372,7 +372,7 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 @media(hover:hover){.day td[data-a]:hover .tl{transform:translateY(-3px)}}
 /* 一天打了很多场：各列平分，八场起才横滑 */
 .day.many.many{min-width:calc(82px + var(--n)*37px)}@media(max-width:389px){.day.many.many{min-width:calc(82px + var(--n)*34px)}.day.many tbody .r1k{--w:28px}}.day.many.many thead th:not(:first-child):not(.fill){width:auto}.day.many.many .fill{width:0}.day.many thead a{font-size:13px}.day.many.many td .n{font-size:12.5px;letter-spacing:-.03em}.day.many.many thead th:first-child{width:82px}@media(min-width:1000px){.day.many.many td .n{font-size:14px}.day.many.many thead th:first-child{width:112px}}
-.days{display:grid;gap:30px}.days>.card+.card{border-top:1px solid var(--line);padding-top:28px}
+.none .go{min-width:min(100%,260px);min-height:56px}.days{display:grid;gap:30px}.days>.card+.card{border-top:1px solid var(--line);padding-top:28px}
 @media(max-width:480px){.day:not(.few) thead th:not(:first-child):not(.fill){width:50px}.day thead th:first-child{width:86px}}@media(max-width:389px){.day:not(.few) thead th:not(:first-child):not(.fill){width:47px}.day thead th:first-child{width:80px}.day tbody tr:first-child th b{font-size:25px}}
 /* 只有一两场时横着写，矮一些 */
 .day.few thead th:not(:first-child):not(.fill){width:116px;text-align:start}.day.few thead a{min-height:0}.day.few tbody td{padding:7px 0 5px;text-align:start;white-space:nowrap}.day.few tbody td{vertical-align:middle}.day.few td[data-a]>span{display:inline-block;vertical-align:middle}.day.few .r1k .n{font-size:21px}.day.few td .n{margin:0 0 0 9px;font-size:18px}.day.few tbody th a{padding-block:6px}
@@ -428,7 +428,7 @@ main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden]
 /* 备份、分享 */
 .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;background:linear-gradient(var(--b1),var(--b2));box-shadow:var(--bs);padding:8px 15px;cursor:pointer;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:2px solid var(--hot);outline-offset:2px}
 .bkr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--tint);border-radius:16px;padding:12px 14px 12px 18px;font-size:15px}.bkr span{flex:1 1 220px}
-.hs{display:grid;gap:12px}.hs li{font-size:15px}.hs b{display:block;font-weight:600}.gs{font-weight:600;color:#fff;margin-right:14px}.acts>.ln{align-self:center}
+.hs{display:grid;gap:12px}.hs li{font-size:15px}.hs b{display:block;font-weight:600}.gs{font-weight:600;color:#fff;margin-right:14px}.acts>.ln{align-self:center}.acts>span:has(>.ln){margin-left:0}@media(max-width:559px){.acts>.ln{width:100%}.acts>.ln+button{margin-top:4px}}
 .km .tx{padding-inline:0;margin-top:2px;min-height:40px;color:var(--k1)}
 .um{border:0;padding:0;margin:16px 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 10px}.um legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--dim)}.um .f{margin:0!important}.um input{padding-inline:12px}
 details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details>*+*{margin-top:12px}
@@ -485,6 +485,28 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 /* 规则举例 */
 .eg{--w:22px;padding-block:4px}.eg>*+*{margin-top:8px}.eg td{padding:6px 5px;font-size:18px}.eg td:first-child{width:30px}.eg td.sm{font:600 14px/1.4 var(--num)}.eg td span:not(.tl){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:13px}.eg tr:first-child{border:0}.eg td:last-child{font-size:21px}
 [data-chart] svg:focus:not(:focus-visible){outline:0}
+/* ---------- 手机横放：牌桌整张放进一屏，按键挪到右边 ---------- */
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:999px){
+ .in{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+ nav{padding:4px 10px calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
+ .hero{--w:92px;padding:12px 0 6px}
+ .is-live:not(.is-hand) #band{display:grid;grid-template-columns:minmax(0,1fr) 206px;column-gap:26px}
+ .is-live:not(.is-hand) :is(.live,.tb){display:contents}
+ .is-live:not(.is-hand) .mb{grid-area:1/2;padding-block:12px 0;flex-wrap:wrap}.is-live .mb .mid{order:3;flex:1 0 100%}
+ .is-live:not(.is-hand) .keys{grid-area:2/2;grid-template-columns:1fr 1fr;align-self:center;gap:12px;margin:0;width:100%;padding-bottom:16px}
+ .is-live:not(.is-hand) .mat{grid-area:1/1/3/2;--c:112px;--t:calc((100vh - 148px)*.46);--r:calc((100vh - 148px)*.54);max-width:none;margin:16px -9px 20px;width:auto}
+ .is-live:not(.is-hand) .mat.n3{--t:26px;--c:128px;--r:calc(100vh - 190px)}
+ .is-live:not(.is-hand) .pan{grid-column:1/-1}
+ .is-live:not(.is-hand) .seat .pt.pt{font-size:31px}.is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:36px}
+ .is-hand .live{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.is-hand .live>.tb{position:sticky;top:0}
+ .is-hand .pan{margin:0 -20px 0 0;border-radius:26px 0 0;min-height:100vh}
+}
+/* 更矮的屏：上下两家的名字和分数并排，不压到机芯 */
+@media(orientation:landscape) and (max-height:374px) and (min-width:560px) and (max-width:999px){
+ .is-live:not(.is-hand) :is(.seat.p0,.mat:not(.n3) .seat.p2){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:16px;width:min(300px,100%)}
+ .is-live:not(.is-hand) :is(.seat.p0,.mat:not(.n3) .seat.p2) .nm{grid-row:1/3;align-self:center}
+ .is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:33px}
+}
 </style>
 </head>
 <body>
@@ -1028,7 +1050,7 @@ function sheet(gs){const P=Object.create(null),R=gs.map(g=>settle(g.final,g.rule
 const byDay=l=>{const o=new Map();for(const g of l){const k=dkey(g.ts);o.has(k)?o.get(k).push(g):o.set(k,[g])}return[...o]};
 function vLog(){const l=done().filter(g=>!S.fp||g.seats.includes(S.fp)),d=byDay(l).reverse(),me1=S.fp&&l.map(g=>{const s=settle(g.final,g.rule),i=g.seats.indexOf(S.fp);return[s.pt[i],s.rank[i]]});
   return[`<div class="hd"><div><h2>${l.length?l.length+' 场对局':'还没有对局'}</h2><p>${!l.length?'打完的对局都会记在这里':me1?`${esc(nm(S.fp))}，总得分 ${sg(me1.reduce((a,x)=>a+x[0],0))}，平均 ${av(me1.reduce((a,x)=>a+x[1],0),l.length,2)}位`:`${d.length} 天，最近 ${dn(d[0][0]).split(' ')[0]}`}</p></div><div class="fan" aria-hidden="true">${l.length?T('P')+T('F')+T('C'):BK+BK+BK}</div></div>`,
-  (!l.length&&!S.fp?'':`<div class="row"><select id="fp" data-c="fp" aria-label="只看某位雀士">${opts([['','所有雀士'],...players.map(p=>[p.id,p.name])],S.fp)}</select></div>`)+(l.length?`<div id="glist" class="days">${d.slice(0,S.more).map(([k,gs])=>`<section class="card"><div class="h"><h2>${dn(k)}</h2>${S.fp?'':`<button class="tx" data-a="shotday" data-v="${k}">生成战绩图</button>`}</div>${sheet(gs)}</section>`).join('')}</div>${d.length>S.more?'<button data-a="more">再看 10 天</button>':''}`:'<section class="card"><p>还没有打完的对局。</p><a class="ln" href="#play">去开一桌</a></section>')]}
+  (!l.length&&!S.fp?'':`<div class="row"><select id="fp" data-c="fp" aria-label="只看某位雀士">${opts([['','所有雀士'],...players.map(p=>[p.id,p.name])],S.fp)}</select></div>`)+(l.length?`<div id="glist" class="days">${d.slice(0,S.more).map(([k,gs])=>`<section class="card"><div class="h"><h2>${dn(k)}</h2>${S.fp?'':`<button class="tx" data-a="shotday" data-v="${k}">生成战绩图</button>`}</div>${sheet(gs)}</section>`).join('')}</div>${d.length>S.more?'<button data-a="more">再看 10 天</button>':''}`:'<section class="card"><div class="none"><button class="go" data-a="go" data-v="play">去开一桌</button></div></section>')]}
 /* ---------- 终局成绩单 ---------- */
 function vGame(g){const s=settle(g.final,g.rule),h=g.rounds?.length?replay(g).h:null,o=s.order,w=o[0],n=g.mode,P=ptParts(g,s),rv=revealing(g),D=j=>RVD(n,j),gu=guest?.g==g,last=!gu&&done().at(-1)?.id==g.id&&!lives().length,lo=leftover(g),re='re'+g.id,sure=lo===null||done().at(-1)?.id!=g.id;
   return[`<p class="crumb"><a href="#log">记录</a>${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}${g.note?'，'+esc(g.note):''}</p>
@@ -1112,7 +1134,7 @@ const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18);retu
 function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B=l.length?bests(gs):null;
   const a=l[0],line=p=>`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`;
   const rec=(b,t,v,x='')=>b?`<a href="#g-${esc(b.g)}"><b class="n">${v}</b><em>${esc(nm(b.id))}</em><span>${t}${x}</span></a>`:'';
-  return[`<div class="top"><div class="sd1"><div class="fb">${fbar()}</div>${a?river(a.id,gs):''}</div>${a?`<div class="hero">${T('1m')}<div><h2><a href="#p-${esc(a.id)}">${esc(nm(a.id))}</a>${nk(a,l)}</h2><div class="t n">${mv(a,m)}</div><p>${m[0]}第一${k=='pt'&&l[1]?`，领先 ${(a.pt-l[1].pt).toFixed(1)} 分`:''}<br>${line(a)}</p>${dist(a)}</div></div>`:`<div class="hero rk0">${BK}<div><h2>头名还空着</h2><p>${done().length?'这个范围里还没有打完的对局':'打完第一场，这张牌就翻开'}</p></div></div>`}</div>`,!l.length?'<section class="card">'+(done().length?'<p>换个时间范围看看，或者先去记一场。</p>':'')+'<a class="ln" href="#play">去开一桌</a></section><section class="card">'+yDoor()+'</section>':`
+  return[`<div class="top"><div class="sd1"><div class="fb">${fbar()}</div>${a?river(a.id,gs):''}</div>${a?`<div class="hero">${T('1m')}<div><h2><a href="#p-${esc(a.id)}">${esc(nm(a.id))}</a>${nk(a,l)}</h2><div class="t n">${mv(a,m)}</div><p>${m[0]}第一${k=='pt'&&l[1]?`，领先 ${(a.pt-l[1].pt).toFixed(1)} 分`:''}<br>${line(a)}</p>${dist(a)}</div></div>`:`<div class="hero rk0">${BK}<div><h2>头名还空着</h2><p>${done().length?'这个范围里还没有打完的对局':'打完第一场，这张牌就翻开'}</p></div></div>`}</div>`,!l.length?'<section class="card">'+(done().length?'<p>换个时间范围看看，或者先去记一场。</p>':'')+'<div class="none"><button class="go" data-a="go" data-v="play">去开一桌</button></div></section><section class="card">'+yDoor()+'</section>':`
   <div class="met" id="met">${Object.entries(MET).filter(([q])=>!(q=='top2'&&mode()==3)).map(([q,x])=>chip('sort',q,x[0],q==k)).join('')}</div>
   <div class="cols r rkp"><section class="card"><ol class="rk">${l.map((p,i)=>!i?'':`<li><a href="#p-${esc(p.id)}">${i<9?T(i+1+'m'):`<b class="no n">${i+1}</b>`}<span class="nx"><b>${esc(nm(p.id))}</b>${nk(p,l)}</span><span class="sm dim">${line(p)}</span><b class="n v ${['pt','avg'].includes(k)?cls(p.pt):''}">${mv(p,m)}</b>${k=='pt'?`<span class="gap">差 <b class="n">${(l[i-1].pt-p.pt).toFixed(1)}</b></span>`:''}${dist(p)}</a></li>`).join('')}</ol><div class="row"><button data-a="shotrank">生成排行图</button><span class="dim sm">共 ${gs.length} 场对局</span></div></section>
   <div><section class="card"><h2>累计得分</h2><div data-chart="all"></div></section><section class="card"><h2>之最</h2>${B.hand?`<a class="mx" href="#g-${esc(B.hand.g)}"><small>最大和牌</small><span><b class="n">${nf(B.hand.v)}</b> 点</span><strong>${hlx(B.hand.w,games.find(g=>g.id==B.hand.g)?.rule)}</strong><small><em>${esc(nm(B.hand.id))}</em>${B.hand.w.yaku?.length?'，'+esc(B.hand.w.yaku.join('、')):''}</small></a>`:''}<div class="bst">${rec(B.hi,'最高点数',nf(B.hi?.v))}${rec(B.lo,'最低点数',nf(B.lo?.v))}${rec(B.back,'最大逆转',nf(B.back?.v))}${B.w?.v>1?rec(B.w,'连续一位',B.w.v+'<small>场</small>'):''}${rec(B.a,mode()==4?'连续避四':'连续避三',B.a?.v+'<small>场</small>')}</div></section></div>
