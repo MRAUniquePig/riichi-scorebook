@@ -1,6 +1,7 @@
 {
 const $=s=>document.querySelector(s),app=$('#app'),band=$('#band');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nbs=t=>esc(t).split('，').map(x=>`<span class="nb">${x}</span>`).join('，'); // 只在逗号处换行
 const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+x.toFixed(d);return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
 // 全角数字、各种负号都认
 const nz=x=>String(x??'').normalize('NFKC').replace(/[−–—]/g,'-');
