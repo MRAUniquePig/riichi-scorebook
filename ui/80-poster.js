@@ -1,27 +1,35 @@
 /* ---------- 战绩图：发到群里的那张图。单场、单日、排行三种构图，都直接画在台布上 ---------- */
 const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
+// 平铺用的图先画到一张画布上：iPhone 的浏览器有时会把直接拿图片做的图案判成跨域，整张战绩图就存不下来
+const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);return c};
 const PC={w:'#fff',d:'#c4e2dd',f:'#c4e2dd',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
 // 画笔：先按最高的画布画，最后裁到实际用掉的高度
 async function pen(H,serif){
   const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Noto Serif SC","Songti SC","Noto Serif CJK SC",'+F;
   try{await Promise.all([document.fonts.load('900 60px "Noto Serif SC"','日麻战绩本0123456789月日周'+serif),document.fonts.load('600 60px "Barlow Semi Condensed"','0')])}catch{}
-  const im={};await Promise.all([1,2,3,4,5,6,7,8,9].map(async i=>im[i]=await tileImg(i+'m')));im[0]=await tileImg('');const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
+  const im={};await Promise.all([1,2,3,4,5,6,7,8,9].map(async i=>im[i]=await tileImg(i+'m')));im[0]=await tileImg('');im.r=await rimImg();const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
   const c=document.createElement('canvas');c.width=PW;c.height=H;const x=c.getContext('2d');
-  const bg=x.createRadialGradient(PW*.22,-80,0,PW*.22,-80,Math.max(1200,H*1.02));bg.addColorStop(0,'#1a9a91');bg.addColorStop(.46,'#0c6a68');bg.addColorStop(1,'#053f44');x.fillStyle=bg;x.fillRect(0,0,PW,H);if(felt){x.fillStyle=x.createPattern(felt,'repeat');x.fillRect(0,0,PW,H)}x.textBaseline='alphabetic';
+  const bg=x.createRadialGradient(PW*.22,-80,0,PW*.22,-80,Math.max(1200,H*1.02));bg.addColorStop(0,'#1a9a91');bg.addColorStop(.46,'#0c6a68');bg.addColorStop(1,'#053f44');x.fillStyle=bg;x.fillRect(0,0,PW,H);if(felt){x.fillStyle=x.createPattern(tiled(felt),'repeat');x.fillRect(0,0,PW,H)}x.textBaseline='alphabetic';
   const font=(k,s)=>x.font=k=='n'?`600 ${s}px ${NF}`:k=='s'?`900 ${s}px ${SF}`:k=='b'?`600 ${s}px ${F}`:`400 ${s}px ${F}`;
-  const p={c,x,wid:(t,k,s)=>{font(k,s);return x.measureText(t).width},
+  const p={c,x,rim:im.r,wid:(t,k,s)=>{font(k,s);return x.measureText(t).width},
     // 写字：太长先缩小，再不行就截断。al 为 r 时 X 是右边界。返回实际宽度
     t:(t,X,Y,k,s,{f=PC.w,mw=1e4,min=s*.62,al='l'}={})=>{t=String(t);font(k,s);while(s>min&&x.measureText(t).width>mw)font(k,s-=2);if(x.measureText(t).width>mw){const a=[...t];while(a.length>1&&x.measureText(a.join('')+'…').width>mw)a.pop();t=a.join('')+'…'}x.fillStyle=f;x.textAlign=al=='r'?'right':'left';x.fillText(t,X,Y);const w=x.measureText(t).width;x.textAlign='left';return w},
     line:(Y,a=PX,b=PW-PX)=>{x.fillStyle=PC.l;x.fillRect(a,Y,b-a,2)},
     // 一张牌：象牙正面、侧边、朱红牌背，影子落在右下（光从左上来）
     tile:(k,X,Y,w,rot=0)=>{const h=w*1.34;x.save();x.translate(X+w/2,Y+h/2);x.rotate(rot*Math.PI/180);x.translate(-w/2,-h/2);
       x.imageSmoothingQuality='high';const B=im[0];if(B)for(const[c,b,a,d]of[['#00201f99',.3,.07,.16],['#00201fb3',.05,0,.03]]){x.shadowColor=c;x.shadowBlur=w*b;x.shadowOffsetX=w*a;x.shadowOffsetY=w*d;x.drawImage(B,0,0,w,w*1.513)}x.shadowColor='#0000';if(im[k])x.drawImage(im[k],0,0,w,h);x.restore()},
-    foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+96},
+    foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+116},
     // 几项亮点：小标题、局名或名字、右边一个大数，下面一行说明
     facts:(Y,l)=>{for(const[h,m,v,d,k='s']of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});Y+=186}return Y}};
   return p}
-function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW;c.height=Math.round(H);c.getContext('2d').drawImage(p.c,0,0);
-  return new Promise(r=>c.toBlob(b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);shot={b,u:URL.createObjectURL(b),n:name+'.jpg'};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="height:auto" alt="${esc(title)}的战绩图"><p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p><div class="row">${dls?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${dls?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92))}
+// 四周压一圈和牌桌一样的黑漆边：九宫格，四角不变，边拉长
+const rimImg=()=>{const e=document.createElement('div');e.className='mat';e.style.display='none';document.body.append(e);const u=getComputedStyle(e,'::after').borderImageSource;e.remove();return urlImg(u)};
+function frame(x,W,H,m){const s=138,t=m.naturalWidth,q=84,G=[[0,0,0,1],[W,0,-1,0],[0,H,0,-1],[0,0,1,0]];
+  for(const[X,Y,a,b]of G){const g=x.createLinearGradient(X,Y,X+a*64,Y+b*64);g.addColorStop(0,'#001a1cb3');g.addColorStop(.36,'#001a1c80');g.addColorStop(1,'#001a1c00');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.fillStyle='#021214';x.beginPath();x.rect(0,0,W,H);x.roundRect(8,8,W-16,H-16,62);x.fill('evenodd');
+  const A=[0,s,t-s,t],X=[0,q,W-q,W],Y=[0,q,H-q,H];for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!=1||j!=1)x.drawImage(m,A[i],A[j],A[i+1]-A[i],A[j+1]-A[j],X[i],Y[j],X[i+1]-X[i],Y[j+1]-Y[j])}
+function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW;c.height=Math.round(H);const x=c.getContext('2d');x.drawImage(p.c,0,0);if(p.rim)frame(x,PW,c.height,p.rim);
+  return new Promise(r=>c.toBlob(b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);shot={b,u:URL.createObjectURL(b),n:name+'.jpg'};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="height:auto" alt="${esc(title)}的战绩图"><p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p><div class="row">${dls?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${dls?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
 /* 单场：一位的牌和点数最大，往下是各家怎么算的、点数怎么走的、关键的一局 */
 async function pGame(g){
   const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),h=g.rounds?.length>1?replay(g).h:null,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'东南西北一二三四局本场'),{x}=p;let y=112;

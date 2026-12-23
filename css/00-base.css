@@ -73,7 +73,7 @@ main>.card+*,.cols>.card+.card,.cols>div>*+*,.stk>.card+.card,.cols>.card+div{bo
 .mb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px 6px}.mb .mid{flex:1;text-align:center;font-size:15px;color:#fff;line-height:1.3}.mb small{display:block;color:#fff}.mb button{padding:6px 13px;font-size:15px}.mb button.mid{padding:2px}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:20px}.keys .key{padding:0 0 8px;min-height:74px;font-size:22px;display:grid;place-content:center;gap:6px}.key small{font:400 11.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#6a7775;letter-spacing:0;white-space:nowrap}
 /* 操作面板 */
-.is-live #band{padding-bottom:0}.is-live header{padding-bottom:0}.is-live .sheet{margin-top:0;border-radius:0}
+.is-live #band{padding-bottom:0}.is-live header{padding-bottom:0}.is-live .sheet{margin-top:0;border-radius:0;box-shadow:none}
 .pan{--bs:inset 0 1px 0 var(--bh),0 0 0 .5px var(--b4),0 2px 0 var(--b3),0 4px 7px light-dark(#00262a1c,#0005);background:var(--paper) 0 0/160px,var(--bg);color:var(--ink);margin:0 -20px;padding:20px 20px 4px;border-radius:26px 26px 0 0}
 .is-live main{padding-top:20px}
 header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--ink)}header .pan button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);box-shadow:var(--dn);color:#fff}header .pan button.tx{background:none;color:var(--dim)}header .pan button.bad{color:var(--neg)}
@@ -99,7 +99,7 @@ header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--i
  .top{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:32px}.top .hero{flex:1;padding-top:6px}
  h2{font-size:25px}
  .live{display:grid;grid-template-columns:minmax(0,7fr) minmax(400px,5fr);gap:44px;align-items:start;padding-bottom:40px}.live>.tb{position:sticky;top:16px}
- .is-live .sheet{border-radius:36px 36px 0 0;margin-top:-36px}.is-live .live{padding-bottom:76px}.is-live main{padding-top:44px}
+ .is-live .sheet{border-radius:36px 36px 0 0;margin-top:-36px;box-shadow:0 -1px 0 light-dark(#ffffff66,#ffffff1c),0 -10px 26px #001e214d}.is-live .live{padding-bottom:76px}.is-live main{padding-top:44px}
  .keys{max-width:560px;margin:auto;gap:14px}.keys .key{min-height:92px;font-size:27px;gap:8px}.key small{font-size:13px}
  .pan{margin:12px 0 0;border-radius:28px;padding:26px;box-shadow:0 16px 40px #00262a4d}
 }

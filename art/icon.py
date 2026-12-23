@@ -1,52 +1,43 @@
-"""画图标：台布上一张立体的“中”。用法：python3 art/icon.py art/glyphs.json"""
-import base64, json, os, sys
+"""画图标：灯下台布上的一张“中”。用法：python3 art/icon.py（贴图和 art/bake.py 同一套渲染）"""
+import base64, json, os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 import bake
 
 W = 1024
 HERE = os.path.dirname(os.path.abspath(__file__))
+TILE = bake.body(720)
+TILE.alpha_composite(bake.glyph(base64.b64decode(json.load(open(os.path.join(HERE, 'glyphs.json')))['C'].split(',')[1])).resize((720, 965), Image.LANCZOS))
 
 
-def base():
+def cloth():
+    """台布：灯光从左上照下来，四角自然暗下去"""
     y, x = np.mgrid[0:W, 0:W] / W
-    d = np.clip(np.hypot(x - .5, y - .36) / .85, 0, 1)[..., None]
-    c = np.array([31, 150, 141.]) * (1 - d) + np.array([7, 74, 76.]) * d
-    c += np.random.default_rng(3).normal(size=(W, W, 1)) * 2.2
-    return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).convert('RGBA')
+    d = np.clip(np.hypot((x - .40) * .95, y - .30) / .92, 0, 1)[..., None]
+    a, b, c = np.array([42, 170, 159.]), np.array([14, 116, 110.]), np.array([4, 58, 62.])
+    im = np.where(d < .45, a + (b - a) * (d / .45), b + (c - b) * ((d - .45) / .55))
+    g = bake.norm(bake.G(np.random.default_rng(3).normal(size=(W, W)), 1.1))[..., None]
+    return Image.fromarray(np.clip(im + g * 2.4, 0, 255).astype(np.uint8)).convert('RGBA')
 
 
-def rr(size, r, fill):
-    s = Image.new('RGBA', (size[0] * 2, size[1] * 2))
-    ImageDraw.Draw(s).rounded_rectangle((0, 0, size[0] * 2 - 1, size[1] * 2 - 1), r * 2, fill=fill)
-    return s.resize(size, Image.LANCZOS)
-
-
-def icon(k, face):
+def icon(k):
     """k：牌宽占图标的比例"""
-    im = base()
+    im = cloth()
     w = int(W * k)
-    h = int(w * 1.34)
-    r = int(w * .13)
-    x, y = (W - w) // 2, int((W - h) / 2 - w * .07)
-    sh = Image.new('RGBA', (W, W))
-    sh.paste((0, 26, 30, 190), (x + 8, y + int(w * .17)), rr((w - 16, h), r, (0, 0, 0, 255)).split()[3])
-    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(w * .06)))
-    for dy, col in ((.135, (165, 52, 26, 255)), (.115, (221, 76, 44, 255)), (.05, (196, 184, 152, 255)), (.035, (233, 225, 203, 255))):
-        t = rr((w, h), r, col)
-        im.alpha_composite(t, (x, y + int(w * dy)))
-    f = face.resize((w, h), Image.LANCZOS).convert('RGBA')
-    f.putalpha(rr((w, h), r, (0, 0, 0, 255)).split()[3])
-    im.alpha_composite(f, (x, y))
+    t = TILE.resize((w, round(w * TILE.height / TILE.width)), Image.LANCZOS)
+    x, y = (W - w) // 2, (W - t.height) // 2 - int(w * .015)
+    m = t.split()[3]
+    for blur, dx, dy, al in ((.17, .05, .17, 150), (.03, .005, .035, 190)):       # 散开的一片，和贴着桌面的一道
+        s = Image.new('RGBA', (W, W), (0, 28, 31, 0))
+        s.paste((0, 28, 31, al), (x + int(w * dx), y + int(w * dy)), m)
+        im = Image.alpha_composite(im, s.filter(ImageFilter.GaussianBlur(w * blur)))
+    im.alpha_composite(t, (x, y))
     return im.convert('RGB')
 
 
-gl = json.load(open(sys.argv[1]))
-png = base64.b64decode(gl['C'].split(',')[1])
-face = bake.face(png)
-face = face if isinstance(face, Image.Image) else Image.fromarray(np.clip(face, 0, 255).astype(np.uint8))
-o = os.path.join(HERE, '..', 'web')
-big, mask = icon(.52, face), icon(.42, face)
-for n, im, s in (('icon-512.png', big, 512), ('icon-192.png', big, 192), ('apple-touch-icon.png', big, 180), ('icon-mask.png', mask, 512)):
-    im.resize((s, s), Image.LANCZOS).quantize(200, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(o, n), optimize=True)
-    print(n, os.path.getsize(os.path.join(o, n)) // 1024, 'KB')
+if __name__ == '__main__':
+    o = os.path.join(HERE, '..', 'web')
+    big, mask = icon(.54), icon(.43)
+    for n, im, s in (('icon-512.png', big, 512), ('icon-192.png', big, 192), ('apple-touch-icon.png', big, 180), ('icon-mask.png', mask, 512)):
+        im.resize((s, s), Image.LANCZOS).quantize(220, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(o, n), optimize=True)
+        print(n, os.path.getsize(os.path.join(o, n)) // 1024, 'KB')

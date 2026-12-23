@@ -64,7 +64,8 @@ python3 build.py
 | `core.js` | 算点、顺位、马点、规则 |
 | `ui/` | 各个页面；`05-store.js` 管浏览器存储和分享链接 |
 | `web/` | 图标、离线脚本、演示数据 |
-| `art/bake.py` | 把牌面图案做成立体贴图，生成 `tiles.css`（需要 numpy、scipy、Pillow） |
+| `art/bake.py` | 渲染全部贴图（牌、按键、桌框、机芯、点棒、台布），生成 `tiles.css`（需要 numpy、scipy、Pillow） |
+| `art/render.py` | 上面用的小渲染器：一盏灯、几种材料 |
 | `server.mjs` | 联机版的服务端 |
 | `test/` | 算点、例牌、服务端、多机同步、离线、版面测试 |
 
