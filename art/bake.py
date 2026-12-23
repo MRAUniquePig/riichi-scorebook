@@ -162,7 +162,7 @@ def stick(kind, w=540, h=60, S=2):
 
 
 # ---------- 平铺的底纹 ----------
-def felt(n=384):
+def felt(n=288):
     """绒布：极短的纤维，几乎看不出，只让台面不发死。四边能接上"""
     p = lambda s: norm(G(rng.normal(size=(n, n)), s, mode='wrap'))
     f = norm(p(.55) * .5 + p((.6, 2.1)) * .5 + p((2.1, .6)) * .5 + p(1.2) * .25)
@@ -183,7 +183,12 @@ def paper(n=320):
     return img(o)
 
 
-def uri(im, q=82, aq=90):
+def uri(im, q=82, aq=90, clean=0):
+    """转成 WebP。clean：比它还淡的像素直接清零，看不见却很占地方"""
+    if clean:
+        a = np.asarray(im).copy()
+        a[a[..., 3] < clean] = 0
+        im = Image.fromarray(a)
     b = io.BytesIO()
     im.save(b, 'WEBP', quality=q, alpha_quality=aq, method=6)
     return 'url(data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode() + ')', len(b.getvalue())
@@ -212,12 +217,12 @@ def main():
         return o.save(sys.argv[1])
     out = ['/* 贴图：由 art/bake.py 生成，不要手改。牌面图案来自 FluffyStuff/riichi-mahjong-tiles（公有领域）。\n   1m–9m 萬子，1p–9p 筒子，1s–9s 索子，0m 0p 0s 赤五，E S W N 東南西北，P 白，F 發，C 中 */']
     tot = 0
-    for l, prop, q in ((parts, 'background-image', 86), (keys, 'border-image-source', 88), ({'.t' + k: v for k, v in glyphs.items()}, 'background-image', 82)):
+    for l, prop, q in ((parts, 'background-image', (80, 80)), (keys, 'border-image-source', (84, 84)), ({'.t' + k: v for k, v in glyphs.items()}, 'background-image', (60, 20, 10))):
         for k, i in l.items():
-            u, n = uri(i, q)
+            u, n = uri(i, *q)
             tot += n
             out.append(f'{k}{{{prop}:{u}}}')
-    fu, n1 = uri(felt(), 50, 50)
+    fu, n1 = uri(felt(), 30, 10)
     pu, n2 = uri(paper(), 40, 40)
     tot += n1 + n2
     out.append(f':root{{--felt:{fu};--paper:{pu}}}')

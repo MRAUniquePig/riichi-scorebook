@@ -42,7 +42,7 @@ header .seat:is(.p1,.p3),header .n3 .seat.p2{width:auto;justify-self:stretch}.se
 .seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}
 body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:not(.is-hand) .mat .seat.p0 .rch,body:not(.is-hand) .mat:not(.n3) .seat.p2 .rch{right:calc(100% + 9px);top:50%;translate:0 -50%}body:not(.is-hand) .n3 .seat.p2 .pw:has(.rch){position:static}
 /* 记完一局后的增减 */
-.fly{position:absolute;bottom:-4px;left:50%;padding:0 11px;border-radius:20px;background:#fff;font:600 18px/1.4 var(--num);color:#0b6e64;animation:fly 3s both;pointer-events:none;white-space:nowrap}.fly.neg{color:#bf2f18}
+.fly{position:absolute;bottom:-1px;left:50%;padding:0 10px;border-radius:8px;background:linear-gradient(#fffef9,#efebdf);box-shadow:inset 0 1px 0 #fff,0 2px 0 #b9b19c,0 4px 7px #001e2180;font:600 18px/1.4 var(--num);color:#0b6e64;animation:fly 3s both;pointer-events:none;white-space:nowrap}.fly.neg{color:#bf2f18}
 .hid{animation:hid 3s both}@keyframes hid{0%,84%{opacity:0}to{opacity:1}}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,16px)}9%,82%{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-8px)}}
 /* 点棒：红点是千点棒，八个黑点是百点棒 */
