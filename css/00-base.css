@@ -138,4 +138,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 body:has(dialog[open]){overflow:hidden}
 dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#021a1ccc}dialog img{display:block;width:100%;border-radius:14px}dialog>*+*{margin-top:14px}
 .qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:16px}.lk{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--up);border-radius:12px;padding:10px 14px;font-size:14px}
-@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition:none!important}}
+/* 换页：台布不动，上面的内容和白纸依次浮上来 */
+.nv #band>*{animation:nv .3s backwards cubic-bezier(.2,.8,.3,1)}.nv .sheet{animation:nv2 .36s backwards cubic-bezier(.2,.8,.3,1)}.nv main>*{animation:nv .34s .05s backwards cubic-bezier(.2,.8,.3,1)}.nv main>:nth-child(2){animation-delay:.09s}.nv main>:nth-child(n+3){animation-delay:.13s}
+@keyframes nv{from{opacity:0;transform:translateY(10px)}}@keyframes nv2{from{transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}

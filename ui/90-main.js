@@ -125,7 +125,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='fs'){S.form.seats=S.form.seats.map((x,j)=>j==i?v:x);fOut()}
   else if(k=='pre'){const p=PRE[i][v];if(p){$('#start'+i).value=p.start;$('#ret'+i).value=p.ret;p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else{S[k]=v;render()}});
-addEventListener('hashchange',()=>{S.del='';S.rd={};S.imp='';render();scrollTo(0,0)});
+let nvt;addEventListener('hashchange',()=>{S.del='';S.rd={};S.imp='';clearTimeout(nvt);document.body.classList.add('nv');nvt=setTimeout(()=>document.body.classList.remove('nv'),600);render();scrollTo(0,0)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});
