@@ -7,7 +7,7 @@ import bake
 W = 1024
 HERE = os.path.dirname(os.path.abspath(__file__))
 TILE = bake.body(720)
-TILE.alpha_composite(bake.glyph(base64.b64decode(json.load(open(os.path.join(HERE, 'glyphs.json')))['C'].split(',')[1])).resize((720, 965), Image.LANCZOS))
+TILE.alpha_composite(bake.glyph(base64.b64decode(json.load(open(os.path.join(HERE, 'glyphs.json')))['C'].split(',')[1]), fat=bake.FAT['C']).resize((720, 965), Image.LANCZOS))
 
 
 def cloth():

@@ -5,7 +5,7 @@ python3 art/bake.py 预览.png 只把贴图拼成一张图来看，不改 tiles.
 import base64, io, json, os, sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter as G
+from scipy.ndimage import distance_transform_edt as EDT, gaussian_filter as G
 from render import hexc, lin, norm, rbox, relief, rng, solid, srgb, step
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,11 +36,33 @@ def body(w, wide=False, back=False):
 W, H = 600, 804                                          # 刻字按两倍大小算
 
 
-def glyph(png, red=False):
+def kansai(im, fat, k, box=None):
+    """关西书体字大笔粗：整个字放大 k 倍，笔画每边加粗 fat 像素，新长出来的边沿用旁边的颜色。
+    box 是放大时以哪一块为准，万子整张一起放大，每张的“萬”才在同一个位置"""
+    w, h = im.size
+    b = box or im.getbbox()
+    c = im.crop(b)
+    s = min(k, (w - 2 * fat - 4) / c.width, (h - 2 * fat - 4) / c.height)
+    c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
+    o = Image.new('RGBA', (w, h))
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2                 # 先按原来的中心放，再收回画面里
+    o.paste(c, (round(min(max(cx - c.width / 2, fat + 2), w - fat - 2 - c.width)), round(min(max(cy - c.height / 2, fat + 2), h - fat - 2 - c.height))))
+    a = np.asarray(o, np.float32)
+    d, at = EDT(a[..., 3] < 128, return_indices=True)
+    q = a[at[0], at[1]]
+    q[..., 3] = np.maximum(a[..., 3], np.clip(fat - d + 1, 0, 1) * 255)
+    return q
+
+
+FAT = {**{f'{i}m': (3, 1.035, (24, 14, 480, 658)) for i in range(10)}, 'E': (5, 1.06), 'S': (5, 1.06), 'W': (5, 1.08), 'N': (6, 1.08), 'F': (3.5, 1.08), 'C': (6, 1.04)}
+
+
+def glyph(png, red=False, fat=None):
     """刻进牌面再上色的图案，只留图案和刻痕，其余透明"""
     g = np.zeros((H, W, 4), np.float32)
     y0, x0 = (H - 672) // 2, (W - 504) // 2
-    g[y0:y0 + 672, x0:x0 + 504] = np.asarray(Image.open(io.BytesIO(png)).convert('RGBA'), np.float32)
+    im = Image.open(io.BytesIO(png)).convert('RGBA')
+    g[y0:y0 + 672, x0:x0 + 504] = kansai(im, *fat) if fat else np.asarray(im, np.float32)
     a, c = g[..., 3] / 255, g[..., :3]
     if red:                                              # 赤牌：整张换成朱红，保留明暗
         lum = c.mean(-1, keepdims=True) / 255
@@ -183,6 +205,20 @@ def paper(n=320):
     return img(o)
 
 
+def wind(png, k, n=84):
+    """机芯四边的小字：和牌面同一个字，只要形状，颜色由页面上"""
+    a = Image.fromarray(kansai(Image.open(io.BytesIO(png)).convert('RGBA'), *FAT[k])[..., 3].astype(np.uint8))
+    c = a.crop(a.getbbox())
+    s = n / max(c.size)
+    c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
+    o = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    o.putalpha(Image.new('L', (n, n)))
+    m = Image.new('L', (n, n))
+    m.paste(c, ((n - c.width) // 2, (n - c.height) // 2))
+    o.putalpha(m)
+    return o
+
+
 def uri(im, q=82, aq=90, clean=0):
     """转成 WebP。clean：比它还淡的像素直接清零，看不见却很占地方"""
     if clean:
@@ -196,7 +232,7 @@ def uri(im, q=82, aq=90, clean=0):
 
 def main():
     gl = {k: base64.b64decode(v.split(',')[1]) for k, v in json.load(open(os.path.join(HERE, 'glyphs.json'))).items()}
-    glyphs = {k: glyph(gl['5' + k[1]] if k[0] == '0' else gl[k], k[0] == '0') for k in [*gl, '0m', '0p', '0s'] if k not in 'PB'}
+    glyphs = {k: glyph(gl['5' + k[1]] if k[0] == '0' else gl[k], k[0] == '0', FAT.get(k)) for k in [*gl, '0m', '0p', '0s'] if k not in 'PB'}
     parts = {'.tl,.bt,.hw': body(400), '.tl.bk': body(400, back=True), '.tl.sd': body(536, wide=True), '.face': console(), '.face .wd.e': lamp(), '.bn': stick(1), '.bn.hb': stick(0)}
     keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before,.fxr b::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#2b333f', '#141820', share=.7), '.mat::after': rim()}
     if len(sys.argv) > 1:
@@ -217,7 +253,7 @@ def main():
         return o.save(sys.argv[1])
     out = ['/* 贴图：由 art/bake.py 生成，不要手改。牌面图案来自 FluffyStuff/riichi-mahjong-tiles（公有领域）。\n   1m–9m 萬子，1p–9p 筒子，1s–9s 索子，0m 0p 0s 赤五，E S W N 東南西北，P 白，F 發，C 中 */']
     tot = 0
-    for l, prop, q in ((parts, 'background-image', (80, 80)), (keys, 'border-image-source', (84, 84)), ({'.t' + k: v for k, v in glyphs.items()}, 'background-image', (60, 20, 10))):
+    for l, prop, q in ((parts, 'background-image', (80, 80)), (keys, 'border-image-source', (84, 84)), ({'.t' + k: v for k, v in glyphs.items()}, 'background-image', (60, 20, 10)), ({'.w' + k: wind(gl[k], k) for k in 'ESWN'}, '-webkit-mask-image', (20, 60))):
         for k, i in l.items():
             u, n = uri(i, *q)
             tot += n

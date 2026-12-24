@@ -5,15 +5,15 @@ const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;
 const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
 // 画笔：先按最高的画布画，最后裁到实际用掉的高度
 async function pen(H,serif){
-  const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Noto Serif SC","Songti SC","Noto Serif CJK SC",'+F;
-  try{await Promise.all([document.fonts.load('900 60px "Noto Serif SC"','日麻战绩本0123456789月日周'+serif),document.fonts.load('600 60px "Barlow Semi Condensed"','0')])}catch{}
+  const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,'+F;
+  try{await Promise.all([document.fonts.load('60px "Ma Shan Zheng"','日麻战绩本0123456789月日周'+serif),document.fonts.load('600 60px "Barlow Semi Condensed"','0')])}catch{}
   const im={};await Promise.all([1,2,3,4,5,6,7,8,9].map(async i=>im[i]=await tileImg(i+'m')));im[0]=await tileImg('');im.r=await rimImg();const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
   const c=document.createElement('canvas');c.width=PW;c.height=H;const x=c.getContext('2d');
   const bg=x.createRadialGradient(PW*.22,-80,0,PW*.22,-80,Math.max(1200,H*1.02));bg.addColorStop(0,'#384a6b');bg.addColorStop(.46,'#243149');bg.addColorStop(1,'#161f30');x.fillStyle=bg;x.fillRect(0,0,PW,H);if(felt){x.fillStyle=x.createPattern(tiled(felt),'repeat');x.fillRect(0,0,PW,H)}x.textBaseline='alphabetic';
-  const font=(k,s)=>x.font=k=='n'?`600 ${s}px ${NF}`:k=='s'?`900 ${s}px ${SF}`:k=='b'?`600 ${s}px ${F}`:`400 ${s}px ${F}`;
+  const font=(k,s)=>x.font=k=='n'?`600 ${s}px ${NF}`:k=='s'?`400 ${s*1.13}px ${SF}`:k=='b'?`600 ${s}px ${F}`:`400 ${s}px ${F}`;
   const p={c,x,rim:im.r,wid:(t,k,s)=>{font(k,s);return x.measureText(t).width},
     // 写字：太长先缩小，再不行就截断。al 为 r 时 X 是右边界。返回实际宽度
-    t:(t,X,Y,k,s,{f=PC.w,mw=1e4,min=s*.62,al='l'}={})=>{t=String(t);font(k,s);while(s>min&&x.measureText(t).width>mw)font(k,s-=2);if(x.measureText(t).width>mw){const a=[...t];while(a.length>1&&x.measureText(a.join('')+'…').width>mw)a.pop();t=a.join('')+'…'}x.fillStyle=f;x.textAlign=al=='r'?'right':'left';x.fillText(t,X,Y);const w=x.measureText(t).width;x.textAlign='left';return w},
+    t:(t,X,Y,k,s,{f=PC.w,mw=1e4,min=s*.62,al='l'}={})=>{t=String(t);font(k,s);while(s>min&&x.measureText(t).width>mw)font(k,s-=2);if(x.measureText(t).width>mw){const a=[...t];while(a.length>1&&x.measureText(a.join('')+'…').width>mw)a.pop();t=a.join('')+'…'}x.fillStyle=f;x.textAlign=al=='r'?'right':'left';x.fillText(t,X,Y);if(k=='s'){x.strokeStyle=f;x.lineWidth=s*.032;x.lineJoin='round';x.strokeText(t,X,Y)}const w=x.measureText(t).width;x.textAlign='left';return w},
     line:(Y,a=PX,b=PW-PX)=>{x.fillStyle=PC.l;x.fillRect(a,Y,b-a,2)},
     // 一张牌：象牙正面、侧边、朱红牌背，影子落在右下（光从左上来）
     tile:(k,X,Y,w,rot=0)=>{const h=w*1.34;x.save();x.translate(X+w/2,Y+h/2);x.rotate(rot*Math.PI/180);x.translate(-w/2,-h/2);

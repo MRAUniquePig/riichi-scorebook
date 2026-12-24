@@ -29,7 +29,7 @@ const offY=w=>{if(w.yaku?.length&&(yakuHan(w)!=w.han||(w.han<5&&(fuFix(w)?fuFix(
 const bn=(k,h)=>`<i class="bn${h?' hb':''}"></i>`.repeat(k),pile=(t,k,h)=>`<span><span class="pk">${bn(Math.min(k,4),h)||'<i></i>'}</span>${t} <b class="n">${k}</b></span>`;
 // 规定局数打完、还没决定接着打时，桌心写“终局”，不亮庄家
 const ended=(g,st)=>st.k>lastK(g)&&!S.hand;
-const face=(g,st,ri,x='')=>{const n=g.mode,D=st.k%n,end=ended(g,st),rot=ROT(g);return`<div ${x||'class="face"'}>${g.seats.map((_,i)=>`<i class="wd p${(i-rot+n)%n} ${i==D&&!end?'e':''}" aria-hidden="true">${WIND[(i-D+n)%n]}</i>`).join('')}<div class="fi">${st.k==lastK(g)?'<em>最后一局</em>':''}<strong>${end?'终局':kn(st,n)}</strong><div class="ps">${pile('本场',st.honba,1)}${pile('供托',st.sticks+ri,0)}</div></div></div>`};
+const face=(g,st,ri,x='')=>{const n=g.mode,D=st.k%n,end=ended(g,st),rot=ROT(g);return`<div ${x||'class="face"'}>${g.seats.map((_,i)=>`<i class="wd p${(i-rot+n)%n} ${i==D&&!end?'e':''}" aria-hidden="true"><b class="w${'ESWN'[(i-D+n)%n]}"></b></i>`).join('')}<div class="fi">${st.k==lastK(g)?'<em>最后一局</em>':''}<strong>${end?'终局':kn(st,n)}</strong><div class="ps">${pile('本场',st.honba,1)}${pile('供托',st.sticks+ri,0)}</div></div></div>`};
 // 单独摆一块机芯，对局页“正在打的一桌”用
 const conT=(g,st)=>`<div class="con n${g.mode}">${face(g,st,0)}</div>`;
 function mat(g,st){

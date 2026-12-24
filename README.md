@@ -71,4 +71,4 @@ python3 build.py
 
 ## 致谢
 
-牌面图案来自 [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)（公有领域）。立体效果、牌背和台布是自己生成的。
+牌面图案来自 [FluffyStuff/riichi-mahjong-tiles](https://github.com/FluffyStuff/riichi-mahjong-tiles)（公有领域）。字按关西牌的样子放大加粗，立体效果、牌背和台布是自己生成的。标题和按键用[马善政毛笔楷书](https://fonts.google.com/specimen/Ma+Shan+Zheng)（SIL 开放字体许可）。
