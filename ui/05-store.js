@@ -29,7 +29,8 @@ async function demoDb(){await new Promise((r,j)=>{const e=document.createElement
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(LK+'~bk'))||{n:0,t:0}}catch{return{n:0,t:0}}};
 const bkLeft=()=>{if(!LS||DEMO)return 0;const{n,ids}=bkGet(),l=done();return Array.isArray(ids)?l.filter(g=>!ids.includes(g.id)).length:Math.max(0,l.length-n)};
 let lame=[];const bkTxt=()=>JSON.stringify({players,games:[...games,...lame],settings:conf}); // lame：内容不完整、没有显示的对局，也带上
-async function bkSave(){const r=await dls.save({filename:`日麻战绩本备份 ${day(Date.now())}.json`,data:new Blob([bkTxt()],{type:'application/json'})}).then(()=>true,e=>{if(e?.code!='declined')toast('没有存成，请改用“复制完整备份”');return false});
+async function bkSave(){if(LS&&INAPP)return toast('这个 App 里存不了文件。复制完整备份，再贴到别处保存',['json','<span class="nb">复制</span>'],12000);
+  const r=await dls.save({filename:`日麻战绩本备份 ${day(Date.now())}.json`,data:new Blob([bkTxt()],{type:'application/json'})}).then(()=>true,e=>{if(e?.code!='declined')toast('没有存成，请改用“复制完整备份”');return false});
   if(r&&LS&&!DEMO)try{const l=done();localStorage.setItem(LK+'~bk',JSON.stringify({n:l.length,ids:l.map(g=>g.id),t:Date.now()}))}catch{}}
 // 外面来的对局（链接、备份）先过这一关：套得太深、数字大得离谱、同一个人坐两家的不要，文字的类型不对就当没写。认不得的字段留着，以后的版本多记的东西才不会丢
 const wild=(x,n=9)=>typeof x=='number'?Math.abs(x)>1e13:!!x&&typeof x=='object'&&(!n||Object.values(x).some(y=>wild(y,n-1))),txt=(x,n)=>typeof x=='string'?x.slice(0,n):'',nameIn=x=>txt(x,200).replace(/\s+/g,' ').trim().slice(0,40);
@@ -51,5 +52,5 @@ async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.leng
 const GG=id=>games.find(g=>g.id==id)||(guest?.g?.id==id?guest.g:undefined);
 function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
   if(!guest.g)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
-  const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
-const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]})))location.hash='g-'+g.id};
+  const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),(INAPP?'<section class="card"><p>在这个 App 里存的战绩可能留不住。想存，先点右上角的“…”，选“在浏览器打开”。</p></section>':'')+x(m)]}
+const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]}),'已存进战绩本')&&!INAPP)location.hash='g-'+g.id}; // 在微信里留在这一页，换到浏览器时网址里还带着这一场

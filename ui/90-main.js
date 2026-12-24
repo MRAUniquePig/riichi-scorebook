@@ -10,7 +10,9 @@ function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
   let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
   catch(e){[b,m]=lost('这里打不开','战绩都还在，没有改动。先下载一份备份，再刷新试试','rules-b','去备份');setTimeout(()=>{throw e})}
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
-  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(key)try{$(key)?.focus({preventScroll:true})}catch{}
+  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();
+  // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
+  if(f&&!f.isConnected){try{if(key)$(key)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   fx?.();awake(!!g&&!S.form)}
 // 主屏幕上的页面可能一直开着：回到前台时查一次更新，换好了提示刷新。刚打开的页面本来就是最新的，不提示
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
@@ -24,7 +26,10 @@ const soft=()=>typing()&&!must?dirty=true:render();
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!typing())render()},300));
 const tog=(a,i)=>a.includes(i)?a.filter(x=>x!=i):[...a,i];
 const local=t=>t?day(t)+'T'+hm(t):'';
-async function copy(t){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';($('#dlg').open?$('#dlg'):document.body).append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}toast(ok?'已复制':'浏览器不允许复制');return ok}
+// 浏览器不让复制时，把内容摆出来让人自己选
+async function copy(t){let ok=true;const d=$('#dlg');try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';(d.open?d:document.body).append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}
+  if(ok||d.open)toast(ok?'已复制':'浏览器不允许复制');else{d.setAttribute('aria-label','自己复制');d.innerHTML='<p>浏览器不让这里直接复制。长按下面的内容，全选，再复制。</p><textarea rows="6" readonly aria-label="要复制的内容" style="width:100%"></textarea><div class="row"><button class="grow" data-a="dx">关闭</button></div>';const e=d.querySelector('textarea');e.value=t;d.showModal();e.focus();e.select()}
+  return ok}
 const netSave={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e?.name=='AbortError')throw{code:'declined'}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};
 // 邀请朋友：二维码 + 链接
 async function invite(){
@@ -35,7 +40,7 @@ async function invite(){
     $('#cpl')?.addEventListener('click',async e=>{const b=e.target;b.textContent=await copy(u)?'已复制':'复制不了，请长按上面的链接'});$('#lk')?.addEventListener('change',e=>show(+e.target.value))};
   show(0);d.showModal()}
 // 导入：只补缺少的，不动已有的。认“下载备份”的文件，也认联机版 data 文件夹里的 scorebook.json
-async function restore(t){let b;try{b=JSON.parse(t)}catch{}
+async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
   if(b?.docs&&typeof b.docs=='object'){const l=c=>Object.entries(b.docs).filter(x=>x[0].startsWith(c)).map(([k,x])=>({...x?.d,id:k.slice(c.length)}));b={players:l('players/'),games:l('games/'),settings:l('settings/')[0]}}
   if(!Array.isArray(b?.players)||!Array.isArray(b.games))return toast('这不是战绩本的备份');
   // a、c 补上的雀士和对局，x 内容坏的，y 和这里记的不一样的
@@ -48,7 +53,7 @@ async function restore(t){let b;try{b=JSON.parse(t)}catch{}
       try{await W('games/'+g.id,d)}catch(e){if(e?.code!='server')throw e;x++;continue}if(!games.some(q=>q.id==g.id))put({...d,id:g.id});c++}
     const s={...conf};for(const n of[4,3])if(!s['r'+n]&&okRule(b.settings?.['r'+n],n)&&!wild(b.settings['r'+n])){s['r'+n]=b.settings['r'+n];ru=1}if(ru){await W('settings/main',s);conf=s}};
   try{await(db.hold?db.hold(run):run());
-    toast((a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y?'没有缺少的对局':'没有新内容，这些都已经有了')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:''),null,x||y?8000:0);return!!(a||c||!x)}
+    toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y?'没有缺少的对局':'没有新内容，这些都已经有了')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:''),null,x||y?8000:0);return!!(a||c||!x)}
   catch(e){toast(`导入到一半停下了，先补上了 ${a} 位雀士、${c} 场对局。${why(e)}。处理好以后再导入一次，会接着补`,null,9000)}}
 const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};
@@ -97,7 +102,7 @@ const A={...dexA,...EA,...HA,
     const sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
       return{...strip(c),rounds:at==null?[...(c.rounds||[]),r]:c.rounds.map((q,i)=>i==at?r:q),ri:at==null&&r.type!='adj'?[]:c.ri||[]}});
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else toast('已改好，后面的点数一起重算了');scrollTo({top:0,behavior:'smooth'})}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else toast('已改好，后面的点数一起重算了');scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const g=lg(),n=g?.rounds?.length;if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...(l.riichi||l.ri0||[])]}});
