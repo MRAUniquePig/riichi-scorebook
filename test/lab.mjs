@@ -1,4 +1,4 @@
-// 多台手机的同步测试：起一个临时的记分服务，前面挡一层可以拖慢、丢回应、断线的代理。
+// 多台手机的同步测试：起一个临时的记分服务，前面挡一层可以拖慢、丢回应、断线的代理。/web/ 下面是只存在浏览器里的那一版，测几个标签页、存满、导入和分享链接。
 // node test/lab.mjs [端口]，然后打开打印出来的地址，结果在 window.res
 import http from 'node:http';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawn} from 'node:child_process';
 const PORT=+(process.argv[2]||8945),dir=fs.mkdtempSync(path.join(os.tmpdir(),'rs-lab-')),F={};
@@ -10,6 +10,8 @@ const wait=ms=>new Promise(z=>setTimeout(z,ms)),live=new Set();
 http.createServer(async(q,r)=>{const u=new URL(q.url,'http://x');
   if(u.pathname=='/ctl'){for(const[k,v]of u.searchParams)F[k]=+v;if(F.cut){for(const s of live)s.destroy();live.clear()}return r.end('ok')}
   if(u.pathname=='/'){r.setHeader('content-type','text/html; charset=utf-8');return r.end(fs.readFileSync(new URL('./sync.html',import.meta.url),'utf8').replace('@@K@@',up.k))}
+  const W=u.pathname.match(/^\/web\/(index\.html|tiles\.css|[\w-]+\.png|manifest\.webmanifest)?$/);if(W){const f=W[1]||'index.html';r.setHeader('content-type',{html:'text/html; charset=utf-8',css:'text/css'}[f.split('.').pop()]||'application/octet-stream');return r.end(fs.readFileSync(new URL('../docs/'+f,import.meta.url)))}
+  if(u.pathname.startsWith('/web/')){r.statusCode=404;return r.end()}
   if(F.cut)return q.socket.destroy();
   // 每台“手机”带着自己的 ?d=编号 打开页面，按编号拖慢或丢回应
   const d=(q.headers.referer||'').match(/[?&]d=(\d)/)?.[1]??u.searchParams.get('d')??'',b=[];for await(const x of q)b.push(x);const post=q.method=='POST',drop=post&&F['drop'+d]>0;if(drop)F['drop'+d]--;

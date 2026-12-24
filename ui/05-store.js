@@ -1,39 +1,55 @@
 /* ---------- 不靠服务器的版本（GitHub Pages、直接双击打开）：战绩存在这台设备的浏览器里 ---------- */
 const LS=!window.claude&&!NET,DEMO=LS&&/[?&]demo\b/.test(location.search),LK='riichi-scorebook/',OT=LS?'别的窗口':'别的手机';
 // 每个雀士、每场对局各存一条，写一场不用动别的。mem 有值时只放在内存里（演示用）
+const FULL='这台设备留给网页的存储空间满了，新的内容存不上。已有的战绩都还在，请先到“设置”的“备份”里下载一份，再清理浏览器里别的网站数据。';
 function lsDb(mem){
-  const subs=[],J=x=>JSON.parse(JSON.stringify(x)),T=['players/','games/','settings/'];
+  // last：每条记录上次交给页面时的原文。标签页被系统冻住会错过通知，写之前比一下，别处改过就不写，不会盖掉别处记的
+  const subs=[],T=['players/','games/','settings/'],last=new Map();let held=0;
   const keys=c=>(mem?[...mem.keys()]:Object.keys(localStorage).filter(k=>k.startsWith(LK)).map(k=>k.slice(LK.length))).filter(k=>k.startsWith(c)).sort();
-  const rd=p=>{try{const v=JSON.parse(mem?mem.get(p)??null:localStorage.getItem(LK+p));return v&&typeof v=='object'?v:null}catch{return null}};
-  const wr=(p,d)=>{const s=JSON.stringify(d);if(mem)mem.set(p,s);else try{localStorage.setItem(LK+p,s)}catch{throw{code:'quota_exceeded'}}fire(p.split('/')[0]);if(!mem)stay()};
-  const fire=c=>{for(const[k,f]of subs)if(!c||k==c)f({docs:keys(k+'/').map(x=>[x,rd(x)]).filter(x=>x[1]).map(([x,d])=>({id:x.slice(k.length+1),data:()=>J(d)})),metadata:{fromCache:false}})};
+  const raw=p=>(mem?mem.get(p):localStorage.getItem(LK+p))??null,rd=s=>{try{const v=JSON.parse(s);return v&&typeof v=='object'?v:null}catch{return null}};
+  const wr=(p,d)=>{const c=p.split('/')[0],s=d&&JSON.stringify(d);if(raw(p)!==(last.get(p)??null)){fire(c);throw{code:'conflict'}}if(d&&c=='games'&&!good(d))throw{code:'bad'};
+    if(mem)s?mem.set(p,s):mem.delete(p);else try{s?localStorage.setItem(LK+p,s):localStorage.removeItem(LK+p);if(err==FULL)err=''}catch{err=FULL;if(!held)setTimeout(()=>toast('没有存上，存储空间满了。刚才填的还在，先去备份',['go','<span class="nb">去备份</span>','rules-b'],15000));throw{code:'quota_exceeded'}}
+    s?last.set(p,s):last.delete(p);if(!held)try{fire(c)}catch(e){setTimeout(()=>{throw e})}if(!mem)stay()}; // 已经存上了，画面出错不能说成没存上
+  // 读不懂的也交出去，页面会算进“内容不完整”，备份时带上原文
+  const fire=c=>{for(const[k,f]of subs)if(!c||k==c){for(const x of[...last.keys()])if(x.startsWith(k+'/'))last.delete(x);f({docs:keys(k+'/').map(x=>{const s=raw(x),d=rd(s)||{raw:s};last.set(x,s);return{id:x.slice(k.length+1),data:()=>d}}),metadata:{fromCache:false}})}};
   // 另一个标签页记了一局，这边跟着变
   if(!mem)addEventListener('storage',e=>{if(e.key===null)return fire();const p=e.key.startsWith(LK)&&e.key.slice(LK.length);if(p&&T.some(t=>p.startsWith(t)))fire(p.split('/')[0])});
-  return{doc:p=>({set:async d=>wr(p,d),update:async d=>wr(p,{...rd(p),...d}),delete:async()=>{mem?mem.delete(p):localStorage.removeItem(LK+p);fire(p.split('/')[0])}}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);queueMicrotask(()=>fire(c))}})}}
-const lsOk=()=>{try{localStorage.setItem(LK+'~t','1');localStorage.removeItem(LK+'~t');return true}catch{return false}};
+  // 回到前台时对一遍，补上冻住期间错过的
+  const wake=()=>{if(document.visibilityState=='visible')for(const c of new Set(subs.map(x=>x[0]))){const k=keys(c+'/');if(k.some(x=>raw(x)!==last.get(x))||[...last.keys()].filter(x=>x.startsWith(c+'/')).length!=k.length)fire(c)}};
+  if(!mem){document.addEventListener('visibilitychange',wake);addEventListener('pageshow',e=>e.persisted&&wake())}
+  return{doc:p=>({set:async d=>wr(p,d),update:async d=>{const o=rd(raw(p));if(!o){fire(p.split('/')[0]);throw{code:'conflict'}}wr(p,{...o,...d})},delete:async()=>wr(p,null)}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);queueMicrotask(()=>fire(c))}}),
+    hold:async f=>{held++;try{return await f()}finally{held--;fire()}}}} // 一次写很多条时，最后只重画一遍
+// 存满了也要能打开：已经有战绩，就让人看、让人备份
+const lsOk=()=>{try{localStorage.setItem(LK+'~t','1');localStorage.removeItem(LK+'~t');return true}catch{try{if(!Object.keys(localStorage).some(k=>k.startsWith(LK)&&k[LK.length]!='~'))return false;err=FULL;return true}catch{return false}}};
 // 请浏览器别在空间紧张时清掉战绩。火狐会弹窗问，就不主动要了
 let asked=false;const stay=()=>{if(asked)return;asked=true;if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{})};
 async function demoDb(){await new Promise((r,j)=>{const e=document.createElement('script');e.src='demo.js';e.onload=r;e.onerror=j;document.head.append(e)});return lsDb(new Map(Object.entries(window.demoData()).map(([k,v])=>[k,JSON.stringify(v)])))}
 
 /* 备份：存成一个文件，换手机、换浏览器时导回来 */
 const bkGet=()=>{try{return JSON.parse(localStorage.getItem(LK+'~bk'))||{n:0,t:0}}catch{return{n:0,t:0}}};
-const bkLeft=()=>LS&&!DEMO?Math.max(0,done().length-bkGet().n):0;
-async function bkSave(){const r=await dls.save({filename:`日麻战绩本备份 ${day(Date.now())}.json`,data:new Blob([JSON.stringify({players,games,settings:conf})],{type:'application/json'})}).then(()=>true,e=>{toast('没有存成，请改用“复制完整备份”');return false});
-  if(r&&LS&&!DEMO)try{localStorage.setItem(LK+'~bk',JSON.stringify({n:done().length,t:Date.now()}))}catch{}}
+const bkLeft=()=>{if(!LS||DEMO)return 0;const{n,ids}=bkGet(),l=done();return Array.isArray(ids)?l.filter(g=>!ids.includes(g.id)).length:Math.max(0,l.length-n)};
+let lame=[];const bkTxt=()=>JSON.stringify({players,games:[...games,...lame],settings:conf}); // lame：内容不完整、没有显示的对局，也带上
+async function bkSave(){const r=await dls.save({filename:`日麻战绩本备份 ${day(Date.now())}.json`,data:new Blob([bkTxt()],{type:'application/json'})}).then(()=>true,e=>{if(e?.code!='declined')toast('没有存成，请改用“复制完整备份”');return false});
+  if(r&&LS&&!DEMO)try{const l=done();localStorage.setItem(LK+'~bk',JSON.stringify({n:l.length,ids:l.map(g=>g.id),t:Date.now()}))}catch{}}
+// 外面来的对局（链接、备份）先过这一关：套得太深、数字大得离谱、同一个人坐两家的不要，文字的类型不对就当没写。认不得的字段留着，以后的版本多记的东西才不会丢
+const wild=(x,n=9)=>typeof x=='number'?Math.abs(x)>1e13:!!x&&typeof x=='object'&&(!n||Object.values(x).some(y=>wild(y,n-1))),txt=(x,n)=>typeof x=='string'?x.slice(0,n):'',nameIn=x=>txt(x,200).replace(/\s+/g,' ').trim().slice(0,40);
+function fit(g){if(!g||typeof g!='object'||wild(g)||!good(g)||new Set(g.seats).size<g.mode||(g.rounds||[]).length>200)return null;const r=g.rule;
+  return{...g,len:g.len=='east'?'east':'south',status:g.status=='live'?'live':'done',note:txt(g.note,400),rule:{...r,name:txt(r.name,60)||'自定义',tie:r.tie=='split'?'split':'seat',kiri:!!r.kiri,dbl:!!r.dbl},rounds:(g.rounds||[]).map(q=>({...q,note:txt(q.note,400)}))}}
 
 /* 把一场做成链接：内容压缩后放在网址的 # 后面，不经过任何服务器。对方打开就能看，也能存进自己的本子 */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const flow=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+// 一场最多几十 KB。解开后大得不像话的（压缩炸弹）读到一半就停
+const flow=async(u,T)=>{const r=new Blob([u]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value:v}=await r.read();if(done)return new Uint8Array(await new Blob(a).arrayBuffer());if((n+=v.length)>3e5){r.cancel().catch(()=>{});throw 0}a.push(v)}};
 async function pack(g){const u=new TextEncoder().encode(JSON.stringify({v:1,p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return location.origin+location.pathname+'#s-'+z}
-const strip2=({status,ri,...g})=>g;
+const strip2=({status,ri,...g})=>g,okId=x=>typeof x=='string'&&/^[\w-]{1,64}$/.test(x);
 let guest=null; // 正在看的、别人发来的那一场
-async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p,g={...o.g,seats:n.map((_,i)=>'@'+i),status:'done'};
-    if(!/^[\w-]{1,64}$/.test(g.id)||n.length!=g.mode||n.some(x=>typeof x!='string'||!x.trim())||!Array.isArray(g.rounds)||!good(g))throw 0;
-    replay(g);if(guest.k==v)guest={k:v,g,pl:n.map((x,i)=>({id:'@'+i,name:x.slice(0,40)}))}}
+async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p.map(nameIn),g=fit({...o.g,seats:n.map((_,i)=>'@'+i),status:'done'});
+    if(!g||!okId(g.id)||n.includes(''))throw 0;
+    replay(g);if(guest.k==v)guest={k:v,g,pl:n.map((name,i)=>({id:'@'+i,name}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view()==v)render()}
 const GG=id=>games.find(g=>g.id==id)||(guest?.g?.id==id?guest.g:undefined);
 function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
-  if(!guest.g)return guest.bad?lost('这个链接打不开','可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
+  if(!guest.g)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
   const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
 const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]})))location.hash='g-'+g.id};
