@@ -93,14 +93,14 @@ function apply(st,r,n,rule){
 function replay(g){let st=init(g.mode,g.rule);const h=(g.rounds||[]).map(r=>{const b=st,o=apply(st,r,g.mode,g.rule);st=o.st;return{r,b,...o}});return{st,h}}
 const kn=(st,n)=>(WIND[Math.floor(st.k/n)]||'延')+'一二三四'[st.k%n]+'局';
 const lastK=g=>g.mode*(g.len=='east'?1:2)-1;
-/* 这一场该不该结束了，R 是 replay(g)。bust 有人被飞；end 局数打完、一位也够点；yame 最后一局的庄家和牌或听牌，又是够点的一位。
-   都不够点就延长：谁先够点就结束，最多再打一圈风。返回空串就是还没完 */
+/* 这一场该不该结束了，R 是 replay(g)。bust 有人被飞；end 局数打完、一位也够点；yame 最后一局或延长里的庄家和牌或听牌，又是够点的一位。
+   都不够点就延长，最多再打一圈风。延长时谁够点就结束，但庄家连庄优先：庄家和牌或听牌、一位又不是他，就接着打。返回空串就是还没完 */
 function fin(g,{st,h}){
   const n=g.mode,K=lastK(g),G=g.rule.goal,L=h.filter(x=>x.r.type!='adj').at(-1);
   if(st.sc.some(x=>x<0))return'bust';if(!G)return st.k>K?'end':'';
-  if(st.k>K)return st.k>K+n||Math.max(...st.sc)>=G?'end':'';
-  if(st.k<K||L?.b.k!=K)return'';
-  const D=K%n,ten=L.r.type=='draw'?(L.r.tenpai||[]).includes(D):L.wins.some(w=>w.p==D);
+  if(st.k<K||!L)return'';
+  if(st.k!=L.b.k)return st.k>K&&(st.k>K+n||Math.max(...st.sc)>=G)?'end':'';
+  const D=st.k%n,ten=L.r.type=='draw'?(L.r.tenpai||[]).includes(D):L.wins.some(w=>w.p==D);
   return ten&&st.sc[D]>=G&&settle(st.sc,g.rule).rank[D]==1?'yame':'';
 }
 function settle(sc,rule){
@@ -123,13 +123,13 @@ function need(g,st,ri,p,how,ok){
   for(const w of l){const s=apply(st,{type:how=='tsumo'?'tsumo':'ron',w:[w],loser:how,riichi:ri},g.mode,g.rule).st;if(ok(settle(s.sc,g.rule).rank[p],s.sc[p]))return w}
   return null;
 }
-/* 流局能不能翻：p 听牌、枚举其他人听不听。'aim' 只要目标没听，'alone' 要只有 p 听，'' 不行 */
+/* 流局能不能翻：p 听牌、枚举其他人听不听。'aim' 只要目标没听，'alone' 要除了立直的人只有 p 听，'' 不行 */
 function drawNeed(g,st,ri,p,aim,ok){
   const n=g.mode,L=[];
   for(let m=0;m<1<<n;m++){const T=[...Array(n).keys()].filter(i=>m>>i&1);if(!T.includes(p)||ri.some(i=>!T.includes(i)))continue;
     const x=apply(st,{type:'draw',tenpai:T,riichi:ri},n,g.rule).st.sc;L.push([T,ok(settle(x,g.rule).rank[p],x[p])])}
   const all=f=>{const l=L.filter(x=>f(x[0]));return l.length>0&&l.every(x=>x[1])};
-  return all(T=>!T.includes(aim))?'aim':all(T=>T.length==1)?'alone':'';
+  return all(T=>!T.includes(aim))?'aim':all(T=>T.every(i=>i==p||ri.includes(i)))?'alone':'';
 }
 function stats(gs){ // gs: 按时间升序的已完成对局
   const P=Object.create(null),get=id=>P[id]??={id,n:0,pt:0,r:[0,0,0,0],rs:0,hi:-1e9,lo:1e9,bust:0,ranks:[],cum:[0],opp:Object.create(null),seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),yk:Object.create(null),hands:0,win:0,ts:0,deal:0,ri:0,riw:0,wp:0,dp:0,draws:0,ten:0,ykm:0,best:0};

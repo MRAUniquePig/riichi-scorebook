@@ -36,9 +36,9 @@ eq(yakuHan({yaku:['立直','平和','断幺九'],dora:1}),4);eq(yakuHan({yaku:['
 eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','字一色']}),26);eq(yakuHan({yaku:['立直'],dora:20}),13);eq(yakuHan({dora:3}),0);eq(yakuHan({yaku:['断幺九'],dora:9}),8);
 a(new Set(YK.map(y=>y[0])).size==YK.length);
 eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'tsumo',0,4,R),'1,300/2,600');eq(payTxt({p:0,han:5,fu:30},'tsumo',0,4,R),'每家 4,000');
-// 流局条件：三麻差 2,700、四麻差 2,900 只要对方没听；四麻差 3,500 要一人听牌；差 4,500 不行；对方立直了也不行
-{const q=(sc,ri=[])=>{const n=sc.length,ru=defRule(n);return drawNeed({mode:n,rule:ru,len:'south'},{k:n*2-1,honba:0,sticks:0,sc},ri,0,1,r=>r==1)};
- eq([q([39200,41900,23900]),q([30000,32900,17100,20000]),q([30000,33500,16500,20000]),q([30000,34500,15500,20000]),q([30000,32900,17100,20000],[1])],['aim','aim','alone','',''])}
+// 流局条件：三麻差 2,700、四麻差 2,900 只要对方没听；四麻差 3,500 要一人听牌；差 4,500 不行；对方立直了也不行；第三家立直时，两人听牌的 1,500 够不够单独算
+{const q=(sc,ri=[],G=0)=>{const n=sc.length,ru=defRule(n);return drawNeed({mode:n,rule:ru,len:'south'},{k:n*2-1,honba:0,sticks:0,sc},ri,0,1,(r,x)=>r==1&&x>=G)};
+ eq([q([39200,41900,23900]),q([30000,32900,17100,20000]),q([30000,33500,16500,20000]),q([30000,34500,15500,20000]),q([30000,32900,17100,20000],[1]),q([28600,28700,25300,17400],[2],30000)],['aim','aim','alone','','','alone'])}
 // 逆转条件：与穷举结果一致，且比它小的和牌都达不到
 {const x=m=>Math.floor(Math.random()*m);for(let q=0;q<250;q++){const n=q%2?4:3,ru=defRule(n);let sc=[...Array(n)].map(()=>x(400)*100);const d=ru.start*n-sc.reduce((a,b)=>a+b);sc[0]+=d;const st={k:n*2-1,honba:x(3),sticks:0,sc},g={mode:n,rule:ru,len:'south'};
  for(let p=0;p<n;p++)for(const how of ['tsumo',(p+1)%n])for(const ok of [r=>r==1,r=>r<n]){const w=need(g,st,[],p,how,ok),go=(h,f)=>ok(settle(apply(st,{type:how=='tsumo'?'tsumo':'ron',w:[{p,han:h,fu:f}],loser:how},n,ru).st.sc,ru).rank[p]);
@@ -71,6 +71,9 @@ eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'t
  const F=(sc,k,r,b={},len='south',n=4)=>{const g={mode:n,len,rule:defRule(n)},st={k,honba:0,sticks:0,sc};return fin(g,{st,h:r?[{r,b:{k:b.k??k},wins:(r.w||[]).map(w=>({p:w.p}))}]:[]})};
  const dr=t=>({type:'draw',tenpai:t}),ts=p=>({type:'tsumo',w:[{p}]});
  eq(F([26000,25000,25000,24000],8,ts(1),{k:7}),'');eq(F([31000,24000,23000,22000],8,ts(0),{k:7}),'end');eq(F([30000,24000,24000,22000],9,ts(0),{k:8}),'end');eq(F([29900,24000,24000,22100],11,dr([1]),{k:11}),'');eq(F([29900,24000,24000,22100],12,dr([]),{k:11}),'end');
+ // 延长里庄家连庄优先：别人够点也接着打，轮庄了或庄家自己是够点的一位才结束
+ eq(F([26300,24100,19200,30400],8,dr([0,3]),{k:8}),'');eq(F([26300,24100,19200,30400],9,dr([3]),{k:8}),'end');eq(F([30400,24100,19200,26300],8,dr([0,3]),{k:8}),'yame');eq(F([30000,30000,20000,20000],9,ts(1),{k:9}),'');
+ eq(F([28700,32600,6500,32200],4,{type:'ron',w:[{p:3},{p:0}],loser:2},{k:4},'east'),'');eq(F([24000,24000,22000,30000],11,ts(3),{k:11}),'yame');eq(F([24000,31000,22000,23000],11,ts(3),{k:11}),'');eq(F([26000,31000,21000,22000],8,{type:'abort'},{k:8}),'');eq(F([36000,41000,28000],6,ts(0),{k:6},'south',3),'');
  eq(F([20000,20000,20000,40000],7,ts(3)),'yame');eq(F([20000,20000,20000,40000],7,dr([3,1])),'yame');eq(F([20000,20000,20000,40000],7,dr([1]),{k:6}),'');eq(F([20000,20000,20000,40000],7,{type:'abort',why:'四家立直'}),'');
  eq(F([24000,24000,23000,29000],7,ts(3)),'');eq(F([35000,10000,20000,35000],7,ts(3)),''); // 不够点、同分但座位靠后，都接着打
  eq(F([0,30000,30000,40000],3,ts(3)),'');eq(F([-100,30100,30000,40000],3,ts(3)),'bust');
