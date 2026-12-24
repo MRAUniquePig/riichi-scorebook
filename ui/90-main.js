@@ -11,6 +11,10 @@ function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
   if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(key)try{$(key)?.focus({preventScroll:true})}catch{}
   fx?.();awake(!!g&&!S.form)}
+// 主屏幕上的页面可能一直开着：回到前台时查一次更新，换好了提示刷新。刚打开的页面本来就是最新的，不提示
+function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
+  c.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});
+  if(had&&v)c.addEventListener('controllerchange',async()=>{if(!await caches.has('riichi-scorebook-'+v))toast('战绩本有新版本',['fresh','刷新',''],20000)})}
 // 记分时保持屏幕常亮（浏览器不支持就跳过）
 let wl=null;async function awake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState=='visible'){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
@@ -137,7 +141,7 @@ addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#
 async function start(d){
   if(d&&d.S)S={...S,...d.S};document.documentElement.classList.toggle('net',NET);render();
   if(DEMO){const b=$('#inv');b.textContent='退出演示';b.dataset.a='xd';delete b.dataset.on;document.documentElement.classList.add('net')}
-  if(LS&&$('link[rel=manifest]')&&/^http/.test(location.protocol))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  if(LS&&$('link[rel=manifest]')&&/^http/.test(location.protocol))swOn();
   if(NET||LS)dls=netSave;else window.claude?.use?.('downloads').then(x=>dls=x).catch(()=>{});
   const T=setTimeout(()=>{err=NET?'连不上记分服务，仍在重试。请确认手机和记分的电脑连着同一个网络，电脑上的服务还开着。':'暂时连不上战绩数据，仍在重试。请检查网络，并确认已登录 claude.ai。';soft()},10000);
   db=NET?netDb():DEMO?await demoDb().catch(()=>null):LS?lsOk()?lsDb():null:await window.claude?.use?.('db').catch(()=>null)??null;

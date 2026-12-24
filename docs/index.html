@@ -8,6 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2c3b56"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1e293d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
+<meta name="ver" content="955ab59dc2">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=78cb1967f4">
 <style>
@@ -151,7 +152,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 .tip{position:absolute;top:0;pointer-events:none;background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.55;white-space:nowrap;z-index:2;box-shadow:0 0 0 1px #ffffff24}.tip p{display:flex;align-items:center;gap:8px}.tip b{margin-left:auto;padding-left:12px;font-size:15px}.tip i{width:12px;height:3px;border-radius:2px}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{display:none}#toast span{padding:6px 10px 6px 0}#toast button{background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
 body:has(dialog[open]){overflow:hidden}
-dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#11161ecc}dialog img{display:block;width:100%;border-radius:14px}dialog>*+*{margin-top:14px}
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#11161ecc}dialog img{display:block;max-width:100%;max-height:calc(92dvh - 164px);margin:auto;border-radius:14px}dialog>*+*{margin-top:14px}
 .qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:16px}.lk{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--up);border-radius:12px;padding:10px 14px;font-size:14px}
 /* 换页：台布不动，上面的内容和白纸依次浮上来 */
 .nv #band>*{animation:nv .3s backwards cubic-bezier(.2,.8,.3,1)}.nv .sheet{animation:nv2 .36s backwards cubic-bezier(.2,.8,.3,1)}.nv main>*{animation:nv .34s .05s backwards cubic-bezier(.2,.8,.3,1)}.nv main>:nth-child(2){animation-delay:.09s}.nv main>:nth-child(n+3){animation-delay:.13s}
@@ -246,7 +247,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 /* 点数表：像印在纸上的表，只有选中的一格是实的 */
 .ptb{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));align-items:center;margin-inline:-6px}.ptb>*{border-top:1px solid var(--line)}.ptb>:nth-child(-n+5){border:0;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 .ptb .fu{align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;padding-left:6px;font-size:13px;line-height:1.25;color:var(--dim)}.ptb .fu .n{font-size:18px;color:var(--ink)}.ptb .fu small{flex-basis:100%;font-size:11.5px;line-height:1.1}.ptb>i{align-self:stretch}
-header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr button{font-size:clamp(15px,4.3vw,17px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
+header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
 header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 .yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -6px}.ptb+.lim{margin-top:0}header .pan .lim button{border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;font-size:15px}.lim b{font:400 19px/1 var(--kai);-webkit-text-stroke:var(--fat)}.lim .n{color:var(--dim);font-size:15px}.lim [aria-pressed=true] .n{color:#fff}
@@ -283,7 +284,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 /* 上一局：一条浅底，左边是和法的小牌，右边是修改、撤销 */
 .last{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;background:var(--up);border-radius:14px;padding:9px 4px 9px 12px}.last p{flex:1}.last small{display:block;color:var(--dim)}.last .hw{width:26px;height:39px;font-size:20px;padding-bottom:5px}.last button{flex:none;padding-inline:8px}.last button+button{margin-left:-12px}
 @container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
-@media(min-width:1000px){.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
+@media(min-width:1000px){.ptb.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
 /* ---------- 演出 ---------- */
 #fx{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
 /* 立直 */
@@ -375,7 +376,7 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 @media(hover:hover){.day td[data-a]:hover .tl{transform:translateY(-3px)}}
 /* 一天打了很多场：八场起才横滑 */
 .day.many.many{min-width:calc(82px + var(--n)*35px)}.day.many tbody td{--w:21px}.day.many tbody .r1k{--w:26px}.day.many thead a{font-size:12.5px;letter-spacing:-.02em}.day.many.many td .n{font-size:12px;letter-spacing:-.04em}.day.many.many thead th:first-child{width:80px}
-.none .go{min-width:min(100%,260px);min-height:56px}.days{display:grid;gap:12px}.day thead th{font-size:14px}
+.days{display:grid;gap:12px}.day thead th{font-size:14px}
 /* 三场以内，牌和得分并排写，一行矮一些 */
 .day.few tbody td{white-space:nowrap}.day.few td[data-a]>span{display:inline-block;vertical-align:middle}.day.few td .n{margin:0 0 0 6px;font-size:16px}.day.few .r1k .n{font-size:18px}.day.few tbody th a{padding-block:6px}@media(max-width:389px){.day.few tbody td{--w:20px}.day.few tbody .r1k{--w:25px}.day.few td .n{margin-left:4px;font-size:14px}.day.few .r1k .n{font-size:16px}.day thead th:first-child{width:78px}.day tbody tr:first-child th b{font-size:23px}}
 /* 终局成绩单 */
@@ -489,7 +490,7 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 /* ---------- 版面：灰蓝底上放白卡片；牌桌上的分组是半透明的托盘 ---------- */
 main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
-main>p,main>.row,.acts,.none{padding-inline:8px}
+main>p,main>.row,.acts{padding-inline:8px}
 main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;line-height:32px}.card>.h:first-child>:not(h2){margin-block:-6px}.card>.h:first-child>.tx{margin-right:-8px}
 .flt{justify-content:space-between}main>.flt{padding-inline:0 8px}.flt select{background-color:var(--bg)}
 .pnl{background:linear-gradient(#ffffff17,#ffffff0d);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 .5px #ffffff1f,0 2px 8px #1419232e;border-radius:20px;padding:14px}.lob.duo{margin-inline:-8px}
@@ -525,10 +526,13 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 /* 雀士页：宽屏上两列各排各的，手机上还是打法、攻守、走势的顺序 */
 @media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
 .one{max-width:640px;width:100%;margin-inline:auto}
+/* 平板上的数字键盘：居中一块，不铺满整屏 */
+@media(min-width:700px){.pad{inset-inline:calc(50% - 328px);padding-inline:20px}.is-form:has(.pad:not([hidden])) #fm{inset-inline:calc(50% - 328px);border-radius:24px 24px 0 0;padding:14px 24px 6px;box-shadow:0 -1px 0 var(--line),0 -14px 30px light-dark(#1a212c24,#0008)}}
+@media(max-width:560px){.lost .fan{display:none}}
 /* 平板竖放、手机横放：还是底部导航，内容排两列 */
 @media(min-width:760px) and (max-width:999px){.lob.duo,.cols,.days,.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.lob.duo{align-items:stretch}.lvc,.ntb{align-content:space-between}.lvc .key{align-self:end}.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){
- main.in{padding-inline:32px}main .card,.yl li{border-radius:22px;padding:26px 28px}main>p,main>.row,.acts,.none{padding-inline:4px}
+ main.in{padding-inline:32px}main .card,.yl li{border-radius:22px;padding:26px 28px}main>p,main>.row,.acts{padding-inline:4px}
  main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:26px;line-height:36px}
  .pnl{border-radius:24px;padding:24px 26px}.lob.duo{margin-inline:0}
  /* 对局页：左边正在打的一桌，右边开新桌 */
@@ -764,7 +768,7 @@ const hmn=t=>(new Date(t).getHours()<5?'深夜 ':'')+hm(t);
 const CUT=5*36e5,dkey=t=>day(t-CUT); // 凌晨 5 点前算前一天，一晚的牌局不会被拆开
 const dn=k=>{const[y,m,d]=k.split('-').map(Number),w='日一二三四五六'[new Date(y,m-1,d).getDay()];return`${y==new Date().getFullYear()?'':y+'年'}${m}月${d}日 周${w}`};
 // 网页字体异步加载，只取用到的字；加载不到就用系统字体
-for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调十面单骑正魂长多响包连散了都'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
+for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调十面单骑正魂长多响包连散了都找换浏览器里装'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
 // 麻将牌：图案在 tiles.css，代码 1m–9m 1p–9p 1s–9s、E S W N（风）、P F C（白发中）
 const T=c=>`<span class="tl"><i class="t${c}"></i></span>`,wind=i=>T('ESWN'[i]),BK='<span class="tl bk"></span>';
 
@@ -811,6 +815,8 @@ const chip=(a,v,t,on,x='')=>`<button data-a="${a}" data-v="${esc(v)}" aria-press
 const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
 const seg=(...b)=>`<div class="seg">${b.join('')}</div>`;
 const view=()=>(location.hash.slice(1)||'play');
+// 打不开、找不到的页面：说清楚原因，给一个回去的按钮
+const lost=(h,p,v,t)=>[`<div class="hd lost"><div><h2>${h}</h2><p>${p}</p></div><div class="fan" aria-hidden="true">${BK+BK+BK}</div></div>`,`<section class="card"><button class="go" data-a="go" data-v="${v}">${t}</button></section>`];
 
 async function save(path,data,msg){
   if(!db){toast(NET?'还没连上记分服务，请稍等':'还没连上共享数据，请确认已登录 claude.ai');return false}
@@ -867,14 +873,14 @@ const flow=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().
 async function pack(g){const u=new TextEncoder().encode(JSON.stringify({v:1,p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return location.origin+location.pathname+'#s-'+z}
 const strip2=({status,ri,...g})=>g;
 let guest=null; // 正在看的、别人发来的那一场
-async function openGuest(v){guest={k:v};try{const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p,g={...o.g,seats:n.map((_,i)=>'@'+i),status:'done'};
+async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p,g={...o.g,seats:n.map((_,i)=>'@'+i),status:'done'};
     if(!/^[\w-]{1,64}$/.test(g.id)||n.length!=g.mode||n.some(x=>typeof x!='string'||!x.trim())||!Array.isArray(g.rounds)||!good(g))throw 0;
     replay(g);if(guest.k==v)guest={k:v,g,pl:n.map((x,i)=>({id:'@'+i,name:x.slice(0,40)}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view()==v)render()}
 const GG=id=>games.find(g=>g.id==id)||(guest?.g?.id==id?guest.g:undefined);
 function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
-  if(!guest.g)return guest.bad?['<div class="hd"><div><h2>这个链接打不开</h2><p>可能复制时少了一截。请朋友再发一次。</p></div></div>','<a class="ln" href="#play">去我的战绩本</a>']:['<p class="crumb">正在打开朋友发来的对局…</p>',''];
+  if(!guest.g)return guest.bad?lost('这个链接打不开','可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
   const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
 const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]})))location.hash='g-'+g.id};
 /* ---------- 放到主屏幕：战绩存在浏览器里，放到主屏幕才不容易被清掉 ---------- */
@@ -895,7 +901,7 @@ function homeTip(){
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return'';
   return C('先放到主屏幕',n?`放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边的“设置”里恢复。`:'从主屏幕打开再记，战绩就不会被 Safari 清掉。',`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
-const HA={notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
+const HA={fresh:()=>location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
 /* ---------- 开局 ---------- */
 const ruleTxt=r=>`${r.name&&r.name!='自定义'?r.name+'，':''}${nf(r.start)}\u00a0点起${r.ret>r.start?`，${nf(r.ret)}\u00a0返`:''}，马点\u00a0${r.uma.map(x=>sg(x,x%1?1:0)).join('/')}，${r.goal?`一位要到\u00a0${nf(r.goal)}\u00a0点，`:''}同分${r.tie=='seat'?'按座位':'平分'}${r.kiri?'，切上满贯':''}`;
 // 常来的人排前面：最近 40 场里打得多的在前
@@ -1164,7 +1170,7 @@ function sheet(gs){const P=Object.create(null),R=gs.map(g=>settle(g.final,g.rule
 const byDay=l=>{const o=new Map();for(const g of l){const k=dkey(g.ts);o.has(k)?o.get(k).push(g):o.set(k,[g])}return[...o]};
 function vLog(){const l=done().filter(g=>!S.fp||g.seats.includes(S.fp)),d=byDay(l).reverse(),me1=S.fp&&l.map(g=>{const s=settle(g.final,g.rule),i=g.seats.indexOf(S.fp);return[s.pt[i],s.rank[i]]});
   return[`<div class="hd"><div><h2>${l.length?l.length+' 场对局':'还没有对局'}</h2><p>${!l.length?'打完的对局都会记在这里':me1?`${esc(nm(S.fp))}，总得分 ${sg(me1.reduce((a,x)=>a+x[0],0))}，平均 ${av(me1.reduce((a,x)=>a+x[1],0),l.length,2)}位`:`${d.length} 天，最近 ${dn(d[0][0]).split(' ')[0]}`}</p></div><div class="fan" aria-hidden="true">${l.length?T('P')+T('F')+T('C'):BK+BK+BK}</div></div>`,
-  (!l.length&&!S.fp?'':`<div class="row flt"><select id="fp" data-c="fp" aria-label="只看某位雀士">${opts([['','所有雀士'],...players.map(p=>[p.id,p.name])],S.fp)}</select>${l.length?'<span class="dim sm">点一张牌，看那一场</span>':''}</div>`)+(l.length?`<div id="glist" class="days">${d.slice(0,S.more).map(([k,gs])=>`<section class="card"><div class="h"><h2>${dn(k)}</h2>${S.fp?'':`<button class="tx" data-a="shotday" data-v="${k}">生成战绩图</button>`}</div>${sheet(gs)}</section>`).join('')}</div>${d.length>S.more?'<button data-a="more">再看 10 天</button>':''}`:'<section class="card"><div class="none"><button class="go" data-a="go" data-v="play">去开一桌</button></div></section>')]}
+  (!l.length&&!S.fp?'':`<div class="row flt"><select id="fp" data-c="fp" aria-label="只看某位雀士">${opts([['','所有雀士'],...players.map(p=>[p.id,p.name])],S.fp)}</select>${l.length?'<span class="dim sm">点一张牌，看那一场</span>':''}</div>`)+(l.length?`<div id="glist" class="days">${d.slice(0,S.more).map(([k,gs])=>`<section class="card"><div class="h"><h2>${dn(k)}</h2>${S.fp?'':`<button class="tx" data-a="shotday" data-v="${k}">生成战绩图</button>`}</div>${sheet(gs)}</section>`).join('')}</div>${d.length>S.more?'<button data-a="more">再看 10 天</button>':''}`:`<section class="card"><p class="dim">${S.fp?'这位雀士还没有打完的对局。':'每天一张成绩表，点进去有点数走势和逐局经过，还能生成战绩图。'}</p><button class="go" data-a="go" data-v="play">去开一桌</button></section>`)]}
 /* ---------- 终局成绩单 ---------- */
 function vGame(g){const s=settle(g.final,g.rule),h=g.rounds?.length?replay(g).h:null,o=s.order,w=o[0],n=g.mode,P=ptParts(g,s),rv=revealing(g),D=j=>RVD(n,j),gu=guest?.g==g,last=!gu&&done().at(-1)?.id==g.id&&!lives().length,lo=leftover(g),re='re'+g.id,sure=lo===null||done().at(-1)?.id!=g.id;
   return[`<p class="crumb"><a href="#log">记录</a>${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}${g.note?'，'+esc(g.note):''}</p>
@@ -1175,7 +1181,7 @@ function vGame(g){const s=settle(g.final,g.rule),h=g.rounds?.length?replay(g).h:
 const gBody=(g,h,lo)=>`${h?`<div class="cols gm"><div>${keyV(g)}<section class="card"><h2>点数走势</h2><div data-chart="g" data-g="${esc(g.id)}"></div></section></div><section class="card"><h2>${h.length} 局经过</h2>${hist(g,h)}</section></div>`:'<p class="dim">这一场只录了结果，没有逐局经过。</p>'}<p class="dim sm keep">规则：${esc(ruleTxt(g.rule))}。素点是终局点数减去返点再除以 1,000。${lo?`一位的点数含剩余供托 ${nf(lo)}。`:''}${lo===null?'终局点数手动改过，和逐局记录不同。':''}</p>`;
 const gameTxt=g=>{const s=settle(g.final,g.rule);return`${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}\n`+s.order.map(i=>`${s.rank[i]}位 ${nm(g.seats[i])} ${nf(g.final[i])}（${sg(s.pt[i])}）`).join('\n')};
 // 正看着的那一场被删了，或者有人点了“继续这一场”
-const noGame=id=>games.some(g=>g.id==id&&g.status=='live')?['',`<section class="card"><p>这一场又接着打了。</p><button class="go" data-a="table" data-v="${esc(id)}">回到牌桌</button></section>`]:['','<p>找不到这场对局，可能已被删除。</p>'];
+const noGame=id=>games.some(g=>g.id==id&&g.status=='live')?['',`<section class="card"><p>这一场又接着打了。</p><button class="go" data-a="table" data-v="${esc(id)}">回到牌桌</button></section>`]:lost('找不到这一场','可能已经删除，或者记在另一台设备上','log','看全部对局');
 /* ---------- 牌局的头尾：翻牌、终局揭晓、关键的几局 ---------- */
 const noMove=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 能翻面的牌：正面在下，牌背叠在上面，平时看不见牌背
@@ -1248,7 +1254,7 @@ const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18);retu
 function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B=l.length?bests(gs):null;
   const a=l[0],line=p=>`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`;
   const rec=(b,t,v,x='')=>b?`<a href="#g-${esc(b.g)}"><b class="n">${v}</b><em>${esc(nm(b.id))}</em><span>${t}${x}</span></a>`:'';
-  return[`<div class="top"><div class="sd1"><div class="fb">${fbar()}</div>${a?river(a.id,gs):''}</div>${a?`<div class="hero">${T('1m')}<div><h2><a href="#p-${esc(a.id)}">${esc(nm(a.id))}</a>${nk(a,l)}</h2><div class="t n">${mv(a,m)}</div><p>${m[0]}第一${k=='pt'&&l[1]?`，领先 ${(a.pt-l[1].pt).toFixed(1)} 分`:''}<br>${line(a)}</p>${dist(a)}</div></div>`:`<div class="hero rk0">${BK}<div><h2>头名还空着</h2><p>${done().length?'这个范围里还没有打完的对局':'打完第一场，这张牌就翻开'}</p></div></div>`}</div>`,!l.length?'<section class="card">'+(done().length?'<p>换个时间范围看看，或者先去记一场。</p>':'')+'<div class="none"><button class="go" data-a="go" data-v="play">去开一桌</button></div></section><section class="card">'+yDoor()+'</section>':`
+  return[`<div class="top"><div class="sd1"><div class="fb">${fbar()}</div>${a?river(a.id,gs):''}</div>${a?`<div class="hero">${T('1m')}<div><h2><a href="#p-${esc(a.id)}">${esc(nm(a.id))}</a>${nk(a,l)}</h2><div class="t n">${mv(a,m)}</div><p>${m[0]}第一${k=='pt'&&l[1]?`，领先 ${(a.pt-l[1].pt).toFixed(1)} 分`:''}<br>${line(a)}</p>${dist(a)}</div></div>`:`<div class="hero rk0">${BK}<div><h2>头名还空着</h2><p>${done().length?'这个范围里还没有打完的对局':'打完第一场，这张牌就翻开'}</p></div></div>`}</div>`,!l.length?'<section class="card"><p class="dim">'+(done().length?'换个时间范围看看，或者先去记一场。':'总得分、平均顺位、和牌率、放铳率，打完一场就开始算。')+'</p><button class="go" data-a="go" data-v="play">去开一桌</button></section><section class="card">'+yDoor()+'</section>':`
   <div class="met" id="met">${Object.entries(MET).filter(([q])=>!(q=='top2'&&mode()==3)).map(([q,x])=>chip('sort',q,x[0],q==k)).join('')}</div>
   <div class="cols r rkp"><section class="card"><ol class="rk">${l.map((p,i)=>!i?'':`<li><a href="#p-${esc(p.id)}">${i<9?T(i+1+'m'):`<b class="no n">${i+1}</b>`}<span class="nx"><b>${esc(nm(p.id))}</b>${nk(p,l)}</span><span class="sm dim">${line(p)}</span><b class="n v ${['pt','avg'].includes(k)?cls(p.pt):''}">${mv(p,m)}</b>${k=='pt'?`<span class="gap">差 <b class="n">${(l[i-1].pt-p.pt).toFixed(1)}</b></span>`:''}${dist(p)}</a></li>`).join('')}</ol><div class="row flt"><button data-a="shotrank">生成排行图</button><span class="dim sm">共 ${gs.length} 场对局</span></div></section>
   <div><section class="card"><h2>累计得分</h2><div data-chart="all"></div></section><section class="card"><h2>之最</h2>${B.hand?`<a class="mx" href="#g-${esc(B.hand.g)}"><small>最大和牌</small><span><b class="n">${nf(B.hand.v)}</b> 点</span><strong>${hlx(B.hand.w,games.find(g=>g.id==B.hand.g)?.rule)}</strong><small><em>${esc(nm(B.hand.id))}</em>${B.hand.w.yaku?.length?'，'+esc(B.hand.w.yaku.join('、')):''}</small></a>`:''}<div class="bst">${rec(B.hi,'最高点数',nf(B.hi?.v))}${rec(B.lo,'最低点数',nf(B.lo?.v))}${rec(B.back,'最大逆转',nf(B.back?.v))}${B.w?.v>1?rec(B.w,'连续一位',B.w.v+'<small>场</small>'):''}${rec(B.a,mode()==4?'连续避四':'连续避三',B.a?.v+'<small>场</small>')}</div></section></div>
@@ -1256,7 +1262,7 @@ function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B
   <section class="card">${yDoor()}</section></div></div>
   <section class="card wide"><h2>全部指标</h2><table><thead><tr><th>雀士</th>${Object.entries(MET).filter(([q])=>!(q=='top2'&&mode()==3)).map(([q,x])=>`<th ${q==k?`aria-sort="${x[3]>0?'descending':'ascending'}"`:''}><button data-a="sort" data-v="${q}">${x[0]}</button></th>`).join('')}</tr></thead><tbody>${l.map(p=>`<tr><td class="nm2"><a href="#p-${esc(p.id)}">${esc(nm(p.id))}</a></td>${Object.entries(MET).filter(([q])=>!(q=='top2'&&mode()==3)).map(([q,x])=>`<td class="n ${['pt','avg'].includes(q)?cls(p.pt):''}">${mv(p,x)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`]}
 function vPlayer(id){
-  if(!pl(id))return['','<p>找不到这位雀士。</p>'];
+  if(!pl(id))return lost('找不到这位雀士','可能已经删除，或者记在另一台设备上','rank','看排行');
   const gs=filt(),all=stats(gs),p=all.find(p=>p.id==id),k=(v,t,c='')=>`<div><b class="n ${c}">${v}</b>${t}</div>`,yk=p?Object.entries(p.yk).sort((a,b)=>b[1]-a[1]).slice(0,8):[],sty=p?vStyle(p,all):[];
   return[`<div class="ct"><p class="crumb"><a href="#rank">排行</a></p><div class="fb">${fbar()}</div></div><div class="who"><div class="hero"><div><h2>${esc(nm(id))}</h2>${p?`<div class="t n">${sg(p.pt)}</div><p>${p.n} 场，平均 ${av(p.rs,p.n,2)}位</p>`:''}</div></div>${p?river(id,gs):''}</div>`,
     !p?'<p class="dim">这个范围没有对局。</p>':`
@@ -1500,7 +1506,7 @@ function frame(x,W,H,m){const s=138,t=m.naturalWidth,q=84,G=[[0,0,0,1],[W,0,-1,0
   x.fillStyle='#0c0f15';x.beginPath();x.rect(0,0,W,H);x.roundRect(8,8,W-16,H-16,62);x.fill('evenodd');
   const A=[0,s,t-s,t],X=[0,q,W-q,W],Y=[0,q,H-q,H];for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!=1||j!=1)x.drawImage(m,A[i],A[j],A[i+1]-A[i],A[j+1]-A[j],X[i],Y[j],X[i+1]-X[i],Y[j+1]-Y[j])}
 function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW;c.height=Math.round(H);const x=c.getContext('2d');x.drawImage(p.c,0,0);if(p.rim)frame(x,PW,c.height,p.rim);
-  return new Promise(r=>c.toBlob(b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);shot={b,u:URL.createObjectURL(b),n:name+'.jpg'};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="height:auto" alt="${esc(title)}的战绩图"><p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p><div class="row">${dls?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${dls?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
+  return new Promise(r=>c.toBlob(b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);shot={b,u:URL.createObjectURL(b),n:name+'.jpg'};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="width:auto;height:auto" alt="${esc(title)}的战绩图"><p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p><div class="row">${dls?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${dls?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
 /* 单场：一位的牌和点数最大，往下是各家怎么算的、点数怎么走的、关键的一局 */
 async function pGame(g){
   const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),h=g.rounds?.length>1?replay(g).h:null,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'东南西北一二三四局本场'),{x}=p;let y=112;
@@ -1554,6 +1560,10 @@ function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
   if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(key)try{$(key)?.focus({preventScroll:true})}catch{}
   fx?.();awake(!!g&&!S.form)}
+// 主屏幕上的页面可能一直开着：回到前台时查一次更新，换好了提示刷新。刚打开的页面本来就是最新的，不提示
+function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
+  c.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});
+  if(had&&v)c.addEventListener('controllerchange',async()=>{if(!await caches.has('riichi-scorebook-'+v))toast('战绩本有新版本',['fresh','刷新',''],20000)})}
 // 记分时保持屏幕常亮（浏览器不支持就跳过）
 let wl=null;async function awake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState=='visible'){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
@@ -1680,7 +1690,7 @@ addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#
 async function start(d){
   if(d&&d.S)S={...S,...d.S};document.documentElement.classList.toggle('net',NET);render();
   if(DEMO){const b=$('#inv');b.textContent='退出演示';b.dataset.a='xd';delete b.dataset.on;document.documentElement.classList.add('net')}
-  if(LS&&$('link[rel=manifest]')&&/^http/.test(location.protocol))navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  if(LS&&$('link[rel=manifest]')&&/^http/.test(location.protocol))swOn();
   if(NET||LS)dls=netSave;else window.claude?.use?.('downloads').then(x=>dls=x).catch(()=>{});
   const T=setTimeout(()=>{err=NET?'连不上记分服务，仍在重试。请确认手机和记分的电脑连着同一个网络，电脑上的服务还开着。':'暂时连不上战绩数据，仍在重试。请检查网络，并确认已登录 claude.ai。';soft()},10000);
   db=NET?netDb():DEMO?await demoDb().catch(()=>null):LS?lsOk()?lsDb():null:await window.claude?.use?.('db').catch(()=>null)??null;

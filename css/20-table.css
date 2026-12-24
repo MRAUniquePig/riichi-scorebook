@@ -85,7 +85,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 /* 点数表：像印在纸上的表，只有选中的一格是实的 */
 .ptb{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));align-items:center;margin-inline:-6px}.ptb>*{border-top:1px solid var(--line)}.ptb>:nth-child(-n+5){border:0;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 .ptb .fu{align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;padding-left:6px;font-size:13px;line-height:1.25;color:var(--dim)}.ptb .fu .n{font-size:18px;color:var(--ink)}.ptb .fu small{flex-basis:100%;font-size:11.5px;line-height:1.1}.ptb>i{align-self:stretch}
-header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr button{font-size:clamp(15px,4.3vw,17px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
+header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
 header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 .yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -6px}.ptb+.lim{margin-top:0}header .pan .lim button{border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;font-size:15px}.lim b{font:400 19px/1 var(--kai);-webkit-text-stroke:var(--fat)}.lim .n{color:var(--dim);font-size:15px}.lim [aria-pressed=true] .n{color:#fff}
@@ -122,7 +122,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 /* 上一局：一条浅底，左边是和法的小牌，右边是修改、撤销 */
 .last{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;background:var(--up);border-radius:14px;padding:9px 4px 9px 12px}.last p{flex:1}.last small{display:block;color:var(--dim)}.last .hw{width:26px;height:39px;font-size:20px;padding-bottom:5px}.last button{flex:none;padding-inline:8px}.last button+button{margin-left:-12px}
 @container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
-@media(min-width:1000px){.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
+@media(min-width:1000px){.ptb.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
 /* ---------- 演出 ---------- */
 #fx{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
 /* 立直 */

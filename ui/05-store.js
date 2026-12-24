@@ -27,13 +27,13 @@ const flow=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().
 async function pack(g){const u=new TextEncoder().encode(JSON.stringify({v:1,p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return location.origin+location.pathname+'#s-'+z}
 const strip2=({status,ri,...g})=>g;
 let guest=null; // 正在看的、别人发来的那一场
-async function openGuest(v){guest={k:v};try{const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p,g={...o.g,seats:n.map((_,i)=>'@'+i),status:'done'};
+async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const u=unb(s.slice(1)),o=JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u)),n=o.p,g={...o.g,seats:n.map((_,i)=>'@'+i),status:'done'};
     if(!/^[\w-]{1,64}$/.test(g.id)||n.length!=g.mode||n.some(x=>typeof x!='string'||!x.trim())||!Array.isArray(g.rounds)||!good(g))throw 0;
     replay(g);if(guest.k==v)guest={k:v,g,pl:n.map((x,i)=>({id:'@'+i,name:x.slice(0,40)}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view()==v)render()}
 const GG=id=>games.find(g=>g.id==id)||(guest?.g?.id==id?guest.g:undefined);
 function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
-  if(!guest.g)return guest.bad?['<div class="hd"><div><h2>这个链接打不开</h2><p>可能复制时少了一截。请朋友再发一次。</p></div></div>','<a class="ln" href="#play">去我的战绩本</a>']:['<p class="crumb">正在打开朋友发来的对局…</p>',''];
+  if(!guest.g)return guest.bad?lost('这个链接打不开','可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
   const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
 const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]})))location.hash='g-'+g.id};

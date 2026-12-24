@@ -13,7 +13,7 @@ const hmn=t=>(new Date(t).getHours()<5?'深夜 ':'')+hm(t);
 const CUT=5*36e5,dkey=t=>day(t-CUT); // 凌晨 5 点前算前一天，一晚的牌局不会被拆开
 const dn=k=>{const[y,m,d]=k.split('-').map(Number),w='日一二三四五六'[new Date(y,m-1,d).getDay()];return`${y==new Date().getFullYear()?'':y+'年'}${m}月${d}日 周${w}`};
 // 网页字体异步加载，只取用到的字；加载不到就用系统字体
-for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调十面单骑正魂长多响包连散了都'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
+for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调十面单骑正魂长多响包连散了都找换浏览器里装'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
 // 麻将牌：图案在 tiles.css，代码 1m–9m 1p–9p 1s–9s、E S W N（风）、P F C（白发中）
 const T=c=>`<span class="tl"><i class="t${c}"></i></span>`,wind=i=>T('ESWN'[i]),BK='<span class="tl bk"></span>';
 
@@ -60,6 +60,8 @@ const chip=(a,v,t,on,x='')=>`<button data-a="${a}" data-v="${esc(v)}" aria-press
 const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
 const seg=(...b)=>`<div class="seg">${b.join('')}</div>`;
 const view=()=>(location.hash.slice(1)||'play');
+// 打不开、找不到的页面：说清楚原因，给一个回去的按钮
+const lost=(h,p,v,t)=>[`<div class="hd lost"><div><h2>${h}</h2><p>${p}</p></div><div class="fan" aria-hidden="true">${BK+BK+BK}</div></div>`,`<section class="card"><button class="go" data-a="go" data-v="${v}">${t}</button></section>`];
 
 async function save(path,data,msg){
   if(!db){toast(NET?'还没连上记分服务，请稍等':'还没连上共享数据，请确认已登录 claude.ai');return false}

@@ -14,7 +14,7 @@ subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test
 # GitHub Pages 版：多了图标、离线和演示数据
 import hashlib;W='docs/';os.makedirs(W,exist_ok=True);H=lambda b:hashlib.sha256(b).hexdigest()[:10];rb=lambda f:open(f,'rb').read()
 tv=H(rb('tiles.css'));site=os.environ.get('SITE','https://mrauniquepig.github.io/riichi-scorebook').rstrip('/');w=re.sub(r'<meta name="claude:search"[^>]*>\n','',h0).replace('@@HEAD@@',r('web/head.html').replace('@@TV@@',tv).replace('@@SITE@@',site+'/' if site else ''))
-open(W+'index.html','w').write(w);ver=H(w.encode()+rb('web/demo.js')+rb('web/sw.js'))
+ver=H(w.encode()+rb('web/demo.js')+rb('web/sw.js'));open(W+'index.html','w').write(w.replace('@@VER@@',ver))
 for f in('demo.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','cover.jpg'):
     if os.path.exists('web/'+f):shutil.copy('web/'+f,W)
 shutil.copy('tiles.css',W);open(W+'sw.js','w').write(r('web/sw.js').replace('@@VER@@',ver).replace('@@TV@@',tv)+'\n');open(W+'.nojekyll','w').close()

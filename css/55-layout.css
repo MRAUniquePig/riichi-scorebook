@@ -1,7 +1,7 @@
 /* ---------- 版面：灰蓝底上放白卡片；牌桌上的分组是半透明的托盘 ---------- */
 main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
-main>p,main>.row,.acts,.none{padding-inline:8px}
+main>p,main>.row,.acts{padding-inline:8px}
 main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;line-height:32px}.card>.h:first-child>:not(h2){margin-block:-6px}.card>.h:first-child>.tx{margin-right:-8px}
 .flt{justify-content:space-between}main>.flt{padding-inline:0 8px}.flt select{background-color:var(--bg)}
 .pnl{background:linear-gradient(#ffffff17,#ffffff0d);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 .5px #ffffff1f,0 2px 8px #1419232e;border-radius:20px;padding:14px}.lob.duo{margin-inline:-8px}
@@ -37,10 +37,13 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 /* 雀士页：宽屏上两列各排各的，手机上还是打法、攻守、走势的顺序 */
 @media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
 .one{max-width:640px;width:100%;margin-inline:auto}
+/* 平板上的数字键盘：居中一块，不铺满整屏 */
+@media(min-width:700px){.pad{inset-inline:calc(50% - 328px);padding-inline:20px}.is-form:has(.pad:not([hidden])) #fm{inset-inline:calc(50% - 328px);border-radius:24px 24px 0 0;padding:14px 24px 6px;box-shadow:0 -1px 0 var(--line),0 -14px 30px light-dark(#1a212c24,#0008)}}
+@media(max-width:560px){.lost .fan{display:none}}
 /* 平板竖放、手机横放：还是底部导航，内容排两列 */
 @media(min-width:760px) and (max-width:999px){.lob.duo,.cols,.days,.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.lob.duo{align-items:stretch}.lvc,.ntb{align-content:space-between}.lvc .key{align-self:end}.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){
- main.in{padding-inline:32px}main .card,.yl li{border-radius:22px;padding:26px 28px}main>p,main>.row,.acts,.none{padding-inline:4px}
+ main.in{padding-inline:32px}main .card,.yl li{border-radius:22px;padding:26px 28px}main>p,main>.row,.acts{padding-inline:4px}
  main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:26px;line-height:36px}
  .pnl{border-radius:24px;padding:24px 26px}.lob.duo{margin-inline:0}
  /* 对局页：左边正在打的一桌，右边开新桌 */

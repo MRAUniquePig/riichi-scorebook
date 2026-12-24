@@ -33,7 +33,7 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 @media(hover:hover){.day td[data-a]:hover .tl{transform:translateY(-3px)}}
 /* 一天打了很多场：八场起才横滑 */
 .day.many.many{min-width:calc(82px + var(--n)*35px)}.day.many tbody td{--w:21px}.day.many tbody .r1k{--w:26px}.day.many thead a{font-size:12.5px;letter-spacing:-.02em}.day.many.many td .n{font-size:12px;letter-spacing:-.04em}.day.many.many thead th:first-child{width:80px}
-.none .go{min-width:min(100%,260px);min-height:56px}.days{display:grid;gap:12px}.day thead th{font-size:14px}
+.days{display:grid;gap:12px}.day thead th{font-size:14px}
 /* 三场以内，牌和得分并排写，一行矮一些 */
 .day.few tbody td{white-space:nowrap}.day.few td[data-a]>span{display:inline-block;vertical-align:middle}.day.few td .n{margin:0 0 0 6px;font-size:16px}.day.few .r1k .n{font-size:18px}.day.few tbody th a{padding-block:6px}@media(max-width:389px){.day.few tbody td{--w:20px}.day.few tbody .r1k{--w:25px}.day.few td .n{margin-left:4px;font-size:14px}.day.few .r1k .n{font-size:16px}.day thead th:first-child{width:78px}.day tbody tr:first-child th b{font-size:23px}}
 /* 终局成绩单 */
