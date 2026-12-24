@@ -31,6 +31,12 @@ try{
   // 坏内容
   for(const[k,b]of[['games/x',{op:'set',base:0,data:{...G,mode:5}}],['games/x',{op:'set',base:0,data:{...G,seats:['a']}}],['games/x',{op:'set',base:0,data:{...G,status:'done'}}],['players/x',{op:'set',base:0,data:{name:''}}],['players/x',{op:'set',base:0,data:[]}],['settings/zz',{op:'set',base:0,data:{}}],['players/x',{op:'nope',base:0,data:{name:'a'}}],['players/x','{坏']])assert.equal((await post(k,b)).s,400,JSON.stringify(b).slice(0,60));
   const W={type:'ron',riichi:[0],loser:1,w:[{p:0,han:3,fu:40,yaku:['立直'],dora:1}],note:''},one=r=>({op:'set',base:0,data:{...G,rounds:[r]}});
+  // 雀魂规则加的几项：途中流局的种类、包牌、必要点数、两倍役满
+  {const P={type:'ron',riichi:[],loser:1,w:[{p:0,han:13,fu:30,yaku:['大三元'],open:true,pao:2}],note:''},ru={start:25000,ret:25000,goal:30000,uma:[15,5,-5,-15],tie:'seat',kiri:false,dbl:true};
+   const j=await post('games/j1',{op:'set',base:0,data:{...G,rule:ru,rounds:[{type:'abort',why:'四家立直',riichi:[0,1,2,3],note:''},P]}});assert.equal(j.s,200);
+   let i=0;for(const r of[{type:'abort',why:4},{...P,w:[{...P.w[0],pao:0}]},{...P,w:[{...P.w[0],pao:4}]}])assert.equal((await post('games/k'+i++,one(r))).s,400);
+   for(const x of[{goal:'x'},{dbl:1}])assert.equal((await post('games/k'+i++,{op:'set',base:0,data:{...G,rule:{...ru,...x}}})).s,400);
+   assert.equal((await post('games/j1',{op:'delete',base:j.v})).s,200)}
   for(const r of[{type:'ron'},{...W,loser:0},{...W,loser:9},{...W,riichi:[7]},{...W,w:[{p:0,han:'3',fu:40}]},{...W,w:[{p:0,han:3,fu:'<img src=x>'}]},{...W,w:[{p:0,han:3,fu:30,dora:'<b>'}]},{...W,w:[{p:0,han:3,fu:30,yaku:[{}]}]},{type:'adj',d:[1,2]},{type:'adj',d:['1','0','0','-1']},{type:'chombo'},{type:'zzz'},null])assert.equal((await post('games/bad',one(r))).s,400,JSON.stringify(r));
   assert.equal((await post('games/x',{op:'set',base:0,data:{...G,ri:[9]}})).s,400);assert.equal((await post('settings/main',{op:'set',base:0,data:{r4:{uma:null}}})).s,400);
   for(const[i,r]of[W,{type:'tsumo',riichi:[],w:[{p:2,han:13,fu:30}],note:'x'},{type:'draw',riichi:[1],tenpai:[1,2],nagashi:[]},{type:'abort',riichi:[]},{type:'chombo',riichi:[],p:3,ri0:[1]},{type:'adj',riichi:[],d:[1000,-1000,0,0]}].entries())assert.equal((await post('games/ok'+i,one(r))).s,200,JSON.stringify(r));

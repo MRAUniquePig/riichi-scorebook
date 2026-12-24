@@ -19,6 +19,7 @@
 .fu{table-layout:fixed}.fu th,.fu td{text-align:center;padding:7px 2px}.fu th:first-child{width:50px;text-align:start;white-space:nowrap}.fu tbody th b{font-size:18px;color:var(--ink)}.fu td b.n{display:block;font-size:20px;line-height:1.2}.fu td small{display:block;color:var(--dim);font-size:clamp(11.5px,3.3vw,13px);line-height:1.3;letter-spacing:-.02em;white-space:nowrap}.fu .na{color:var(--dim);opacity:.5}
 .fu:not(.li) .mg{background:var(--tint)}.fu.li th:first-child{width:34%}.fu.li td:first-child{text-align:start}.fu.li td{font-size:18px}.lm{font:400 20px/1.3 var(--kai);-webkit-text-stroke:var(--fat)}
 details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height:44px;line-height:44px;color:var(--dim)}details .fu thead{display:none}
+.jr{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;font-size:15px;line-height:1.55}.jr>*{margin:0;padding:8px 0;border-top:1px solid var(--line)}.jr>:nth-child(-n+2){border:0}.jr dt{padding-right:16px;font:400 17px/1.4 var(--kai);-webkit-text-stroke:var(--fat);white-space:nowrap}
 .fs li{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;padding:3px 0}.fs b{font-size:20px;color:var(--pos)}
 .ks td{padding:9px 6px}.ks td:first-child{display:flex;align-items:center;gap:12px}.ks .n{font-size:20px}.xh.s{--w:21px;gap:1px;width:92px;flex:none}
 /* 雀士：牌河 */

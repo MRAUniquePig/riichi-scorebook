@@ -8,7 +8,7 @@ const KG=[{c:'var(--k0)',w:3.25},{c:'var(--k1)',w:2.25},{c:'var(--k2)',w:2.25},{
 let hlId='';
 function lines(el,ser,xl,head,zero=0,tx=[]){
   const many=ser.length>2&&!document.body.classList.contains('is-live'),one=ser.length<2,hs=ser.some(s=>s.id==hlId)&&!one?hlId:'';
-  const W=Math.max(270,el.clientWidth),H=el.closest('.cols.r')&&innerWidth>999?340:many?290:270,R=one?16:84,L=53,Tp=one||many?24:12,B=30,N=Math.max(1,ser[0].v.length-1),a=ser.flatMap(s=>s.v);let lo=Math.min(...a,zero),hi=Math.max(...a,zero);if(lo==hi)hi=lo+1;
+  const W=Math.max(270,el.clientWidth),H=el.closest('.cols.r')&&innerWidth>999?340:many?290:270,R=one?16:84,L=53,Tp=one||many?24:12,B=30,N=Math.max(1,ser[0].v.length-1),a=ser.flatMap(s=>s.v);let lo=Math.min(...a,zero),hi=Math.max(...a,zero);if(lo==hi){if(zero){lo-=5000;hi+=5000}else hi=lo+1}
   const X=i=>L+(W-L-R)*i/N,Y=v=>H-B-(H-Tp-B)*(v-lo)/(hi-lo),pts=s=>s.v.map((v,j)=>X(j).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   const lab=one?[]:ser.map((s,i)=>({i,y0:Y(s.v.at(-1)),y:Y(s.v.at(-1))})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i)l.y=Math.max(l.y,lab[i-1].y+17)});for(let i=lab.length-1,m=H-B;i>=0;i--){lab[i].y=Math.min(lab[i].y,m);m=lab[i].y-17}
   // 横轴：放得下的刻度才写字

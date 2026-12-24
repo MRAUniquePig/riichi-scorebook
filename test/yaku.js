@@ -15,15 +15,15 @@ function judge(hand,melds,w,name,tsumo){ // 返回番数最高的解释
  const suits=new Set(all.filter(t=>!z(t)).map(t=>t[1])),hz=all.some(z),conc=ord([...hand,w]);
  const every=(y,yk)=>{if(all.every(z))yk.push('字一色');else if(all.every(t=>!z(t)&&yao(t)))yk.push('清老头');if(all.every(t=>['2s','3s','4s','6s','8s','F'].includes(t)))yk.push('绿一色');
   if(all.every(t=>!yao(t)))y.push('断幺九');if(all.every(yao)&&hz&&suits.size)y.push('混老头');if(suits.size==1)y.push(hz?'混一色':'清一色');if(tsumo&&!open)y.push('门前清自摸和')};
- if(!melds.length&&new Set(conc).size==13&&conc.every(yao))return['国士无双'];
+ if(!melds.length&&new Set(conc).size==13&&conc.every(yao))return[new Set(hand).size==13?'国士无双十三面':'国士无双'];
  if(!melds.length&&new Set(conc).size==7&&conc.every(t=>conc.filter(q=>q==t).length==2)){const y=[...fl,'七对子'],k=[...ym];every(y,k);best.push(k.length?k:y)}
  for(const d of split(conc)){const S=[...d.sets.map(s=>({...s,c:1})),...melds.map(m=>({...m,c:m.an}))];if(S.length!=4)continue;
   // 和牌张可能属于不同的面子，逐个试
   const at=[...d.sets.map((s,i)=>s.ts.includes(w)?i:-1).filter(i=>i>=0),...(d.pair==w?[-1]:[])];
   for(const a of at){const y=[...fl],k=[...ym],s=S.filter(x=>x.k=='s'),t=S.filter(x=>x.k!='s'),an=t.filter(x=>x.c&&!(S.indexOf(x)==a&&!tsumo)).length,T=t.map(x=>x.t),win=S[a];
    const wn=T.filter(x=>'ESWN'.includes(x)),dr=T.filter(x=>'PFC'.includes(x));every(y,k);
-   if(an==4)k.push('四暗刻');if(dr.length==3)k.push('大三元');if(wn.length==4)k.push('大四喜');if(wn.length==3&&'ESWN'.includes(d.pair))k.push('小四喜');if(t.filter(x=>x.k=='g').length==4)k.push('四杠子');
-   if(!melds.length&&suits.size==1&&!hz){const c=n=>conc.filter(q=>+q[0]==n).length;if([1,2,3,4,5,6,7,8,9].every(n=>c(n)>=(n==1||n==9?3:1)))k.push('九莲宝灯')}
+   if(an==4)k.push(a==-1?'四暗刻单骑':'四暗刻');if(dr.length==3)k.push('大三元');if(wn.length==4)k.push('大四喜');if(wn.length==3&&'ESWN'.includes(d.pair))k.push('小四喜');if(t.filter(x=>x.k=='g').length==4)k.push('四杠子');
+   if(!melds.length&&suits.size==1&&!hz){const c=n=>conc.filter(q=>+q[0]==n).length;if([1,2,3,4,5,6,7,8,9].every(n=>c(n)>=(n==1||n==9?3:1))){const i=conc.indexOf(w);k.push(conc.filter((_,j)=>j!=i).map(t=>t[0]).join('')=='1112345678999'?'纯正九莲宝灯':'九莲宝灯')}}
    if(k.length){best.push(k);continue}
    if(T.includes('E'))y.push('场风');if(T.includes('S'))y.push('自风');if(T.includes('P'))y.push('白');if(T.includes('F'))y.push('发');if(T.includes('C'))y.push('中');if(dr.length==2&&'PFC'.includes(d.pair))y.push('小三元');
    if(!open&&s.length==4&&!'ESPFC'.includes(d.pair)&&win&&(win.ts[0]==w&&win.ts[2][0]!='9'||win.ts[2]==w&&win.ts[0][0]!='1'))y.push('平和');

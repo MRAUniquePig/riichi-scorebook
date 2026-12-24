@@ -1,7 +1,7 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
-const R={...defRule(4),kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
+const {fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
 eq(ap({type:'ron',w:[W(0,4)],loser:2}).d,[11600,0,-11600,0]);
@@ -24,8 +24,8 @@ o=ap({type:'chombo',p:1});eq(o.d,[4000,-8000,2000,2000]);eq(o.st.k,0);
 const r3=defRule(3),t0={...init(3,r3),honba:1};
 eq(ap({type:'tsumo',w:[W(1,5)]},t0,3,r3).d,[-4100,6200,-2100]);eq(ap({type:'ron',w:[W(1,5)],loser:2},t0,3,r3).d,[0,8200,-8200]);
 eq(ap({type:'draw',tenpai:[0,1]},t0,3,r3).d,[1000,1000,-2000]);
-eq(settle([42300,28100,18600,11000],defRule(4)).pt,[62.3,8.1,-21.4,-49]);
-eq(settle([30000,30000,20000,20000],defRule(4)).pt,[30,30,-30,-30]);
+eq(settle([42300,28100,18600,11000],ML).pt,[62.3,8.1,-21.4,-49]);
+eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 // 随机守恒
 for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd=[];const x=m=>Math.floor(Math.random()*m);
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];
@@ -37,11 +37,47 @@ eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','�
 a(new Set(YK.map(y=>y[0])).size==YK.length);
 eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'tsumo',0,4,R),'1,300/2,600');eq(payTxt({p:0,han:5,fu:30},'tsumo',0,4,R),'每家 4,000');
 // 流局条件：三麻差 2,700、四麻差 2,900 只要对方没听；四麻差 3,500 要一人听牌；差 4,500 不行；对方立直了也不行
-{const q=(sc,ri=[])=>{const n=sc.length,ru=defRule(n);return drawNeed({mode:n,rule:ru},{k:n*2-1,honba:0,sticks:0,sc},ri,0,1,r=>r==1)};
+{const q=(sc,ri=[])=>{const n=sc.length,ru=defRule(n);return drawNeed({mode:n,rule:ru,len:'south'},{k:n*2-1,honba:0,sticks:0,sc},ri,0,1,r=>r==1)};
  eq([q([39200,41900,23900]),q([30000,32900,17100,20000]),q([30000,33500,16500,20000]),q([30000,34500,15500,20000]),q([30000,32900,17100,20000],[1])],['aim','aim','alone','',''])}
 // 逆转条件：与穷举结果一致，且比它小的和牌都达不到
 {const x=m=>Math.floor(Math.random()*m);for(let q=0;q<250;q++){const n=q%2?4:3,ru=defRule(n);let sc=[...Array(n)].map(()=>x(400)*100);const d=ru.start*n-sc.reduce((a,b)=>a+b);sc[0]+=d;const st={k:n*2-1,honba:x(3),sticks:0,sc},g={mode:n,rule:ru,len:'south'};
  for(let p=0;p<n;p++)for(const how of ['tsumo',(p+1)%n])for(const ok of [r=>r==1,r=>r<n]){const w=need(g,st,[],p,how,ok),go=(h,f)=>ok(settle(apply(st,{type:how=='tsumo'?'tsumo':'ron',w:[{p,han:h,fu:f}],loser:how},n,ru).st.sc,ru).rank[p]);
   if(w)a(go(w.han,w.fu));for(const h of [1,2,3,4,5,6,8,11,13,26])for(const f of [30,40,50,60,70])if(!w||base(h,f,ru.kiri)<base(w.han,w.fu,ru.kiri))a(!go(h,f),'smaller hand works')}}}
 {const mk=(ts,f,id)=>({id,mode:4,len:'south',rule:R,seats:['a','b','c','d'],final:f,rounds:[{type:'ron',w:[W(1,13)],loser:0,riichi:[]}],ts,status:'done'}),b=bests([mk(1,[-7000,57000,25000,25000],'g1'),mk(2,[10000,50000,20000,20000],'g2')]);eq([b.hi.v,b.hi.g,b.w.v,b.w.id,b.lo.v,b.hand.v,b.ym.length,b.ym[0].g],[57000,'g1',2,'b',-7000,32000,2,'g2'])}
+// 雀魂规则
+{const J=defRule(4),J3=defRule(3),K=(r,k=0,o={})=>apply({...init(4,J),k,...o},r,4,J),pt=sc=>settle(sc,J).pt;
+ eq([J.name,J.start,J.goal,J.kiri,J3.start,J3.goal],['雀魂段位场',25000,30000,false,35000,40000]);
+ eq(pt([42300,28100,18600,11000]),[32.3,8.1,-11.4,-29]);eq(settle([42300,34100,28600],J3).pt,[22.3,-.9,-21.4]);
+ eq(pt([25000,25000,25000,25000]),[15,5,-5,-15]); // 同分按起家
+ eq(K({type:'ron',w:[W(1,4)],loser:2}).d,[0,7700,-7700,0]);eq(K({type:'ron',w:[W(1,3,60)],loser:2}).d,[0,7700,-7700,0]); // 不切上
+ // 四家立直：各出一根棒子，庄家连庄，本场加 1，没有听牌罚符
+ let x=K({type:'abort',why:'四家立直',riichi:[0,1,2,3]},2,{honba:1,sticks:1});eq(x.d,[-1000,-1000,-1000,-1000]);eq([x.st.k,x.st.honba,x.st.sticks],[2,2,5]);
+ x=apply(x.st,{type:'ron',w:[W(1,1)],loser:0,riichi:[]},4,J);eq(x.d,[-1600,6600,0,0]); // 下一局和牌的人全拿：1000 + 两本场 600 + 五根
+ eq(AB[3].includes('四家立直'),false);
+ // 两倍役满、叠加、累计
+ eq(yakuHan({yaku:['大四喜','字一色','四暗刻单骑','天和']},J),78);eq(yakuHan({yaku:['国士无双十三面']},J),26);eq(yakuHan({yaku:['大四喜']},ML),13);eq(yakuHan({yaku:['清一色','立直'],dora:9},J),13);
+ // 包牌
+ const P=(y,han,p,pao,o={})=>({p,han,fu:30,yaku:y,open:true,pao,...o}),H={honba:1};
+ eq(K({type:'ron',w:[P(['大三元'],13,1,3)],loser:2},0,H).d,[0,32300,-16000,-16300]);
+ eq(K({type:'ron',w:[P(['大三元'],13,1,2)],loser:2},0,H).d,[0,32300,-32300,0]);
+ eq(K({type:'tsumo',w:[P(['大三元'],13,1,3)]},0,H).d,[0,32300,0,-32300]);
+ eq(K({type:'tsumo',w:[P(['大四喜'],26,0,2)]}).d,[96000,0,-96000,0]);
+ eq(K({type:'tsumo',w:[P(['大三元','字一色'],26,1,3)]}).d,[-16000,64000,-8000,-40000]); // 只包大三元，字一色照常
+ eq(K({type:'ron',w:[P(['大三元','字一色'],26,1,3)],loser:2}).d,[0,64000,-48000,-16000]);
+ eq(paoN(P(['清一色'],13,1,3),J),0);
+ // 一炮双响：本场归近的一家，那一家有人包就由他付
+ eq(K({type:'ron',w:[P(['大三元'],13,1,3),W(2,2)],loser:0},0,H).d,[-18000,32300,2000,-16300]);
+ // 终局、延长
+ const F=(sc,k,r,b={},len='south',n=4)=>{const g={mode:n,len,rule:defRule(n)},st={k,honba:0,sticks:0,sc};return fin(g,{st,h:r?[{r,b:{k:b.k??k},wins:(r.w||[]).map(w=>({p:w.p}))}]:[]})};
+ const dr=t=>({type:'draw',tenpai:t}),ts=p=>({type:'tsumo',w:[{p}]});
+ eq(F([26000,25000,25000,24000],8,ts(1),{k:7}),'');eq(F([31000,24000,23000,22000],8,ts(0),{k:7}),'end');eq(F([30000,24000,24000,22000],9,ts(0),{k:8}),'end');eq(F([29900,24000,24000,22100],11,dr([1]),{k:11}),'');eq(F([29900,24000,24000,22100],12,dr([]),{k:11}),'end');
+ eq(F([20000,20000,20000,40000],7,ts(3)),'yame');eq(F([20000,20000,20000,40000],7,dr([3,1])),'yame');eq(F([20000,20000,20000,40000],7,dr([1]),{k:6}),'');eq(F([20000,20000,20000,40000],7,{type:'abort',why:'四家立直'}),'');
+ eq(F([24000,24000,23000,29000],7,ts(3)),'');eq(F([35000,10000,20000,35000],7,ts(3)),''); // 不够点、同分但座位靠后，都接着打
+ eq(F([0,30000,30000,40000],3,ts(3)),'');eq(F([-100,30100,30000,40000],3,ts(3)),'bust');
+ eq(F([26000,25000,25000,24000],4,ts(1),{k:3},'east'),'');eq(F([31000,24000,23000,22000],4,ts(1),{k:3},'east'),'end');eq(F([26000,25000,25000,24000],8,ts(1),{k:7},'east'),'end');
+ eq(F([39000,33000,33000],6,ts(1),{k:5},'south',3),'');eq(F([40000,33000,32000],6,ts(1),{k:5},'south',3),'end');eq(F([39000,33000,33000],9,ts(1),{k:8},'south',3),'end');
+ // 以前开的对局没有 goal：打完就能结束，不自动延长
+ eq(fin({mode:4,len:'south',rule:{...ML,goal:undefined}},{st:{k:8,sc:[26000,25000,25000,24000]},h:[]}),'end');
+ // 逆转要算上必要点数
+ const g={mode:4,len:'south',rule:J},st={k:7,honba:0,sticks:0,sc:[27000,26000,24000,23000]};eq(need(g,st,[],1,'tsumo',r=>r==1).han,1);const w=need(g,st,[],1,'tsumo',(r,x)=>r==1&&x>=J.goal);a(apply(st,{type:'tsumo',w:[w]},4,J).st.sc[1]>=30000)}
 console.log('ok');

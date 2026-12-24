@@ -31,7 +31,7 @@ function keyR(g){
   if(leftover(g)===null)turn=led=null; // 终局点数手动改过，逐局记录说明不了谁怎么赢的
   return{w,big,turn,led,n:h.length}}
 // 一局的经过，一句话。返回的是原文，放进页面要先 esc
-const actTxt=(g,{r})=>{const N=i=>nm(g.seats[i]);return r.type=='ron'?r.w.map(w=>N(w.p)).join('、')+' 荣和，'+N(r.loser)+' 放铳':r.type=='tsumo'?N(r.w[0].p)+' 自摸':r.type=='draw'?(r.nagashi?.length?N(r.nagashi[0])+' 流局满贯':'流局'):r.type=='chombo'?N(r.p)+' 错和':'调整点数'};
+const actTxt=(g,{r})=>{const N=i=>nm(g.seats[i]);return r.type=='ron'?r.w.map(w=>N(w.p)).join('、')+' 荣和，'+N(r.loser)+' 放铳':r.type=='tsumo'?N(r.w[0].p)+' 自摸':r.type=='draw'?(r.nagashi?.length?N(r.nagashi[0])+' 流局满贯':'流局'):r.type=='abort'?r.why||'途中流局':r.type=='chombo'?N(r.p)+' 错和':'调整点数'};
 const turnTxt=(g,{w,turn:t,big:b},brief)=>{const W=nm(g.seats[w]),a=actTxt(g,t.x).replace(W+' 流局满贯','流局满贯');return`${W} 落后 ${nf(t.gap)} 点${t.i==b?.i&&b.q.p==w&&b.q.pts>=8000?'，靠这手大牌反超':t.x.wins.some(q=>q.p==w)?`，${t.x.r.type=='tsumo'?'自摸':g.seats[t.x.r.loser]!=null&&settle(t.x.b.sc,g.rule).rank[t.x.r.loser]==1?'直击一位':'荣和'}反超`:`，${a}后升到一位`}${t.last||brief?'':'，领先到终局'}`};
 const bigTxt=(g,b)=>actTxt(g,b.x.r.type=='ron'?{r:{...b.x.r,w:[b.q.w]}}:b.x);
 function keyV(g){const k=keyR(g);if(!k)return'';const{big:b,turn:t,led:l,w}=k,it=(h,m,v,d,i)=>`<li><h3>${h}</h3><p><strong>${m}</strong>${v}</p><p class="dim sm">${d}</p><button class="tx" data-a="jump" data-v="${i}">看这一局</button></li>`,W=esc(nm(g.seats[w])),up=t&&`<span class="up" role="img" aria-label="从 ${t.from}位到 1位">${T(t.from+'m')}<i></i>${T('1m')}</span>`,yk=b&&esc([hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')+(b.q.w.dora?'、宝牌 '+b.q.w.dora:''));

@@ -39,7 +39,7 @@ async function restore(t){let b;try{b=JSON.parse(t)}catch{}if(!b||!Array.isArray
 const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};
 // 按役种重算番符。符数是手选的（fs）就尽量留着，否则取这一手可能的最低符
-const reY=w=>{const h=yakuHan(w);if(h){w.han=h;const m=fuMin(w);if(fuFix(w)||!w.fs||w.fu<m)w.fu=m;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30}};
+const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fuFix(w)||!w.fs||w.fu<m)w.fu=m;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30}};
 // 换到役种页时滚到面板顶上，番数、副露、宝牌都看得到
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8)});
 const A={...dexA,...EA,
@@ -52,14 +52,17 @@ const A={...dexA,...EA,
   resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{S.live='';S.hand=null;S.ri=[]},
   diff:()=>{diff=!diff},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
-  ri:v=>{mark(+v);if(!S.ri.includes(+v))noRi(S.hand?.w.find(w=>w.p==v))},iam:v=>{me=v;try{localStorage.setItem('me',me)}catch{}},
+  ri:v=>{if(!S.ri.includes(+v)&&poor(+v))return;mark(+v);if(!S.ri.includes(+v))noRi(S.hand?.w.find(w=>w.p==v));four()},
+  // 选四家立直就把没放棒子的几家补上；改选别的，再把补的收回来
+  why:v=>{const h=S.hand,n=lg().mode;for(const i of h.add||[])mark(i,false);h.add=[];h.why=h.why==v?'':v;if(h.why!=AB[4][0])return;const l=[...Array(n).keys()].filter(i=>!S.ri.includes(i));if(l.some(poor))return h.why='';h.add=l;l.forEach(i=>mark(i,true))},
+  ab4:async()=>{A.hand('abort');await A.commit()},pao:v=>{const w=curW();w.pao=w.pao==+v?null:+v},iam:v=>{me=v;try{localStorage.setItem('me',me)}catch{}},
   seat:v=>{const h=S.hand,i=+v,W=()=>{const d=S.dft;S.dft=null;return{han:0,fu:30,...d,p:i}};
-    if(!h||h.type=='abort'||h.type=='adj')mark(i);
+    if(!h||h.type=='abort'||h.type=='adj')A.ri(i);
     else if(h.type=='tsumo'){h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i}:W()];if(!S.ri.includes(i))noRi(h.w[0])}
     else if(h.type=='ron'){if(h.w.some(w=>w.p==i)){h.w=h.w.filter(w=>w.p!=i);h.cur=0}else if(h.loser==i)h.loser=null;else if(!h.w.length||h.loser!=null){h.w=[...h.w,W()];h.cur=h.w.length-1;h.ym=false}else h.loser=i}
     else if(h.type=='draw'){if(h.nm)h.nagashi=tog(h.nagashi,i);else if(!S.ri.includes(i))h.tenpai=tog(h.tenpai,i);else toast('立直的人自动算听牌')}
     else if(h.type=='chombo')h.p=h.p==i?null:i},
-  hand:v=>{if(!v)endHand();else if(S.hand?.at!=null)A.ht(v);else{S.dft=null;S.hand=nh(v,lg().mode)}if(v)scrollTo(0,0)},ht:v=>{const{at,keep,note}=S.hand;S.hand={...nh(v,lg().mode),at,keep,note}},
+  hand:v=>{if(!v)endHand();else if(S.hand?.at!=null)A.ht(v);else{S.dft=null;S.hand=nh(v,lg().mode);four()}if(v)scrollTo(0,0)},ht:v=>{const{at,keep,note}=S.hand;S.hand={...nh(v,lg().mode),at,keep,note};four()},
   cur:v=>{S.hand.cur=+v;S.hand.ym=ymOnly(curW())},mf:()=>S.hand.mf=true,
   ym:()=>{const h=S.hand,w=curW();h.ym=!h.ym;if(!h.ym&&ymOnly(w)){w.han=0;w.yaku=preY(w);reY(w)}toPan()},nm:()=>{const h=S.hand;h.nm=!h.nm;if(!h.nm)h.nagashi=[]},tall:v=>{const h=S.hand;h.nm=false;h.nagashi=[];h.tenpai=v?[...Array(lg().mode).keys()]:[]},
   han:v=>{const w=curW()||(S.dft??={han:0,fu:30});w.han=+v;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30;offY(w)},
@@ -67,7 +70,7 @@ const A={...dexA,...EA,
   hf:v=>{const w=curW()||(S.dft??={han:0,fu:30});[w.han,w.fu]=v.split(',').map(Number);w.fs=true;offY(w)},
   tp:v=>{S.hand.tenpai=tog(S.hand.tenpai,+v)},
   yk:()=>{const h=S.hand,w=curW();h.yk=!h.yk;h.ym=h.yk&&ymOnly(w);if(h.yk&&!w.yaku?.length){w.yaku=w.han?[]:preY(w);if(w.yaku.length)reY(w)}h.yk?toPan():scrollTo(0,0)},
-  y:v=>{const w=curW(),rz=/^(两)?立直$/,ts='门前清自摸和';
+  y:v=>{const w=curW(),rz=/^(两)?立直$/,ts='门前清自摸和';if((rz.test(v)||v=='一发')&&!w.yaku?.includes(v)&&!S.ri.includes(w.p)&&poor(w.p))return;
     if(v==ts&&w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku.some(x=>rz.test(x)))return toast('立直的人自摸一定带门前清自摸和');return A.open()} // 自摸又不算门清，就是有副露
     if(v=='对对和'&&S.hand.type=='tsumo'&&!w.open&&!w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku?.some(x=>rz.test(x)))return toast(SI);A.open()}
     const o=(w.yaku?.length?w.yaku:preY(w).filter(x=>x!=v)).filter(x=>isYm(x)==isYm(v));w.yaku=o.includes(v)?o.filter(x=>x!=v):[...o.filter(x=>!EX.some(e=>e.includes(x)&&e.includes(v))),v];
@@ -75,8 +78,8 @@ const A={...dexA,...EA,
   open:()=>{const w=curW(),had=w.yaku?.length;if(w.open&&S.hand.type=='tsumo'&&w.yaku?.includes('对对和'))return toast(SI);w.open=!w.open;w.yaku=w.open?(w.yaku||[]).filter(n=>YK[yIx(n)]?.[2]):had&&!w.yaku.some(isYm)?[...new Set([...preY(w),...w.yaku])].sort((a,b)=>yIx(a)-yIx(b)):w.yaku||[];if(had&&!w.yaku.length)w.han=0;reY(w)},
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
-  edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,d:r.d?r.d.map(String):h.d,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(({yaku,dora,open,fs,...w})=>yaku?.length?{...w,yaku,...(dora?{dora}:{}),...(open?{open}:{})}:w);
+  edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(String):h.d,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(({yaku,dora,open,fs,pao,...w})=>yaku?.length?{...w,yaku,...(dora?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
       return{...strip(c),rounds:at==null?[...(c.rounds||[]),r]:c.rounds.map((q,i)=>i==at?r:q),ri:at==null&&r.type!='adj'?[]:c.ri||[]}});
@@ -123,7 +126,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='adj'){S.hand.d[i]=v;const r=round(),b=typeof r=='string',c=$('[data-a=commit]');c.disabled=b;c.textContent=b?r:S.hand.at!=null?'保存修改':'记下这一局'}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
   else if(k=='fs'){S.form.seats=S.form.seats.map((x,j)=>j==i?v:x);fOut()}
-  else if(k=='pre'){const p=PRE[i][v];if(p){$('#start'+i).value=p.start;$('#ret'+i).value=p.ret;p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
+  else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else{S[k]=v;render()}});
 let nvt;addEventListener('hashchange',()=>{S.del='';S.rd={};S.imp='';clearTimeout(nvt);document.body.classList.add('nv');nvt=setTimeout(()=>document.body.classList.remove('nv'),600);render();scrollTo(0,0)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);

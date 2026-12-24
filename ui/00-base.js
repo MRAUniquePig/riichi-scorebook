@@ -13,7 +13,7 @@ const hmn=t=>(new Date(t).getHours()<5?'深夜 ':'')+hm(t);
 const CUT=5*36e5,dkey=t=>day(t-CUT); // 凌晨 5 点前算前一天，一晚的牌局不会被拆开
 const dn=k=>{const[y,m,d]=k.split('-').map(Number),w='日一二三四五六'[new Date(y,m-1,d).getDay()];return`${y==new Date().getFullYear()?'':y+'年'}${m}月${d}日 周${w}`};
 // 网页字体异步加载，只取用到的字；加载不到就用系统字体
-for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
+for(const q of ['Ma+Shan+Zheng&text='+encodeURIComponent('日麻战绩本东南西北一二三四五六局延开桌再谁来打今天上次场经过点数走势累计得分之最役满全部指标顺位攻守常和的起家置同对比规则雀士备设结算修改录入果月年周荣自摸流其他庄暂无还没有邀请朋友记排行出0123456789 立直发门前清平断幺九风白中杯口岭花抢杠海底河捞鱼两七子色气通贯混带刻暗老头小元纯国双大喜字绿灯地莲宝种图鉴番符以怎么法铁壁将党重炮手速逆转王避达人客落稳扎功夫持均衡型听牌意苦副露派跳倍魁浪鸣胜，先写下名始继续关键领赢亮终错后供托途八空着完近搭条件这个链接不举例份放到主屏幕调十面单骑正魂长多响包连散了都'),'Barlow+Semi+Condensed:wght@600']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?display=swap&family='+q;document.head.append(l)}
 // 麻将牌：图案在 tiles.css，代码 1m–9m 1p–9p 1s–9s、E S W N（风）、P F C（白发中）
 const T=c=>`<span class="tl"><i class="t${c}"></i></span>`,wind=i=>T('ESWN'[i]),BK='<span class="tl bk"></span>';
 
@@ -47,7 +47,9 @@ function netDb(){
 let S={mode:4,len:'south',seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:''};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
-const pl=id=>players?.find(p=>p.id==id)||guest?.pl?.find(p=>p.id==id),nm=id=>pl(id)?.name||'已删除',preOf=(n,r)=>PRE[n].findIndex(p=>p.start==r.start&&p.ret==r.ret&&p.uma.join()==r.uma.join()),rule=n=>{const r={...defRule(n),...(okRule(conf['r'+n],n)?conf['r'+n]:{})};return{...r,name:PRE[n][preOf(n,r)]?.name||'自定义'}};
+const pl=id=>players?.find(p=>p.id==id)||guest?.pl?.find(p=>p.id==id),nm=id=>pl(id)?.name||'已删除',preOf=(n,r)=>PRE[n].findIndex(p=>RK.every(k=>String(p[k]||'')==String(r[k]||''))),
+  // 换成雀魂规则之前保存的设置没有 goal，不再沿用
+  rule=n=>{const c=conf['r'+n],r=okRule(c,n)&&c.goal!=null?{...c}:defRule(n);return{...r,name:PRE[n][preOf(n,r)]?.name||'自定义'}};
 const done=()=>games.filter(g=>g.status=='done').sort((a,b)=>a.ts-b.ts),lives=()=>games.filter(g=>g.status=='live').sort((a,b)=>b.ts-a.ts);
 const okGame=g=>(g.mode==3||g.mode==4)&&Array.isArray(g.seats)&&g.seats.length==g.mode&&g.seats.every(x=>typeof x=='string')&&Number.isFinite(g.ts)&&okRule(g.rule,g.mode)&&(g.rounds||[]).every(r=>okRound(r,g.mode))&&(g.status=='live'||(Array.isArray(g.final)&&g.final.length==g.mode&&g.final.every(Number.isFinite)));
 const good=g=>{try{return okGame(g)}catch{return false}};

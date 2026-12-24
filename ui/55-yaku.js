@@ -34,7 +34,9 @@ const EXH={
 二杯口:['112233m66788p99s','','7p','荣和','门清，两套一杯口'],
 清一色:['2223456778999p','','5p','荣和','只有一种花色，没有字牌'],
 国士无双:['119m19p19sESWNPF','','C','荣和','1、9 和字牌十三种各一张，其中一种成对'],
+国士无双十三面:['19m19p19sESWNPFC','','9p','荣和','十三种各有一张时听牌，哪一种来都能和'],
 四暗刻:['222m555888p3377s','','3s','自摸','四组刻子都是自己摸齐的'],
+四暗刻单骑:['666m222p4447779s','','9s','荣和','四组暗刻已经齐了，单骑等雀头，荣和也算'],
 大三元:['46m99pFFF','P*PP CC*C','5m','荣和','白、发、中三组刻子'],
 小四喜:['24pSSSNN','EE*E WWW*','3p','荣和','三种风牌的刻子，第四种做雀头'],
 大四喜:['55mSSWWW','E*EE NN*N','S','荣和','东、南、西、北四组刻子'],
@@ -42,12 +44,13 @@ const EXH={
 绿一色:['22334466688sFF','','F','荣和','只用 2、3、4、6、8 索和发'],
 清老头:['999m1199s','11*1m 9*99p','1s','荣和','只有 1 和 9，没有字牌'],
 四杠子:['8m','2*222m 77*77p 4444*s _5555s','8m','荣和','开了四次杠'],
-九莲宝灯:['1112345678999m','','5m','荣和','门清，同一花色的 1112345678999 再加同花色任意一张'],
+九莲宝灯:['1112245678999m','','3m','荣和','门清，同一花色的 1112345678999 再加同花色任意一张'],
+纯正九莲宝灯:['1112345678999s','','5s','荣和','听牌时正好是 1112345678999，同花色九种牌都能和'],
 天和:['123567m22345p67s','','8s','配牌','庄家的配牌就是和牌'],
 地和:['45688m234789p35s','','4s','第一摸','子家第一次摸牌就和，之前没人吃碰杠']};
 
 // 代表这个役的一张牌，默认用例牌的和牌张
-const SIG={断幺九:'5p',场风:'E',自风:'S',白:'P',发:'F',中:'C',混老头:'9s',小三元:'F',混一色:'N',国士无双:'1s',大三元:'C',小四喜:'N',大四喜:'E',字一色:'P',绿一色:'F',清老头:'1m',九莲宝灯:'9m'},sig1=n=>T(SIG[n]||EXH[n][2]);
+const SIG={断幺九:'5p',场风:'E',自风:'S',白:'P',发:'F',中:'C',混老头:'9s',小三元:'F',混一色:'N',国士无双:'1s',大三元:'C',小四喜:'N',大四喜:'E',字一色:'P',绿一色:'F',清老头:'1m',九莲宝灯:'9m',国士无双十三面:'9p',四暗刻单骑:'9s',纯正九莲宝灯:'9s'},sig1=n=>T(SIG[n]||EXH[n][2]);
 // 把写法拆成 [牌, 是否横放]
 const xTiles=t=>{const o=[];let b=[];for(const c of t.replace('_',''))if(/\d/.test(c))b.push([c,0]);else if(c=='*')(b.length?b:o).at(-1)[1]=1;else if(/[mps]/.test(c)){o.push(...b.map(x=>[x[0]+c,x[1]]));b=[]}else o.push([c,0]);return o};
 const xT=([c,s])=>s?`<span class="tl sd"><i class="t${c}"></i></span>`:T(c);
@@ -57,10 +60,10 @@ function xHand(n){const[h,m,w,cap]=EXH[n],M=m.split(' ').filter(Boolean),u=xTile
 // 每个役谁和过几次、第一次在哪一局
 function ykBook(){const B=Object.create(null);for(const g of done())for(const x of replay(g).h)for(const w of x.wins)for(const y of w.w.yaku||[]){const id=g.seats[w.p],b=B[y]??={n:0,who:{},g:g.id,ts:g.ts,id,k:kn(x.b,g.mode)};b.n++;b.who[id]=(b.who[id]||0)+1}return B}
 const YG=[['1','1番',y=>y[1]==1],['2','2番',y=>y[1]==2],['3','3番以上',y=>y[1]>2&&y[1]<13],['13','役满',y=>y[1]>12],['pt','算分']];
-const yHan=y=>y[1]>12?'役满'+(y[2]?'':'，限门清'):y[1]+' 番'+(!y[2]?'，限门清':y[2]<y[1]?`，副露 ${y[2]}番`:'');
+const yHan=y=>y[1]>12?(y[1]>13?'两倍役满':'役满'+(y[2]?'':'，限门清')):y[1]+' 番'+(!y[2]?'，限门清':y[2]<y[1]?`，副露 ${y[2]}番`:'');
 const yLink=n=>'#yaku-y'+YK.findIndex(y=>y[0]==n);
 // 番数档位；切上或符高到满贯的也写满贯
-const hlx=(w,r)=>w.han<5&&base(w.han,w.fu,r?.kiri)>=2000?'满贯':w.han>13?'役满':hl(w);
+const hlx=(w,r)=>w.han<5&&base(w.han,w.fu,r?.kiri)>=2000?'满贯':hl(w);
 // 排行页的入口：和过几种，露几张、扣几张
 const yDoor=()=>{const B=ykBook(),c=YK.filter(y=>B[y[0]]).sort((a,b)=>b[1]-a[1]||B[b[0]].n-B[a[0]].n);return`<a class="yd" href="#yaku"><span class="fan" aria-hidden="true">${[0,1,2].map(i=>c[i]?sig1(c[i][0]):BK).join('')}</span><span><h2>役种图鉴</h2><span class="sm dim">和过 ${c.length} / ${YK.length} 种，每个役都有例牌，还有番符点数表</span></span></a>`};
 let yGo=true;addEventListener('hashchange',()=>yGo=true);

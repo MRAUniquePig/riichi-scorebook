@@ -5,8 +5,9 @@ window.demoData=()=>{
   // 番数、符数、役种要对得上；第三项为真表示有副露
   const RON=[[1,30,['断幺九'],1],[1,40,['中'],1],[1,40,['立直'],0],[2,30,['立直','平和'],0],[2,25,['七对子'],0],[2,40,['对对和'],1],[2,30,['断幺九'],1,1],[3,30,['立直','平和','断幺九'],0],[3,40,['立直','断幺九'],0,1],[3,30,['混一色','发'],1],[4,30,['立直','断幺九','三色同顺'],0],[5,30,['混一色','中'],1,2],[5,30,['立直','一发','平和','断幺九'],0,1],[7,30,['清一色'],1,2],[8,30,['立直','平和','清一色'],0]];
   const TS=[[1,30,['门前清自摸和'],0],[2,30,['立直','门前清自摸和'],0],[2,30,['白'],1,1],[3,20,['立直','门前清自摸和','平和'],0],[3,30,['立直','门前清自摸和','断幺九'],0],[4,20,['立直','门前清自摸和','平和','断幺九'],0],[5,30,['立直','一发','门前清自摸和','断幺九'],0,1],[6,30,['立直','门前清自摸和','一气通贯','平和'],0,1]];
-  const mk=(mode,id,ts,seats,len,stop)=>{const rule=defRule(mode),g={mode,len,rule,seats:seats.map(x=>'p'+x),rounds:[],ts,status:'live',note:''};let st=init(mode,rule),hb=0;const lim=mode*(len=='east'?1:2);
-    for(let k=0;k<30&&st.k<lim&&!st.sc.some(x=>x<0);k++){if(stop!=null&&st.k>=stop)break;
+  const mk=(mode,id,ts,seats,len,stop)=>{const rule=defRule(mode),g={mode,len,rule,seats:seats.map(x=>'p'+x),rounds:[],ts,status:'live',note:''};let st=init(mode,rule),hb=0;
+    for(let k=0;k<60&&!fin(g,replay(g));k++){if(stop!=null&&st.k>=stop)break;
+      if(id=='g20'&&k==5&&Math.min(...st.sc)>=1000){const r={type:'abort',why:'四家立直',riichi:[0,1,2,3],note:''};g.rounds.push(r);st=apply(st,r,mode,rule).st;continue}
       const r={riichi:[],note:''},t=rnd(),wt=seats.map(x=>SK[x]*(.5+rnd())),w=wt.indexOf(Math.max(...wt));for(let p=0;p<mode;p++)if(p!=w&&rnd()<.16&&st.sc[p]>=1000)r.riichi.push(p);
       const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),[han,fu,yaku,open,dora]=ym?[13,30,['国士无双'],0]:q;if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
         const x={p:w,han,fu,yaku,...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}

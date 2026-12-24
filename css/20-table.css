@@ -14,6 +14,7 @@ header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px a
 .p0{grid-area:3/1/4/4}.p1{grid-area:2/3}.p2{grid-area:1/1/2/4}.p3,.n3 .p2{grid-area:2/1}
 /* 立直的一侧：台面亮一点，一根千点棒横在机芯前面，座位旁边挂朱红的“立直” */
 .mat>.zn{grid-area:auto;pointer-events:none;background:#ffffff14}
+.zn.pc{clip-path:polygon(var(--hc) var(--t),calc(100% - var(--hc)) var(--t),calc(100% - var(--hc)) calc(100% - var(--r)),var(--hc) calc(100% - var(--r)))}
 .zn.p0{clip-path:polygon(var(--hc) calc(100% - var(--r)),calc(100% - var(--hc)) calc(100% - var(--r)),100% 100%,0 100%)}
 .zn.p2{clip-path:polygon(0 0,100% 0,calc(100% - var(--hc)) var(--t),var(--hc) var(--t))}
 .zn.p1{clip-path:polygon(100% 0,100% 100%,calc(100% - var(--hc)) calc(100% - var(--r)),calc(100% - var(--hc)) var(--t))}
@@ -76,6 +77,8 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 /* 三步：做完的是青条，正在做的是墨条加粗字 */
 .stp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.stp li{display:flex;align-items:baseline;gap:7px;border-top:3px solid var(--line);padding-top:5px;line-height:1.35;color:var(--dim)}.stp small{flex:none;font-size:13px}.stp b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stp .ok{border-color:var(--sel)}.stp .ok b{color:var(--ink)}.stp .now{border-color:var(--ink)}.stp .now b{color:var(--ink)}.stp .now b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:7px;vertical-align:3px;animation:bl 1.1s infinite alternate ease-in-out}@keyframes bl{to{opacity:.25}}
+.al4{display:grid;gap:10px}.al4 p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.al4 b{font:400 24px/1.3 var(--kai);-webkit-text-stroke:var(--fat)}.al4 span{font-size:14px;color:var(--dim)}.al4 .go{width:100%;min-height:52px}
+.abw.abw{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px}.abw button{padding-inline:2px;font-size:15px;white-space:nowrap}
 .edt{font-size:14px;color:var(--dim)}.wt button{opacity:.42}
 .gd{counter-reset:g;display:grid;gap:14px}.gd li{counter-increment:g;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;font-size:15px}.gd li::before{content:counter(g);grid-row:1/3;font:600 26px/1 var(--num);color:var(--k1);padding-top:2px;-webkit-text-stroke:0}.gd b{font-weight:600}.gd span{color:var(--dim);font-size:14px}
 /* 点数表：像印在纸上的表，只有选中的一格是实的 */
@@ -163,7 +166,9 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 .hd2{display:flex;justify-content:center;gap:1px;--w:min(calc(var(--u)*.085),calc((100vw - 40px - var(--n)*1px)/(var(--n) + var(--g)*.35)))}.hd2 u{width:calc(var(--w)*.35)}.hd2 span{animation:flp .24s var(--d) both}@keyframes flp{from{opacity:0;transform:translateY(-18px) rotate(8deg)}}
 .yms{display:grid;gap:calc(var(--u)*.05);--w:calc((min(100vw,86vh) - 56px)/var(--mk,4));justify-items:center}.fxw .ym{position:relative;display:grid;grid-template-columns:repeat(var(--k),auto);gap:calc(var(--w)*.09);--w:calc((min(100vw,80vh) - 48px)/var(--k)/1.1)}.fxw .ym.c2{--w:calc(var(--u)*.36)}.fxw .ym.c3{--w:calc(var(--u)*.275)}.fxw .ym.c4{--w:calc(var(--u)*.215)}.fxw .ym.c5{--w:calc(var(--u)*.17)}
 .yb{display:grid;justify-items:center;gap:calc(var(--u)*.012);max-width:100vw;margin-top:calc(var(--u)*.05);animation:up .3s var(--d) both}.yb *{animation:none!important}.yb .wn{font-size:calc(var(--u)*.095);--w:calc(var(--u)*.08)}.yb .pts{font-size:min(calc(var(--u)*.31),calc((100vw - 48px)/3.05));margin-top:calc(var(--u)*.02)}
-@media(max-width:700px) and (min-height:780px){.fxw .m1 .ym.c4{grid-template-columns:auto auto;--w:calc(var(--u)*.35)}}
+@media(max-width:700px) and (min-height:780px){.fxw .m1:not(.mb) .ym.c4{grid-template-columns:auto auto;--w:calc(var(--u)*.35)}}
+/* 四家立直：四根棒子并排 */
+.w-draw .ym.c4{--w:calc(var(--u)*.205)!important;margin-block:calc(var(--u)*.03) calc(var(--u)*.05)}.b4{display:grid;gap:calc(var(--u)*.022);margin-bottom:calc(var(--u)*.03);animation:up .26s .7s both}.b4 .bn{width:calc(var(--u)*.52);height:calc(var(--u)*.036);border-radius:calc(var(--u)*.008)}
 /* 换场风、最后一局 */
 .fxw .b2{animation-delay:var(--T);animation-duration:.2s;z-index:1}.pg.sw{animation:pgo .2s var(--T) both!important}@keyframes pgo{to{opacity:0;visibility:hidden}}
 .pgb{z-index:2;gap:10px;animation:fin .01s var(--T) both}.wt{--w:calc(var(--u)*.3);animation:turn .4s calc(var(--T) + 80ms) both cubic-bezier(.2,.8,.3,1)}@keyframes turn{from{opacity:0;transform:perspective(700px) rotateY(100deg)}}
