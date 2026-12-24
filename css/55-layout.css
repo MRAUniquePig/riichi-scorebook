@@ -1,0 +1,44 @@
+/* ---------- 版面：灰蓝底上放白卡片；牌桌上的分组是半透明的托盘 ---------- */
+main.in{padding-inline:12px}
+main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
+main>p,main>.row,.acts,.none{padding-inline:8px}
+main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;line-height:32px}.card>.h:first-child>:not(h2){margin-block:-6px}.card>.h:first-child>.tx{margin-right:-8px}
+.flt{justify-content:space-between}main>.flt{padding-inline:0 8px}.flt select{background-color:var(--bg)}
+.pnl{background:linear-gradient(#ffffff17,#ffffff0d);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 .5px #ffffff1f,0 2px 8px #1419232e;border-radius:20px;padding:14px}.lob.duo{margin-inline:-8px}
+/* 图鉴的分类：电脑上和标题同一行，手机上另起一行 */
+.hd.yhd{flex-wrap:wrap}.yhd>.yt{flex:1 1 330px;margin-top:0}
+/* 手机：站名收小，把第一眼让给这一页的内容 */
+@media(max-width:999px){.bar{min-height:52px}h1{font-size:20px;opacity:.86}.hd{padding-top:4px}}
+/* 对局页 */
+@media(max-width:480px){.opt .seg button{padding-inline:11px}}
+.lob.duo,.lvs{display:grid;gap:12px}.lob{padding-top:4px}.lob.duo .cta{grid-template-columns:1.35fr 1fr 1fr;gap:8px;max-width:none}.lob.duo .cta .alt{grid-column:auto}.lob.duo .cta button{min-height:50px;padding-inline:4px}.duo .seg button{padding-inline:9px}
+.card>.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:14px 0 0}.spec dt{font-size:13px;color:var(--dim)}.spec dd{margin:2px 0 0;font:600 17px/1.35 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}
+.crew{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:389px){.lob.duo .opt .row{gap:6px}.duo .seg button{padding-inline:6px;font-size:15px}.lob.duo .opt h2{font-size:21px}}
+/* 对局中 */
+.last em,.ds em{white-space:nowrap}
+.is-live #band{padding-bottom:14px}.is-live header{padding-bottom:26px}
+.keys{padding-bottom:16px}.fin{justify-content:space-between}
+header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;--bs:none;border-radius:0;padding:4px 2px 0;border-top:1px solid var(--line);margin-bottom:-8px;color:var(--ink);font-size:15px}.pan>.mo:first-child{border:0;padding-top:0}.mo::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--dim);border-width:1.75px 1.75px 0 0;transform:rotate(45deg)}
+/* 设置：一行一项，左边名称右边选项 */
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}.fr:first-child{border:0;padding-top:0}.fr:has(+.um){border-bottom:1px solid var(--line)}.fr small,.um legend small{display:block;color:var(--dim);font-size:13px;line-height:1.4}.fr>input{width:112px;text-align:end;font:600 18px/1 var(--num);-webkit-text-stroke:0}.fr>select{max-width:176px}
+.frs .um{padding:11px 0 13px}.frs .um legend{float:left;width:100%;display:flex;align-items:baseline;justify-content:space-between;color:var(--ink);font-size:16px;margin-bottom:8px}.frs .um .f{gap:3px;font-size:13px}.frs .um input{text-align:center;padding-inline:4px;font:600 18px/1 var(--num);-webkit-text-stroke:0}
+.eg{background:var(--up);border-radius:14px;padding:14px}main .card>.go{width:100%}
+/* 单场：手机上几个小操作排成一条 */
+@media(max-width:999px){.acts{padding-inline:0}.acts>span{width:100%;justify-content:space-around;background:var(--bg);border-radius:14px;padding:2px 6px;gap:0}.acts>span>.tx{padding-inline:8px;font-size:15px}.acts>span:has(>.ln){background:none}}
+/* 平板竖放、手机横放：还是底部导航，内容排两列 */
+@media(min-width:760px) and (max-width:999px){.lob.duo,.cols,.days,.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.lob.duo{align-items:stretch}.lvc,.ntb{align-content:space-between}.lvc .key{align-self:end}.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){
+ main.in{padding-inline:32px}main .card,.yl li{border-radius:22px;padding:26px 28px}main>p,main>.row,.acts,.none{padding-inline:4px}
+ main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:26px;line-height:36px}
+ .pnl{border-radius:24px;padding:24px 26px}.lob.duo{margin-inline:0}
+ /* 对局页：左边正在打的一桌，右边开新桌 */
+ .lob.duo{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-top:8px}.lvs{gap:24px;align-items:stretch}.lvc{gap:18px 24px;align-content:space-between}.lvc .con{--z:24.3px;width:146px;height:146px}.lvc .con strong{font-size:30px}.lvc ul{gap:8px}.lvc li{--w:20px}.lvc li>span{font-size:17px;gap:10px}.lvc li b{font-size:25px}.lvc .key{min-height:74px;font-size:31px}.lvh{font-size:15px}.lvh b{font-size:18px}
+ .ntb{display:flex;flex-direction:column;justify-content:space-between}.lob:not(.duo) .winds{width:100%}.lob.duo .winds.mini{margin-inline:auto;width:100%;--w:78px}.lob.duo .cta{grid-template-columns:1.6fr 1fr 1fr;gap:12px;width:100%}.lob.duo .cta button{margin:0;min-height:58px}.duo .seg button{padding-inline:16px}
+ .card>.spec{gap:18px 24px}.spec dd{font-size:19px}.chips{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ /* 对局中：牌桌固定在左边，右边一列是面板和本场经过 */
+ .is-live header{flex:1 0 auto;padding-bottom:32px}.is-live .sheet:has(main:empty){display:none}.is-live #band{padding-bottom:0}
+ .live{display:grid;grid-template-columns:minmax(0,7fr) minmax(420px,5fr);gap:36px;align-items:start}.tb{position:sticky;top:12px}.rt{display:grid;gap:20px;padding-top:10px;container:card/inline-size}.mb{padding-top:10px}
+ .gm{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.gm>div{position:sticky;top:24px}.gm>div>:last-child{flex:none}
+ .eg{padding:18px}main .card>.go{width:auto;min-width:200px}
+}

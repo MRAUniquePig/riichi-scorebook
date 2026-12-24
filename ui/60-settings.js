@@ -15,13 +15,13 @@ document.addEventListener('input',e=>{const m=/^(pre|start|ret|goal|uma|tie|kiri
 // 雀魂段位场的规则，逐条写给同桌的人看
 const JR=[['终局','有人低于 0 点就结束，正好 0 点继续。最后一局的庄家和牌或听牌，又是够 30,000 点的一位，也结束。'],['延长','打完没人到 30,000 点就西入，东风战是南入。有人到了就结束，最多再打一圈。'],['途中流局','四家立直、九种九牌、四风连打、四杠散了。庄家连庄，本场加 1，立直棒留在桌上。'],['一炮多响','双响、三响都算。本场和供托归从放铳者数起最先轮到的那一家。'],['役满','13 番以上算累计役满，几个役满可以叠加。大四喜、四暗刻单骑、国士无双十三面、纯正九莲宝灯是两倍。'],['包牌','只有大三元和大四喜。自摸由包的人全付，荣和时他和放铳的人各付一半，本场都算他的。'],['流局满贯','按满贯自摸收点，不再算听牌的罚符。'],['算符','30符4番、60符3番不切上满贯。又是场风又是自风的雀头算 4 符。'],['立直','不到 1,000 点不能立直。'],['同分','起家先，按座位顺序排。'],['三麻','35,000 点起，一位要到 40,000。自摸损，拔北算宝牌。每本场荣和加 200，自摸每家加 100。途中流局只有九种九牌和四杠散了。']];
 function vRules(){const used=new Set(games.flatMap(g=>g.seats));
-  const R=n=>{const d=S.rd[n],r=d?ruleOf(d):rule(n),t=d||r,i=preOf(n,r);return`<section class="card"><h2>${n==4?'四麻':'三麻'}规则</h2><label class="f">常用规则<select id="pre${n}" data-c="pre" data-i="${n}">${opts([...PRE[n].map((p,j)=>[j,p.name]),[-1,'自定义']],i)}</select></label>
-  <div class="row"><label class="f grow">起始点数<input id="start${n}" inputmode="numeric" value="${esc(t.start)}"></label><label class="f grow">返点<input id="ret${n}" inputmode="numeric" value="${esc(t.ret)}"></label><label class="f grow">一位必要点数<input id="goal${n}" inputmode="numeric" value="${esc(t.goal??0)}"></label></div>
-  <p class="dim sm">最后一局打完，一位不到必要点数就延长。填 0 是不延长。</p>
-  <fieldset class="um"><legend>马点，合计要为 0</legend>${[...Array(n)].map((_,j)=>`<label class="f">${j+1}位<input id="uma${n}_${j}" autocomplete="off" value="${esc(t.uma[j]??'')}"></label>`).join('')}</fieldset>
-  <label class="f">同分时<select id="tie${n}">${opts([['split','平分马点'],['seat','按起始座位，靠前者顺位高']],r.tie)}</select></label>
-  <label class="f">切上满贯（30符4番、60符3番算满贯）<select id="kiri${n}">${opts([['1','采用'],['','不采用']],r.kiri?'1':'')}</select></label>
-  <label class="f">大四喜、四暗刻单骑、国士十三面、纯正九莲<select id="dbl${n}">${opts([['1','两倍役满'],['','一倍役满']],r.dbl?'1':'')}</select></label>
+  const R=n=>{const d=S.rd[n],r=d?ruleOf(d):rule(n),t=d||r,i=preOf(n,r);return`<section class="card"><h2>${n==4?'四麻':'三麻'}规则</h2><div class="frs"><label class="fr"><span>常用规则</span><select id="pre${n}" data-c="pre" data-i="${n}">${opts([...PRE[n].map((p,j)=>[j,p.name]),[-1,'自定义']],i)}</select></label>
+  <label class="fr"><span>起始点数</span><input id="start${n}" inputmode="numeric" value="${esc(t.start)}"></label><label class="fr"><span>返点</span><input id="ret${n}" inputmode="numeric" value="${esc(t.ret)}"></label>
+  <label class="fr"><span>一位必要点数<small>打完不到就延长，填 0 不延长</small></span><input id="goal${n}" inputmode="numeric" value="${esc(t.goal??0)}"></label>
+  <fieldset class="um"><legend>马点<small>合计要为 0</small></legend>${[...Array(n)].map((_,j)=>`<label class="f">${j+1}位<input id="uma${n}_${j}" autocomplete="off" value="${esc(t.uma[j]??'')}"></label>`).join('')}</fieldset>
+  <label class="fr"><span>同分时</span><select id="tie${n}">${opts([['split','平分马点'],['seat','按座位顺序']],r.tie)}</select></label>
+  <label class="fr"><span>切上满贯<small>30符4番、60符3番算满贯</small></span><select id="kiri${n}">${opts([['1','采用'],['','不采用']],r.kiri?'1':'')}</select></label>
+  <label class="fr"><span>两倍役满<small>大四喜、四暗刻单骑等四种</small></span><select id="dbl${n}">${opts([['1','采用'],['','不采用']],r.dbl?'1':'')}</select></label></div>
   <div class="eg" id="eg${n}" role="status">${ruleEg(n,r)}</div>
   <button class="go" data-a="saverule" data-v="${n}">保存${n==4?'四麻':'三麻'}规则</button></section>`};
   return[`<div class="hd"><div><h2>设置</h2><p>新规则只用于之后的对局，已有对局保留当时的规则。</p></div><div class="fan" aria-hidden="true">${T('1s')+T('1p')}</div></div>`,`<div class="cols">${R(4)}${R(3)}

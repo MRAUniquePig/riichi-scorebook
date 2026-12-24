@@ -4,7 +4,7 @@ header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px a
 /* 对局时灯只照着牌桌：桌外压暗，桌里的台布从左上亮到右下 */
 .is-live header{background:var(--felt) 0 0/192px,radial-gradient(max(120vw,900px) 900px at 26% -60px,color-mix(in srgb,var(--m1) 88%,#000),color-mix(in srgb,var(--m2) 92%,#000) 60%,color-mix(in srgb,var(--m2) 72%,#000))}
 /* 台面印线：外框加四条角线，把桌面分给四家 */
-.mat{--c:126px;--r:138px;--t:118px;--ln:#ffffff24;--hc:calc(50% - var(--c)/2);position:relative;display:grid;grid-template:var(--t) var(--c) var(--r)/minmax(0,1fr) var(--c) minmax(0,1fr);max-width:620px;margin:10px -9px 26px;--rim:9px}
+.mat{--c:118px;--r:136px;--t:114px;--ln:#ffffff24;--hc:calc(50% - var(--c)/2);position:relative;display:grid;grid-template:var(--t) var(--c) var(--r)/minmax(0,1fr) var(--c) minmax(0,1fr);max-width:620px;margin:10px -9px 26px;--rim:9px}
 .mat.n3{--t:30px}
 .mat::before,.zn{content:"";position:absolute;inset:0;border-radius:22px}
 /* 桌框：一圈黑漆边，里口压住台布，外口落在桌面上 */
@@ -49,18 +49,18 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 /* 点棒：红点是千点棒，八个黑点是百点棒 */
 .bn{display:block;flex:none;width:38px;height:5px;border-radius:1.5px;background-size:100% 100%}
 /* 机芯：四边是四家的风位，亮着的是庄家；换局时翻面 */
-.con{--z:19.8px;grid-area:2/2;position:relative;z-index:1;perspective:700px;margin:2px}
+.con{--z:18.6px;grid-area:2/2;position:relative;z-index:1;perspective:700px;margin:2px}
 .face{position:absolute;inset:-2px;border-radius:14.8%;background-size:100% 100%;box-shadow:0 2px 4px #141923b3,0 10px 20px 2px #14192399;color:#c0cadb;backface-visibility:hidden}
 .face .wd{position:absolute;inset:0;display:grid;place-items:end center;color:#abb8cf;padding-bottom:calc(var(--z)*.2);background:center bottom/100% 30% no-repeat}.face .wd b{width:calc(var(--z)*.68);aspect-ratio:1;background:currentColor;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat}
 .face .wd.e{color:#fff}.face .wd.p1{transform:rotate(-90deg)}.face .wd.p2{transform:rotate(180deg)}.face .wd.p3,.n3 .face .wd.p2{transform:rotate(90deg)}
 .fi{position:absolute;inset:16.2%;display:grid;place-content:center;justify-items:center;text-align:center}
-.con strong{font:400 27px/1.2 var(--kai);color:#fff;white-space:nowrap;text-shadow:0 0 14px #c9dcfe59;-webkit-text-stroke:var(--fat)}.con em{font:400 13.5px/1 var(--kai);color:#ff9c82;-webkit-text-stroke:var(--fat)}
+.con strong{font:400 25.5px/1.2 var(--kai);color:#fff;white-space:nowrap;text-shadow:0 0 14px #c9dcfe59;-webkit-text-stroke:var(--fat)}.con em{font:400 13.5px/1 var(--kai);color:#ff9c82;-webkit-text-stroke:var(--fat)}
 .ps{display:flex;gap:8px;margin-top:3px;font-size:11.5px;line-height:17px;white-space:nowrap}.ps .n{color:#fff;font-size:15px}
 .pk{display:grid;align-content:end;justify-items:center;gap:1px;height:19px;margin-bottom:1px}.pk .bn{height:4px}.pk i:not(.bn){width:38px;height:4px;border-radius:2px;background:#ffffff12}
 .con .fo{animation:fo .24s both ease-in}@keyframes fo{to{transform:rotateX(90deg);visibility:hidden}}
 .con .fn{animation:fn 1s both cubic-bezier(.2,.9,.3,1)}@keyframes fn{0%{transform:rotateX(-90deg);visibility:hidden}24%{transform:rotateX(0) scale(1.16);visibility:visible}72%{transform:scale(1.16)}to{transform:none}}
 @media(max-width:999px){.fi:has(em) strong{font-size:23px;line-height:1.1}.fi:has(em) .pk{height:14px}.fi:has(em) .pk .bn{height:3px;gap:.5px}.fi:has(em) em{font-size:11px;margin-bottom:2px}.is-hand .pan{padding-bottom:24px}}
-@media(max-width:389px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}.mat{--c:122px;--z:18px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
+@media(max-width:389px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}.mat{--c:112px;--z:17.6px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
 @media(min-width:560px){.mat{margin-inline:auto}}
 @media(min-width:1000px){
  .mat{--c:192px;--r:188px;--t:160px;max-width:none;margin:12px 0 30px;--rim:13px}.mat.n3{--t:44px}
@@ -72,7 +72,8 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 /* 平板横放：左右两家的位置窄，字和牌都收一点，名字不能被庄字压住 */
 @media(min-width:1000px) and (max-width:1100px){header .seat:is(.p1,.p3){--w:23px;padding:6px 4px}.seat.p1{margin:0 2px 0 20px}.seat.p3,.n3 .seat.p2{margin:0 20px 0 2px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{font-size:16px;gap:6px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:13px;line-height:20px;padding:0 4px}.seat:is(.p1,.p3) .pt,.n3 .p2 .pt{font-size:35px}.seat:is(.p1,.p3) .sub{font-size:14px}.seat:is(.p1,.p3) .sub .n{font-size:16px}.ry .rb{height:12px}}
 /* 矮一点的电脑屏幕：四个大键要留在第一屏 */
-@media(min-width:1000px) and (max-height:840px){.is-live .bar{display:none}.is-live header{padding-top:8px}.mat{--c:166px;--r:164px;--t:132px;margin-bottom:22px}.con{--z:25px}.con strong{font-size:34px}.con em{font-size:14px}.ps{font-size:13.5px;gap:9px}.pk .bn,.pk i:not(.bn){width:44px;height:5px}.seat.p0{--w:28px}.seat.p0 .pt{font-size:56px}.pk{height:24px}header .seat{min-height:104px}.keys .key{min-height:70px;font-size:30px;gap:4px}}
+@media(min-width:1000px) and (max-height:840px){.is-live .bar{display:none}.is-live header{padding-top:8px}}
+@media(min-width:1000px) and (max-height:750px){.mat{--c:166px;--r:164px;--t:132px;margin-bottom:22px}.con{--z:25px}.con strong{font-size:34px}.con em{font-size:14px}.ps{font-size:13.5px;gap:9px}.pk .bn,.pk i:not(.bn){width:44px;height:5px}.seat.p0{--w:28px}.seat.p0 .pt{font-size:56px}.pk{height:24px}header .seat{min-height:104px}.keys .key{min-height:70px;font-size:30px;gap:4px}}
 /* ---------- 记分面板 ---------- */
 /* 三步：做完的是青条，正在做的是墨条加粗字 */
 .stp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.stp li{display:flex;align-items:baseline;gap:7px;border-top:3px solid var(--line);padding-top:5px;line-height:1.35;color:var(--dim)}.stp small{flex:none;font-size:13px}.stp b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -118,8 +119,9 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 .hist .ds{grid-column:1/-1;text-align:start;display:flex;gap:10px;align-items:flex-start;overflow-wrap:anywhere;line-height:27px}.hist .ds strong{flex:none;font:400 19px/27px var(--kai);-webkit-text-stroke:var(--fat)}.ds small{font:400 13px/1 "PingFang SC",sans-serif;color:var(--dim);margin-left:6px;-webkit-text-stroke:0}.hist .ds>span{flex:1;font-size:15px;line-height:22px;padding-top:2.5px}.hist .ds button{flex:none;min-height:40px;padding:2px 8px;font-size:14px;margin:-6px -8px -6px 0}
 .ds span b,.last b{font-weight:600}.ds em,.last em{font-style:normal}.ds .big,.last .big{font-family:var(--kai);font-weight:400;font-weight:900;-webkit-text-stroke:var(--fat)}.nb{white-space:nowrap}
 .hist .n{font-size:19px;line-height:1.15;display:grid;justify-items:center;gap:4px}.hist .z{color:var(--dim)}.hist .bn,.last .bn{box-shadow:0 0 0 .5px #1a212c59,0 1px 2px #1a212c33}
-.last{align-items:flex-start}.last>span{line-height:24px}.last small{margin-right:8px}.last .hw{margin-right:8px;vertical-align:middle}.last button{margin-top:-9px}
-@media(min-width:700px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
+/* 上一局：一条浅底，左边是和法的小牌，右边是修改、撤销 */
+.last{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;background:var(--up);border-radius:14px;padding:9px 4px 9px 12px}.last p{flex:1}.last small{display:block;color:var(--dim)}.last .hw{width:26px;height:39px;font-size:20px;padding-bottom:5px}.last button{flex:none;padding-inline:8px}.last button+button{margin-left:-12px}
+@container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
 @media(min-width:1000px){.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
 /* ---------- 演出 ---------- */
 #fx{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
