@@ -10,7 +10,7 @@
 --num:"Barlow Semi Condensed","DIN Alternate","Bahnschrift","Roboto Condensed",sans-serif-condensed,"PingFang SC",sans-serif;--kai:"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,serif;--fat:.03em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg)}
+html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
 p{margin:0;text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
@@ -38,7 +38,7 @@ button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border:0
 /* 次要按钮是薄薄的小白键；没有底的文字按钮、表格里的格子不要厚度 */
 .tx,.seat,.seg button,.ptb button,.lim button,.winds button,.crew button,.wide button,#toast button,.pad .fn{--bs:none}
 button{cursor:pointer;transition:transform .08s,background .12s,box-shadow .08s}button:active:not(:disabled){transform:translateY(2px);--bs:0 0 0 .5px var(--b4),0 0 0 #0000,0 1px 2px light-dark(#1a212c1c,#0005)}.tx:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
-input,textarea{background:var(--bg);box-shadow:var(--in)}textarea{width:100%;resize:vertical;font-size:14px}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
+input,textarea{background:var(--bg);box-shadow:var(--in)}textarea{width:100%;resize:vertical}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23878f9b' stroke-width='1.8'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E"),linear-gradient(var(--b1),var(--b2));background-repeat:no-repeat;background-position:right 13px center,0 0;text-overflow:ellipsis}
 option{background:#fff;color:#1f252f}
 @media(hover:hover){main button:hover:not(:disabled):not(.tx,.go,[aria-pressed=true]),main select:hover,#dlg button:hover:not(.go){background-color:light-dark(#fff,#3f444c);--b2:light-dark(#fff,#34383e)}}
@@ -46,9 +46,10 @@ button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel
 button.go,header .pan button.go{position:relative;z-index:0;background:none;color:#fff;font-weight:600;border-radius:14px;min-height:50px;padding-bottom:14px;text-shadow:0 -1px 1px #5c120566;box-shadow:0 1px 2px #1a212c4d,0 5px 12px #7a1e0a38}
 button.go::before,.fxr b::before{border-image-slice:54 54 72 fill;border-image-width:18px 18px 24px}button.go:active:not(:disabled){transform:translateY(4px)}button.go:active:not(:disabled)::before{clip-path:inset(0 0 4px round 0 0 12px 12px)}
 button.go:disabled,header .pan button.go:disabled{background:var(--up);color:var(--dim);opacity:1;box-shadow:none;text-shadow:none;padding-bottom:8px}button.go:disabled::before{display:none}
-@media(hover:hover){button.go:hover:not(:disabled){background:none}button.go:hover::before{filter:brightness(1.05)}}
+/* 贴图的朱红偏亮，压深一点，白字才看得清 */
+button.go::before{filter:brightness(.92)}@media(hover:hover){button.go:hover:not(:disabled){background:none}button.go:hover::before{filter:brightness(.97)}}
 button.bad{color:var(--neg)}button.tx{background:none;padding-inline:8px;color:var(--dim)}button.tx:hover{color:var(--ink)}
-:focus-visible{outline:2px solid var(--hot);outline-offset:2px}header :focus-visible{outline-color:#fff}.pan :focus-visible{outline-color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}header :focus-visible{outline-color:#fff}.pan :focus-visible{outline-color:var(--hot)}#toast :focus-visible{outline-color:#fff}
 header{--bs:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff1f,0 1px 3px #14192359}header button,header select{background:linear-gradient(#ffffff2b,#ffffff17);color:#fff}header button[aria-pressed=true]{background:linear-gradient(#fff,#f3eee1);box-shadow:var(--iv);color:#1f252f}header button.tx{background:none;color:var(--md)}header select{background-repeat:no-repeat;background-position:right 13px center;background-color:#ffffff1f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23dde5f5' stroke-width='1.8'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")}
 @media(hover:hover){header button:hover:not(:disabled):not(.key,.go,.seat,.tx,[aria-pressed=true]){background:linear-gradient(#ffffff40,#ffffff2b)}header select:hover{background-color:#ffffff30}header button.tx:hover{color:#fff}}
 /* 牌一样的实体键，按下去会沉 */
@@ -66,7 +67,7 @@ button.go::before,.fxr b::before{background-image:linear-gradient(#d7543f,#d2432
 .k-ron{color:#c3272f!important}.k-tsumo{color:#0b6b3a!important}.k-draw{color:#1d2f86!important}
 .seg{display:inline-flex;border-radius:13px;background:#1a212c4d;box-shadow:inset 0 1.5px 4px #14192399,0 1px 0 #ffffff1f;padding:3px}.seg button{min-height:40px;padding:4px 15px;border-radius:10px;background:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1 1 140px}
-label.f{display:grid;gap:5px;font-size:14px;color:var(--dim)}label.f>*{color:var(--ink);font-size:16px}label.f>textarea{font-size:14px}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--dim)}label.f>*{color:var(--ink);font-size:16px}
 /* 版面：一组内容一张白卡片，卡片里靠留白和细线分段。具体在 55-layout.css */
 main{padding-block:12px 110px}main>*+*{margin-top:12px}
 .card>*+*{margin-top:16px}
@@ -75,7 +76,7 @@ main{padding-block:12px 110px}main>*+*{margin-top:12px}
 .scroll{overflow-x:auto}
 /* 对局中 */
 .mb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px 6px}.mb .mid{flex:1;text-align:center;font-size:15px;color:#fff;line-height:1.3}.mb small{display:block;color:#fff}.mb button{padding:6px 13px;font-size:15px}.mb button.mid{padding:2px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:20px}.keys .key{padding:0 0 8px;min-height:74px;font-size:28px;display:grid;place-content:center;gap:4px;--fat:.04em}.key small{font:400 11.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#717479;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:0}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:20px}.keys .key{padding:0 0 8px;min-height:74px;font-size:28px;display:grid;place-content:center;gap:4px;--fat:.04em}.key small{font:400 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#5c5f65;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:0}
 /* 操作面板 */
 .is-live #band{padding-bottom:0}.is-live header{padding-bottom:0}
 .pan{--bs:inset 0 1px 0 var(--bh),0 0 0 .5px var(--b4),0 2px 0 var(--b3),0 4px 7px light-dark(#1a212c1c,#0005);background:var(--paper) 0 0/160px,var(--bg);color:var(--ink);margin:0 -8px;padding:16px 14px;border-radius:20px}
@@ -90,7 +91,7 @@ header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--i
 @media(max-width:389px){.seg button{padding-inline:12px}.fb .seg button{padding-inline:9px}}
 @media(max-width:999px){
  nav{position:fixed;inset:auto 0 0;z-index:5;gap:0;background:var(--paper) 0 0/160px,var(--bg);box-shadow:0 -1px 0 var(--line),0 -6px 18px light-dark(#1a212c14,#0006);padding:8px 10px calc(5px + env(safe-area-inset-bottom,0px))}
- nav a{flex:1;flex-direction:column;gap:3px;color:var(--dim);padding:3px;font-size:13px;line-height:1.4}nav .tl{opacity:.5}nav a[aria-current]{background:none;color:var(--ink)}nav a[aria-current] .tl{transform:translateY(-3px)}
+ nav a{flex:1;flex-direction:column;gap:3px;color:var(--dim);padding:3px;font-size:13px;line-height:1.4}nav .tl{opacity:.5}nav a[aria-current]{background:none;color:var(--ink)}nav a[aria-current] .tl{transform:translateY(-3px)}nav a:focus-visible{outline-color:var(--hot);outline-offset:-2px}
  .is-live nav,.is-live .bar{display:none}.is-live #toast{bottom:18px}.is-hand #toast{bottom:92px}.is-hand main{padding-bottom:150px}.is-hand .keys{display:none}
  .is-hand .foot{position:fixed;inset:auto 0 0;z-index:6;margin:0;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
 }
@@ -138,7 +139,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 /* 图 */
 [data-chart]{position:relative}[data-chart] svg{display:block;width:100%;height:270px;touch-action:pan-y;outline-offset:4px}[data-chart] text{font-size:13px;fill:var(--dim)}[data-chart] text.l{fill:var(--ink);font-weight:600}
 .tip{position:absolute;top:0;pointer-events:none;background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.55;white-space:nowrap;z-index:2;box-shadow:0 0 0 1px #ffffff24}.tip p{display:flex;align-items:center;gap:8px}.tip b{margin-left:auto;padding-left:12px;font-size:15px}.tip i{width:12px;height:3px;border-radius:2px}
-#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{display:none}#toast span{padding:6px 10px 6px 0}#toast button{background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{opacity:0;pointer-events:none}#toast span{padding:6px 10px 6px 0}#toast button{background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
 body:has(dialog[open]){overflow:hidden}
 dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#11161ecc}dialog img{display:block;max-width:100%;max-height:calc(92dvh - 164px);margin:auto;border-radius:14px}dialog>*+*{margin-top:14px}
 .qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:16px}.lk{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--up);border-radius:12px;padding:10px 14px;font-size:14px}
@@ -148,3 +149,6 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 
 @media(max-width:999px){.sd1 .rvr{display:none}}
+
+/* 手机上把网页放大到一倍半时，屏幕只剩两百多点宽：大数字不能被切掉，几样东西改成换行 */
+@media(max-width:319px){.hero{--w:72px;gap:16px}.hero .t{font-size:42px}.fb .row,.mb{flex-wrap:wrap}.fb select{flex:1 1 90px}.mb .mid{order:3;flex:1 0 100%}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
