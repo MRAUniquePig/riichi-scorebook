@@ -40,7 +40,7 @@ header .seat:is(.p1,.p3),header .n3 .seat.p2{width:auto;justify-self:stretch}.se
 .mat .seat.lo.lo{background:none;color:#fff;box-shadow:0 2px 3px #14192380,0 9px 16px #14192366;padding-block:7px 13px}
 .tag{position:absolute;top:-17px;left:8px;background:linear-gradient(#2c323e,#191e26);box-shadow:inset 0 .5px 0 #ffffff40,0 2px 5px #14192399;color:#fff;border-radius:7px;padding:1px 8px;font-size:13px;line-height:20px;font-style:normal;font-weight:600}
 .tag.rch{background:linear-gradient(170deg,#d94f2b,#b43417);box-shadow:inset 0 .5px 0 #ffb39a99,0 2px 5px #14192380;font:400 14.5px/22px var(--kai);letter-spacing:.06em;padding:0 6px 0 7px;border-radius:6px;white-space:nowrap;-webkit-text-stroke:var(--fat)}.mat .seat.p0 .tag,.mat:not(.n3) .seat.p2 .tag{left:auto;right:calc(100% - 2px);top:calc(50% - 6px);white-space:nowrap}
-.seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}
+header .mat .seat:is(.p1,.p3){z-index:2}.seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}
 body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:not(.is-hand) .mat .seat.p0 .rch,body:not(.is-hand) .mat:not(.n3) .seat.p2 .rch{right:calc(100% + 9px);top:50%;translate:0 -50%}body:not(.is-hand) .n3 .seat.p2 .pw:has(.rch){position:static}
 /* 记完一局后的增减 */
 .fly{position:absolute;bottom:-1px;left:50%;padding:0 10px;border-radius:8px;background:linear-gradient(#fffef9,#efebdf);box-shadow:inset 0 1px 0 #fff,0 2px 0 #b9b19c,0 4px 7px #14192380;font:600 18px/1.4 var(--num);color:#2e5297;animation:fly 3s both;pointer-events:none;white-space:nowrap;-webkit-text-stroke:0}.fly.neg{color:#bf2f18}
@@ -104,7 +104,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 @media(max-width:999px) and (max-height:960px){
  .is-hand .mb{display:none}.is-hand .tb{padding-top:10px}.is-hand .mat{--r:68px;--t:66px;--c:92px;margin-block:0 12px}.is-hand .mat::before{box-shadow:inset 0 2px 8px #14192399,inset 0 0 0 1px #14192366,0 0 0 calc(var(--rim) - 2px) #161b23}.is-hand .mat.n3{--t:10px}
  .is-hand .con{--z:15px}.is-hand .con strong{font-size:18px}.is-hand .con em{font-size:10px}.is-hand .pk{display:none}.is-hand .ps{display:grid;gap:0;margin:0;font-size:10.5px;line-height:13px}.is-hand .ps .n{font-size:12.5px}
- .is-hand .ry .rb{height:7px;top:calc(100% + 5px)}.is-hand .mat:not(.n3) .ry.p2 .rb{top:auto;bottom:calc(100% + 5px)}.is-hand .mat .seat .rch{font-size:12px;line-height:19px;padding:0 5px}.is-hand .mat .seat.p0 .tag,.is-hand .mat:not(.n3) .seat.p2 .tag{top:calc(50% - 10px)}
+ .is-hand .ry .rb{height:7px;top:calc(100% + 5px)}.is-hand .mat:not(.n3) .ry.p2 .rb{top:auto;bottom:calc(100% + 5px)}.is-hand .mat .seat .rch{font-size:12px;line-height:19px;padding:0 5px}.is-hand .mat .seat.p0 .tag,.is-hand .mat:not(.n3) .seat.p2 .tag{top:calc(50% - 10px)}.is-hand .mat:not(.n3) .seat.p2 .tag{top:calc(50% - 20px)}
  .is-hand .seat{--w:20px}.is-hand .seat .nm{font-size:14px}.is-hand .seat .sub{line-height:16px}.is-hand .mat .seat.seat .pt.pt{font-size:27px;line-height:28px}
  .is-hand header .seat{min-height:78px;border-radius:12px}.is-hand header .seat.p1{margin-left:20px}.is-hand header :is(.seat.p3,.n3 .seat.p2){margin-right:20px}
  .is-hand header :is(.seat.p0,.mat:not(.n3) .seat.p2){width:min(260px,72vw);min-height:48px;padding:2px 12px;grid-template-columns:auto auto;justify-content:center;column-gap:16px;margin-block:3px}.is-hand :is(.seat.p0,.mat:not(.n3) .seat.p2) .nm{grid-row:1/3;align-self:center}

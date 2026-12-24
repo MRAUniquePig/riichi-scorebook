@@ -7,7 +7,7 @@
 --bs:inset 0 1px 0 var(--bh),0 0 0 .5px var(--b4),0 2px 0 var(--b3),0 4px 7px light-dark(#1a212c1c,#0005);--in:inset 0 1px 3px light-dark(#1a212c2e,#0008),inset 0 0 0 1px var(--line);--dn:inset 0 1.5px 4px #1a212c80,inset 0 0 0 .5px #1a212c66;--iv:0 1px 0 #cfc6ae,0 2px 5px #14192366,inset 0 1px 0 #fff;
 --back:#d9492a;--md:#dde5f5;--fc:#fdfbf5;--sd:#dcd5c1;
 --k0:var(--ink);--ks:light-dark(#2e5297,#89aef1);--k1:light-dark(#5d80bf,#89aef1);--k2:light-dark(#959fb0,#7d848f);--kx:light-dark(#bac1cd,#555a65);
---num:"Barlow Semi Condensed","DIN Alternate","Bahnschrift","Roboto Condensed","PingFang SC",sans-serif;--kai:"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,serif;--fat:.03em}
+--num:"Barlow Semi Condensed","DIN Alternate","Bahnschrift","Roboto Condensed",sans-serif-condensed,"PingFang SC",sans-serif;--kai:"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,serif;--fat:.03em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg)}
@@ -106,7 +106,9 @@ header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--i
 }
 /* 成绩表 */
 table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;text-align:end;font-weight:400}td:first-child,th:first-child{text-align:start;padding-left:0}td:last-child,th:last-child{padding-right:0}
-th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm2{text-align:start;overflow-wrap:anywhere}
+th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm2{text-align:start;overflow-wrap:anywhere}.nm2 a{display:block;padding:11px 8px 11px 0;margin-block:-11px}
+/* 网页字体取不到时，系统数字偏宽：按同样的字宽缩一点，不挤出格子 */
+.seat .pt,.seat .sub .n,.ptb button,.res .n,.hero .t.n,.kpi b,.bst b,.fu td .n,.fu td.n,.day td .n,.day tbody th b{font-size-adjust:ch-width .509!important}
 /* 第一名 */
 .fb{padding-top:6px}.fb .row{flex-wrap:nowrap;gap:8px}.fb .seg{flex:none}.fb select{flex:0 1 auto}@media(max-width:480px){.fb select{flex:1 1 0;padding:8px 22px 8px 11px;background-position:right 9px center;font-size:15px}.fb .seg button{padding-inline:12px}}
 .hero{display:flex;align-items:center;gap:clamp(20px,6vw,40px);padding:26px 0 8px;--w:clamp(104px,30vw,156px)}.hero>div{flex:1}
