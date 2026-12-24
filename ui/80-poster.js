@@ -7,7 +7,7 @@ const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX
 async function pen(H,serif){
   const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,'+F;
   try{await Promise.all([document.fonts.load('60px "Ma Shan Zheng"','日麻战绩本0123456789月日周'+serif),document.fonts.load('600 60px "Barlow Semi Condensed"','0')])}catch{}
-  const im={};await Promise.all([1,2,3,4,5,6,7,8,9].map(async i=>im[i]=await tileImg(i+'m')));im[0]=await tileImg('');im.r=await rimImg();const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
+  const im={},pad=m=>{if(!m)return m;const c=document.createElement('canvas');c.width=m.naturalWidth+8;c.height=m.naturalHeight+8;c.getContext('2d').drawImage(m,4,4);return c};await Promise.all([0,1,2,3,4,5,6,7,8,9].map(async i=>im[i]=pad(await tileImg(i?i+'m':''))));im.r=await rimImg();const felt=await urlImg(getComputedStyle(document.documentElement).getPropertyValue('--felt'));
   const c=document.createElement('canvas');c.width=PW;c.height=H;const x=c.getContext('2d');
   const bg=x.createRadialGradient(PW*.22,-80,0,PW*.22,-80,Math.max(1200,H*1.02));bg.addColorStop(0,'#384a6b');bg.addColorStop(.46,'#243149');bg.addColorStop(1,'#161f30');x.fillStyle=bg;x.fillRect(0,0,PW,H);if(felt){x.fillStyle=x.createPattern(tiled(felt),'repeat');x.fillRect(0,0,PW,H)}x.textBaseline='alphabetic';
   const font=(k,s)=>x.font=k=='n'?`600 ${s}px ${NF}`:k=='s'?`400 ${s*1.13}px ${SF}`:k=='b'?`600 ${s}px ${F}`:`400 ${s}px ${F}`;
@@ -15,9 +15,9 @@ async function pen(H,serif){
     // 写字：太长先缩小，再不行就截断。al 为 r 时 X 是右边界。返回实际宽度
     t:(t,X,Y,k,s,{f=PC.w,mw=1e4,min=s*.62,al='l'}={})=>{t=String(t);font(k,s);while(s>min&&x.measureText(t).width>mw)font(k,s-=2);if(x.measureText(t).width>mw){const a=[...t];while(a.length>1&&x.measureText(a.join('')+'…').width>mw)a.pop();t=a.join('')+'…'}x.fillStyle=f;x.textAlign=al=='r'?'right':'left';x.fillText(t,X,Y);if(k=='s'){x.strokeStyle=f;x.lineWidth=s*.032;x.lineJoin='round';x.strokeText(t,X,Y)}const w=x.measureText(t).width;x.textAlign='left';return w},
     line:(Y,a=PX,b=PW-PX)=>{x.fillStyle=PC.l;x.fillRect(a,Y,b-a,2)},
-    // 一张牌：象牙正面、侧边、朱红牌背，影子落在右下（光从左上来）
-    tile:(k,X,Y,w,rot=0)=>{const h=w*1.34;x.save();x.translate(X+w/2,Y+h/2);x.rotate(rot*Math.PI/180);x.translate(-w/2,-h/2);
-      x.imageSmoothingQuality='high';const B=im[0];if(B)for(const[c,b,a,d]of[['#151b2599',.3,.07,.16],['#151b25b3',.05,0,.03]]){x.shadowColor=c;x.shadowBlur=w*b;x.shadowOffsetX=w*a;x.shadowOffsetY=w*d;x.drawImage(B,0,0,w,w*1.513)}x.shadowColor='#0000';if(im[k])x.drawImage(im[k],0,0,w,h);x.restore()},
+    // 一张牌：象牙正面、侧边、朱红牌背，影子落在右下（光从左上来）。图片四周留了一圈透明，斜放时边缘不起锯齿
+    tile:(k,X,Y,w,rot=0)=>{const h=w*1.34,put=(m,h)=>{const a=4*w/(m.width-8),b=4*h/(m.height-8);x.drawImage(m,-a,-b,w+2*a,h+2*b)};x.save();x.translate(X+w/2,Y+h/2);x.rotate(rot*Math.PI/180);x.translate(-w/2,-h/2);
+      x.imageSmoothingQuality='high';const B=im[0];if(B)for(const[c,b,a,d]of[['#151b2599',.3,.07,.16],['#151b25b3',.05,0,.03]]){x.shadowColor=c;x.shadowBlur=w*b;x.shadowOffsetX=w*a;x.shadowOffsetY=w*d;put(B,w*1.513)}x.shadowColor='#0000';if(im[k])put(im[k],h);x.restore()},
     foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+116},
     // 几项亮点：小标题、局名或名字、右边一个大数，下面一行说明
     facts:(Y,l)=>{for(const[h,m,v,d,k='s']of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});Y+=186}return Y}};
@@ -69,4 +69,4 @@ async function poster(title,sub,rows,name){
     const vw=p.t(r.v,PW-PX,m+(top?26:12),'n',top?132:68,{al:'r',f:r.neg?PC.n:PC.w});p.t(r.t,X,m-(top?12:8),'b',top?64:42,{mw:PW-PX-X-vw-36});if(r.s)p.t(r.s,X,m+(top?36:30),'t',top?30:26,{f:PC.d,mw:PW-PX-X-vw-36});if(r.d)bar(r.d,X,m+(top?72:52),PW-PX-X,top?20:14);y+=H});
   if(rows[0]?.d){p.line(y);let X=PX;['#fff','#b7caec','#7d92b8','#ef6a48'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
   return out(p,p.foot(y),title,name)}
-const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${{all:'全部时间',today:'今天',month:'本月',year:'今年'}[S.ft]}，${filt().length} 场`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
+const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${{all:'全部时间',today:'今天',month:'本月',year:'今年'}[S.ft]}，${filt().length} 场${fewT(l)}`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
