@@ -9,6 +9,12 @@ main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;li
 .hd.yhd{flex-wrap:wrap}.yhd>.yt{flex:1 1 330px;margin-top:0}
 /* 手机：站名收小，把第一眼让给这一页的内容 */
 @media(max-width:999px){.bar{min-height:52px}h1{font-size:20px;opacity:.86}.hd{padding-top:4px}}
+/* 从主屏幕打开时网页铺满整块屏幕：顶上留出状态栏，往下翻时状态栏后面一直是牌桌的颜色 */
+header{padding-top:var(--sat)}body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:var(--m1);z-index:7;pointer-events:none}
+@media(max-width:999px){.is-live:not(.is-hand) main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+/* 放到主屏幕的提示 */
+.ht{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px}.ht>img{border-radius:12px;box-shadow:0 1px 3px #1a212c4d}.ht>div:first-of-type{margin:0;align-self:center}.ht>div:first-of-type p{font-size:15px;color:var(--dim)}.ht>:nth-child(n+3){grid-column:1/-1;margin-top:14px}
+.hst{counter-reset:h;display:grid;gap:8px;background:var(--up);border-radius:14px;padding:12px 14px}.hst li{counter-increment:h;display:flex;align-items:center;gap:6px;font-size:15px}.hst li::before{content:counter(h);font:600 19px/1 var(--num);color:var(--k1);width:16px;-webkit-text-stroke:0}.shr{flex:none;width:17px;height:21px;fill:none;stroke:var(--k1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* 对局页 */
 @media(max-width:480px){.opt .seg button{padding-inline:11px}}
 .lob.duo,.lvs{display:grid;gap:12px}.lob{padding-top:4px}.lob.duo .cta{grid-template-columns:1.35fr 1fr 1fr;gap:8px;max-width:none}.lob.duo .cta .alt{grid-column:auto}.lob.duo .cta button{min-height:50px;padding-inline:4px}.duo .seg button{padding-inline:9px}
@@ -20,12 +26,17 @@ main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;li
 .is-live #band{padding-bottom:14px}.is-live header{padding-bottom:26px}
 .keys{padding-bottom:16px}.fin{justify-content:space-between}
 header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;--bs:none;border-radius:0;padding:4px 2px 0;border-top:1px solid var(--line);margin-bottom:-8px;color:var(--ink);font-size:15px}.pan>.mo:first-child{border:0;padding-top:0}.mo::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--dim);border-width:1.75px 1.75px 0 0;transform:rotate(45deg)}
+/* 逐局经过往下翻时，各家的名字留在顶上 */
+.hist>:first-child{position:sticky;top:var(--sat);z-index:2;background:var(--paper) 0 0/160px,var(--bg);padding-top:8px;margin-top:-8px;box-shadow:0 1px 0 var(--line)}
 /* 设置：一行一项，左边名称右边选项 */
-.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}.fr:first-child{border:0;padding-top:0}.fr:has(+.um){border-bottom:1px solid var(--line)}.fr small,.um legend small{display:block;color:var(--dim);font-size:13px;line-height:1.4}.fr>input{width:112px;text-align:end;font:600 18px/1 var(--num);-webkit-text-stroke:0}.fr>select{max-width:176px}
-.frs .um{padding:11px 0 13px}.frs .um legend{float:left;width:100%;display:flex;align-items:baseline;justify-content:space-between;color:var(--ink);font-size:16px;margin-bottom:8px}.frs .um .f{gap:3px;font-size:13px}.frs .um input{text-align:center;padding-inline:4px;font:600 18px/1 var(--num);-webkit-text-stroke:0}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}.fr:first-child{border:0;padding-top:0}.fr:has(+.um){border-bottom:1px solid var(--line)}.fr small,.um p small{display:block;color:var(--dim);font-size:13px;line-height:1.4}.fr>input{width:112px;text-align:end;font:600 18px/1 var(--num);-webkit-text-stroke:0}.fr>select{max-width:176px}
+.frs .um{padding:13px 0 15px}.um p{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;font-size:16px}.frs .um .f{gap:3px;font-size:13px}.frs .um input{text-align:center;padding-inline:4px;font:600 18px/1 var(--num);-webkit-text-stroke:0}
 .eg{background:var(--up);border-radius:14px;padding:14px}main .card>.go{width:100%}
 /* 单场：手机上几个小操作排成一条 */
 @media(max-width:999px){.acts{padding-inline:0}.acts>span{width:100%;justify-content:space-around;background:var(--bg);border-radius:14px;padding:2px 6px;gap:0}.acts>span>.tx{padding-inline:8px;font-size:15px}.acts>span:has(>.ln){background:none}}
+/* 雀士页：宽屏上两列各排各的，手机上还是打法、攻守、走势的顺序 */
+@media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
+.one{max-width:640px;width:100%;margin-inline:auto}
 /* 平板竖放、手机横放：还是底部导航，内容排两列 */
 @media(min-width:760px) and (max-width:999px){.lob.duo,.cols,.days,.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.lob.duo{align-items:stretch}.lvc,.ntb{align-content:space-between}.lvc .key{align-self:end}.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){

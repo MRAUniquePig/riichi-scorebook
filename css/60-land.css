@@ -1,7 +1,7 @@
 /* ---------- 手机横放：牌桌整张放进一屏，按键挪到右边 ---------- */
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:999px){
  .in{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
- nav{padding:4px 10px calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
+ nav{padding:4px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
  .hero{--w:92px;padding:12px 0 6px}
  .is-live:not(.is-hand) #band{display:grid;grid-template-columns:minmax(0,1fr) 206px;column-gap:26px}
  .is-live:not(.is-hand) :is(.live,.tb){display:contents}
@@ -12,6 +12,7 @@
  .is-live:not(.is-hand) .pan{grid-column:1/-1}
  .is-live:not(.is-hand) .seat .pt.pt{font-size:31px}.is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:36px}
  .is-hand .live{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.is-hand .live>.tb{position:sticky;top:0}
+ .is-hand .foot{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  .is-hand .pan{margin:0 -20px 0 0;border-radius:26px 0 0;min-height:100vh}
 }
 /* 更矮的屏：上下两家的名字和分数并排，不压到机芯 */
