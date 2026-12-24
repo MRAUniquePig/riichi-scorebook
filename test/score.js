@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -13,6 +13,19 @@ eq(ap({type:'tsumo',w:[W(2,2,20)]}).d,[-700,-400,1500,-400]);
 eq(ap({type:'ron',w:[W(3,3,25)],loser:1}).d,[0,-3200,0,3200]);
 eq(ap({type:'tsumo',w:[W(0,13)]}).d,[48000,-16000,-16000,-16000]);
 eq(ap({type:'ron',w:[W(1,26)],loser:0}).d,[-64000,64000,0,0]);
+// 整张点数表，照公开的符番表写死：闲家荣和、庄家荣和、闲家自摸（闲付，庄付）、庄家自摸；- 是不可能的番符，不足四格的后面都是满贯
+for(const l of `20|- - - -|- - - -|- 400,700 700,1300 1300,2600|- 700 1300 2600
+25|- 1600 3200 6400|- 2400 4800 9600|- - 800,1600 1600,3200|- - 1600 3200
+30|1000 2000 3900 7700|1500 2900 5800 11600|300,500 500,1000 1000,2000 2000,3900|500 1000 2000 3900
+40|1300 2600 5200|2000 3900 7700|400,700 700,1300 1300,2600|700 1300 2600
+50|1600 3200 6400|2400 4800 9600|400,800 800,1600 1600,3200|800 1600 3200
+60|2000 3900 7700|2900 5800 11600|500,1000 1000,2000 2000,3900|1000 2000 3900
+70|2300 4500|3400 6800|600,1200 1200,2300|1200 2300
+80|2600 5200|3900 7700|700,1300 1300,2600|1300 2600
+90|2900 5800|4400 8700|800,1500 1500,2900|1500 2900
+100|3200 6400|4800 9600|800,1600 1600,3200|1600 3200
+110|3600 7100|5300 10600|- 1800,3600|- 3600`.split('\n')){const[f,...c]=l.split('|'),fu=+f;c.map(x=>x.split(' ')).forEach((x,j)=>[1,2,3,4].forEach(han=>{const v=x[han-1],ts=j>1,p=j%2?0:1;eq([l,han,j,fuOk(han,fu,ts)],[l,han,j,v!='-']);if(v=='-')return;
+ const d=ap(ts?{type:'tsumo',w:[W(p,han,fu)]}:{type:'ron',w:[W(p,han,fu)],loser:2}).d,q=v?v.split(',').map(Number):[[8000],[12000],[2000,4000],[4000]][j];eq([l,han,ts?p?[-d[2],-d[0]]:[-d[2]]:[d[p]]],[l,han,q])}))}
 // honba+sticks, 头跳
 let s={k:1,honba:2,sticks:1,sc:[25000,25000,25000,24000]};
 let o=ap({type:'ron',w:[W(0,5),W(3,1)],loser:2,riichi:[0]},s);
@@ -34,6 +47,10 @@ for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd
 
 eq(yakuHan({yaku:['立直','平和','断幺九'],dora:1}),4);eq(yakuHan({yaku:['立直','平和','断幺九'],dora:4}),6);eq(yakuHan({yaku:['混一色','中'],open:true}),3);eq(yakuHan({yaku:['清一色','断幺九'],open:false,dora:3}),8);
 eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','字一色']}),26);eq(yakuHan({yaku:['立直'],dora:20}),13);eq(yakuHan({dora:3}),0);eq(yakuHan({yaku:['断幺九'],dora:9}),8);
+// 混老头、小三元必带的役没点上也算，点上了不重复算
+eq([['混老头'],['混老头','对对和'],['混老头','七对子'],['小三元'],['小三元','白'],['小三元','白','中'],['混一色','小三元']].map(yaku=>yakuHan({yaku,open:!yaku.includes('七对子')})),[4,4,4,4,4,4,6]);
+// 役种决定的最低符数
+eq([[['对对和'],true],[['对对和'],false],[['三暗刻'],false],[['立直','三暗刻'],false,true],[['混老头'],false],[['三杠子'],false],[['小三元'],true],[['断幺九'],false],[['立直'],false,true]].map(([yaku,ts,shut])=>fuLow({yaku},ts,shut)),[40,30,40,50,40,50,40,30,40]);
 a(new Set(YK.map(y=>y[0])).size==YK.length);
 eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'tsumo',0,4,R),'1,300/2,600');eq(payTxt({p:0,han:5,fu:30},'tsumo',0,4,R),'每家 4,000');
 // 流局条件：三麻差 2,700、四麻差 2,900 只要对方没听；四麻差 3,500 要一人听牌；差 4,500 不行；对方立直了也不行；第三家立直时，两人听牌的 1,500 够不够单独算

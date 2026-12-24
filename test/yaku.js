@@ -45,7 +45,7 @@ for(const[n,[hd,md,w,cap,cond,also='']]of Object.entries(EXH)){const err=x=>bad.
  if(n=='抢杠'&&all.filter(t=>t==W[0]).length!=1)err('被抢的那张别人有四张，自己手里不能有');if(!cond||!cap)err('缺说明');
  if(V)console.log(n.padEnd(7,'　'),String(all.length).padStart(2)+'张',hd,md&&'｜'+md,'＋'+w,'→',got.join('、'))}catch(e){err(e)}}
 // 互斥表：随机摆出大量和牌，能同时成立的两个役不能写成互斥；普通手役里从没同时出现过的，也要在表里
-const {EX}=new Function(core+';return{EX}')(),ek=(a,b)=>[a,b].sort().join('×'),exs=new Set(EX.map(e=>ek(...e))),seen=new Set();let seed=7;const R=n=>(seed=(seed*48271)%2147483647)%n;let made=0;
+const {EX,clash}=new Function(core+';return{EX,clash}')(),ek=(a,b)=>[a,b].sort().join('×'),exs=new Set(EX.map(e=>ek(...e))),seen=new Set();let seed=7;const R=n=>(seed=(seed*48271)%2147483647)%n;let made=0;
 const ts=[...'mps'].flatMap(s=>[...'123456789'].map(n=>n+s)).concat([...'ESWNPFC']);
 for(let q=0;q<160000;q++){const pool=[ts,ts.filter(t=>!yao(t)),YAO,ts.filter(t=>z(t)||t[1]=='m'),ts.filter(t=>t[1]=='m'),ts.filter(t=>!z(t)&&'123789'.includes(t[0])),[...'PFC','1m','2m','3m','7p','8p','9p']][R(7)],cnt={},sets=[],bias=R(5);let ok=true,last=null;const use=(t,k)=>{cnt[t]=(cnt[t]||0)+k;if(cnt[t]>4)ok=false};
  if(R(12)==0){const p=new Set();while(p.size<7&&pool.length>6)p.add(pool[R(pool.length)]);if(p.size<7)continue;const l=[...p].flatMap(t=>[t,t]),w=l.pop(),y=judge(l,[],w,'x',R(2)==1);if(y&&!isY(y)){made++;pairs(y)}continue}
@@ -55,5 +55,9 @@ for(let q=0;q<160000;q++){const pool=[ts,ts.filter(t=>!yao(t)),YAO,ts.filter(t=>
 function cnt4(c,t){return c[t]>3}function isY(l){return l.some(n=>YK.find(y=>y[0]==n)[1]>12)}function pairs(l){for(const a of l)for(const b of l)if(a<b)seen.add(ek(a,b))}
 for(const p of exs)if(seen.has(p))bad.push('互斥写错了，其实能同时成立：'+p);
 const reg=YK.filter(y=>y[1]<13&&!['立直','两立直','一发','岭上开花','抢杠','海底摸月','河底捞鱼'].includes(y[0])).map(y=>y[0]);for(const a of reg)for(const b of reg)if(a<b&&!seen.has(ek(a,b))&&!exs.has(ek(a,b)))bad.push('没见过同时成立，也没写互斥：'+ek(a,b));
+// 役满之间能叠加的就这些，别的都要互斥。天和、地和、四杠子随机很难碰到，名单另用穷举程序核对过
+const YS=new Set('字一色×小四喜 字一色×大四喜 字一色×大三元 四杠子×字一色 四杠子×大三元 四杠子×小四喜 四杠子×大四喜 四杠子×清老头 四杠子×绿一色 四杠子×四暗刻 四杠子×四暗刻单骑'.split(' ').concat(['四暗刻','四暗刻单骑','天和','地和'].flatMap(a=>'字一色 大三元 小四喜 大四喜 清老头 绿一色'.split(' ').map(b=>a+'×'+b)),['天和','地和'].flatMap(a=>'国士无双 国士无双十三面 四暗刻 四暗刻单骑 九莲宝灯 纯正九莲宝灯'.split(' ').map(b=>a+'×'+b))).map(k=>ek(...k.split('×')))),ym=YK.filter(y=>y[1]>12).map(y=>y[0]);
+for(const a of ym)for(const b of ym)if(a<b&&YS.has(ek(a,b))==exs.has(ek(a,b)))bad.push('役满互斥不对：'+ek(a,b));
+if(clash('岭上开花','七对子',3)||clash('岭上开花','平和',3)||!clash('岭上开花','七对子',4)||!clash('岭上开花','一发',3)||!clash('抢杠','二杯口',4))bad.push('三麻拔北的岭上开花、抢杠的互斥不对');
 if(V)console.log(`随机和牌 ${made} 副，见过 ${seen.size} 种组合`);if(made<4e4)bad.push('随机和牌太少');
 if(bad.length){console.error(bad.join('\n'));process.exit(1)}console.log(`例牌 ok：${names.length} 个役，张数、牌形和役都对`);
