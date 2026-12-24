@@ -62,7 +62,8 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .con .fo{animation:fo .24s both ease-in}@keyframes fo{to{transform:rotateX(90deg);visibility:hidden}}
 .con .fn{animation:fn 1s both cubic-bezier(.2,.9,.3,1)}@keyframes fn{0%{transform:rotateX(-90deg);visibility:hidden}24%{transform:rotateX(0) scale(1.16);visibility:visible}72%{transform:scale(1.16)}to{transform:none}}
 @media(max-width:999px){.fi:has(em) strong{font-size:23px;line-height:1.1}.fi:has(em) .pk{height:14px}.fi:has(em) .pk .bn{height:3px;gap:.5px}.fi:has(em) em{font-size:11px;margin-bottom:2px}.is-hand .pan{padding-bottom:24px}}
-@media(max-width:389px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}.mat{--c:112px;--z:17.6px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
+@media(max-width:430px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}}
+@media(max-width:389px){.mat{--c:112px;--z:17.6px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
 @media(min-width:560px){.mat{margin-inline:auto}}
 @media(min-width:1000px){
  .mat{--c:192px;--r:188px;--t:160px;max-width:none;margin:12px 0 30px;--rim:13px}.mat.n3{--t:44px}
@@ -145,7 +146,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 .last{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;background:var(--up);border-radius:14px;padding:9px 4px 9px 12px}.last p{flex:1}.last small{display:block;color:var(--dim)}.last .hw{width:26px;height:39px;font-size:20px;padding-bottom:5px}.last button{flex:none;padding-inline:8px}.last button+button{margin-left:-12px}.nd th{white-space:nowrap}.nd :is(td,th):not(:first-child,:last-child){padding-inline:4px}.nd :is(td,th):first-child{padding-right:2px}.lq{display:none}
 @media(max-width:319px){.last{flex-wrap:wrap;gap:2px 10px}.last p{flex:1 0 calc(100% - 50px)}.last .hw+p+button{margin-left:auto}.hist .ds{flex-wrap:wrap;gap:2px 8px}.hist .ds>span{flex:1 0 100%;order:2}.hist .ds .tx{margin-left:auto}.hist .n{font-size:15px;letter-spacing:-.03em}.nd.nd :is(td,th){padding-inline:2px;font-size:12px}.nd.nd td:first-child{white-space:nowrap;max-width:44px;overflow:hidden;text-overflow:ellipsis}.nd.nd .n{font-size:14px;letter-spacing:-.03em}}
 @container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
-@media(min-width:1000px){.ptb.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
+@media(min-width:1000px){.is-hand .pan .foot{position:sticky;bottom:0;z-index:3;margin:14px -24px -24px;padding:12px 24px 24px;background:var(--paper) 0 0/160px,var(--bg);border-radius:0 0 22px 22px;box-shadow:0 -1px 0 var(--line)}.ptb.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
 /* ---------- 演出 ---------- */
 #fx{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
 /* 立直 */
@@ -202,3 +203,4 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 @media(prefers-reduced-motion:reduce){.fly{display:none}.hid,.con .fo,.con .fn,.rb{animation:none!important}.con .fo{display:none}}
 
 .hist .hit{animation:hit 1.8s ease-out}@keyframes hit{0%,45%{background:var(--tint);box-shadow:0 0 0 8px var(--tint)}}
+@media(max-width:340px){header .pan .foot .go small{white-space:normal;line-height:1.25;text-wrap:balance}}

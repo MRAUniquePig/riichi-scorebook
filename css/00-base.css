@@ -38,7 +38,7 @@ button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border:0
 /* 次要按钮是薄薄的小白键；没有底的文字按钮、表格里的格子不要厚度 */
 .tx,.seat,.seg button,.ptb button,.lim button,.winds button,.crew button,.wide button,#toast button,.pad .fn{--bs:none}
 button{cursor:pointer;transition:transform .08s,background .12s,box-shadow .08s}button:active:not(:disabled){transform:translateY(2px);--bs:0 0 0 .5px var(--b4),0 0 0 #0000,0 1px 2px light-dark(#1a212c1c,#0005)}.tx:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
-input,textarea{background:var(--bg);box-shadow:var(--in)}textarea{width:100%;resize:vertical}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
+input,textarea{background:var(--bg);color:var(--ink);box-shadow:var(--in)}textarea{width:100%;resize:vertical}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23878f9b' stroke-width='1.8'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E"),linear-gradient(var(--b1),var(--b2));background-repeat:no-repeat;background-position:right 13px center,0 0;text-overflow:ellipsis}
 option{background:#fff;color:#1f252f}
 @media(hover:hover){main button:hover:not(:disabled):not(.tx,.go,[aria-pressed=true]),main select:hover,#dlg button:hover:not(.go){background-color:light-dark(#fff,#3f444c);--b2:light-dark(#fff,#34383e)}}
