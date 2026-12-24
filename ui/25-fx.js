@@ -3,7 +3,8 @@
 const fxl=document.createElement('div');fxl.id='fx';fxl.setAttribute('aria-hidden','true');document.body.append(fxl);
 // 记一局时的提示要念出来。面板每次都重写，所以朗读区单独放一个，内容变了才更新
 const srl=document.createElement('div');srl.id='sr';srl.setAttribute('aria-live','polite');document.body.append(srl);
-const voice=t=>{t=t.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c));setTimeout(()=>{if(srl.textContent!=t)srl.textContent=t},50)};
+// 连着重绘几次只念最后一次：记下时面板会先按新场况画一遍再收起，那一遍的点数不对
+let vq;const voice=t=>{t=t.replace(/&#(\d+);/g,(_,c)=>String.fromCharCode(c));clearTimeout(vq);vq=setTimeout(()=>{if(srl.textContent!=t)srl.textContent=t},50)};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let rit={},fxt,jt; // rit：立直棒几时到桌心，之前先不画
 // 分数滚动：fly.t 之前显示旧分数，之后 0.8 秒滚到新分数。重绘多少次都接得上
@@ -13,7 +14,7 @@ const settled=on=>{for(const e of document.querySelectorAll('[data-from]'))e.tex
 function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800;settled(on);if(on)requestAnimationFrame(f)};jt=setTimeout(()=>{f();jt=setTimeout(()=>settled(false),900)},Math.max(0,fly.t-Date.now()))}
 // 每次重绘前比一比：同一场刚好多一局就放演出，多了立直的人就滑一根棒子。撤销、改旧局、刚打开都不算
 function fxTick(g){
-  if(!g||S.form){seen={};fly=null;fxEnd();return}
+  if(!g||S.form){voice('');seen={};fly=null;fxEnd();return}
   const c=(g.rounds||[]).length,ed=S.hand?.at!=null,p=seen,go=p.id==g.id;seen={id:g.id,c,ed,h:!!S.hand,ri:[...S.ri]};if(p.h!=seen.h||p.ri?.some(i=>!S.ri.includes(i)))for(const e of fxl.querySelectorAll('.fxr'))e.remove(); // 进出录入时牌桌大小会变；点错取消的，字也马上收走
   if(go&&c==p.c+1&&hush){hush=false;fly=null;return} // 恢复刚撤销的一局，不再放一遍
   if(go&&c==p.c+1){const x=replay(g).h.at(-1),f=fly={id:g.id,d:x.d,x,t:0};f.t=Date.now()+fxWin(g,x);if(calm())f.t-=800;roll();const end=()=>{if(fly==f)Date.now()-f.t<2900?setTimeout(end,f.t+3000-Date.now()):(settled(false),fly=null)};end();return}
