@@ -3,8 +3,9 @@ main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
 main>p,main>.row,.acts{padding-inline:8px}
 main .card>h2:first-child,main .card>.h:first-child h2,.pan>h2{font-size:23px;line-height:32px}.card>.h:first-child>:not(h2){margin-block:-6px}.card>.h:first-child>.tx{margin-right:-8px}
-.flt{justify-content:space-between}main>.flt{padding-inline:0 8px}.flt select{background-color:var(--bg)}
+.flt{justify-content:space-between;flex-wrap:nowrap}.flt>*{min-width:0}.flt>button{flex:none}.flt>span{flex-shrink:0;max-width:62%;text-align:end}main>.flt{padding-inline:0 8px}.flt select{background-color:var(--bg)}
 .pnl{background:linear-gradient(#ffffff17,#ffffff0d);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 .5px #ffffff1f,0 2px 8px #1419232e;border-radius:20px;padding:14px}.lob.duo{margin-inline:-8px}
+@media(max-width:389px){.fb .row{gap:6px}.fb .seg button{padding-inline:8px}.fb select{padding:8px 19px 8px 9px;background-position:right 6px center;font-size:14px}.lg{gap:3px;font-size:12px;letter-spacing:-.01em}.lg i{margin-right:3px}}
 /* 图鉴的分类：电脑上和标题同一行，手机上另起一行 */
 .hd.yhd{flex-wrap:wrap}.yhd>.yt{flex:1 1 330px;margin-top:0}
 /* 手机：站名收小，把第一眼让给这一页的内容 */

@@ -63,9 +63,9 @@ const YG=[['1','1番',y=>y[1]==1],['2','2番',y=>y[1]==2],['3','3番以上',y=>y
 const yHan=y=>y[1]>12?(y[1]>13?'两倍役满':'役满'+(y[2]?'':'，限门清')):y[1]+' 番'+(!y[2]?'，限门清':y[2]<y[1]?`，副露 ${y[2]}番`:'');
 const yLink=n=>'#yaku-y'+YK.findIndex(y=>y[0]==n);
 // 番数档位；切上或符高到满贯的也写满贯
-const hlx=(w,r)=>w.han<5&&base(w.han,w.fu,r?.kiri)>=2000?'满贯':hl(w);
+const hlx=(w,r)=>w.han<5?base(w.han,w.fu,r?.kiri)>=2000?'满贯':hl(w):w.han<26?HAN.filter(x=>x[0]<=w.han).pop()[1]:hl(w); // 导入的数据可能记着 7 番，也写跳满
 // 排行页的入口：和过几种，露几张、扣几张
-const yDoor=()=>{const B=ykBook(),c=YK.filter(y=>B[y[0]]).sort((a,b)=>b[1]-a[1]||B[b[0]].n-B[a[0]].n);return`<a class="yd" href="#yaku"><span class="fan" aria-hidden="true">${[0,1,2].map(i=>c[i]?sig1(c[i][0]):BK).join('')}</span><span><h2>役种图鉴</h2><span class="sm dim">和过 ${c.length} / ${YK.length} 种，每个役都有例牌，还有番符点数表</span></span></a>`};
+const yDoor=()=>{const B=ykBook(),c=YK.filter(y=>B[y[0]]).sort((a,b)=>b[1]-a[1]||B[b[0]].n-B[a[0]].n);return`<a class="yd" href="#yaku"><span class="fan" aria-hidden="true">${[0,1,2].map(i=>c[i]?sig1(c[i][0]):BK).join('')}</span><span><h2>役种图鉴</h2><span class="sm dim">${nbs(`和过 ${c.length} / ${YK.length} 种，附例牌和番符点数表`)}</span></span></a>`};
 let yGo=true;addEventListener('hashchange',()=>yGo=true);
 function vYaku(v){
   const at=/^yaku-y(\d+)$/.exec(v)?.[1],f=at!=null&&YK[at],tab=f?YG.find(g=>g[2](f))[0]:YG.some(g=>'yaku-'+g[0]==v)?v.slice(5):'1',B=ykBook(),G=YG.find(g=>g[0]==tab),l=G[2]?YK.filter(G[2]):[],all=YK.filter(y=>B[y[0]]).length;
