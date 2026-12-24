@@ -14,7 +14,7 @@ function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800
 // 每次重绘前比一比：同一场刚好多一局就放演出，多了立直的人就滑一根棒子。撤销、改旧局、刚打开都不算
 function fxTick(g){
   if(!g||S.form){seen={};fly=null;fxEnd();return}
-  const c=(g.rounds||[]).length,ed=S.hand?.at!=null,p=seen,go=p.id==g.id;seen={id:g.id,c,ed,h:!!S.hand,ri:[...S.ri]};if(p.h!=seen.h)for(const e of fxl.querySelectorAll('.fxr'))e.remove(); // 进出录入时牌桌大小会变
+  const c=(g.rounds||[]).length,ed=S.hand?.at!=null,p=seen,go=p.id==g.id;seen={id:g.id,c,ed,h:!!S.hand,ri:[...S.ri]};if(p.h!=seen.h||p.ri?.some(i=>!S.ri.includes(i)))for(const e of fxl.querySelectorAll('.fxr'))e.remove(); // 进出录入时牌桌大小会变；点错取消的，字也马上收走
   if(go&&c==p.c+1&&hush){hush=false;fly=null;return} // 恢复刚撤销的一局，不再放一遍
   if(go&&c==p.c+1){const x=replay(g).h.at(-1),f=fly={id:g.id,d:x.d,x,t:0};f.t=Date.now()+fxWin(g,x);if(calm())f.t-=800;roll();const end=()=>{if(fly==f)Date.now()-f.t<2900?setTimeout(end,f.t+3000-Date.now()):(settled(false),fly=null)};end();return}
   if(!go||c!=p.c){fly=null;fxEnd();return}

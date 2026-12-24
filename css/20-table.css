@@ -106,7 +106,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 /* 手机上录入时把牌桌压矮，番和符都在第一屏：上下两家改成横排，机芯只留场况 */
 @media(max-width:999px) and (max-height:960px){
  .is-hand .mb{display:none}.is-hand .tb{padding-top:10px}.is-hand .mat{--r:70px;--t:66px;--c:92px;margin-block:0 12px}.is-hand .mat::before{box-shadow:inset 0 2px 8px #14192399,inset 0 0 0 1px #14192366,0 0 0 calc(var(--rim) - 2px) #161b23}.is-hand .mat.n3{--t:20px}
- .is-hand .con{--z:15px}.is-hand .con strong{font-size:18px}.is-hand .con em{font-size:10px}.is-hand .pk{display:none}.is-hand .ps{display:grid;gap:0;margin:0;font-size:10.5px;line-height:13px}.is-hand .ps .n{font-size:12.5px}
+ .is-hand .con{--z:15px}.is-hand .con strong{font-size:18px}.is-hand .con em{font-size:11px;margin-bottom:0}.is-hand .pk{display:none}.is-hand .ps{display:grid;gap:0;margin:0;font-size:11.5px;line-height:14px}.is-hand .ps .n{font-size:14px;line-height:1}
  .is-hand .ry .rb{height:7px;top:calc(100% + 5px)}.is-hand .mat:not(.n3) .ry.p2 .rb{top:auto;bottom:calc(100% + 5px)}.is-hand .mat .seat .rch{font-size:12px;line-height:19px;padding:0 5px}.is-hand .mat .seat.p0 .tag,.is-hand .mat:not(.n3) .seat.p2 .tag{top:calc(50% - 10px)}.is-hand .mat:not(.n3) .seat.p2 .tag{top:calc(50% - 20px)}
  /* 两侧的标签贴着外边，不压住对家那块牌 */
  .is-hand .mat .seat.p1 .tag{left:auto;right:4px;translate:none}.is-hand .mat .seat.p3 .tag,.is-hand .n3 .seat.p2 .tag{left:4px;translate:none}

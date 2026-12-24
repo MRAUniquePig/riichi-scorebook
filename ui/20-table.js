@@ -84,6 +84,8 @@ function needs(g,st){
 const next=(g,st,r,at)=>{const n=g.mode,K=lastK(g);if(at!=null){const m=g.rounds.length-1-at;return m?`后面 ${m} 局一起重算`:''}
   const R=replay({...g,rounds:[...(g.rounds||[]),r]}),s=R.st,F=fin(g,R),t=kn(s,n)+(s.honba?` ${s.honba} 本场`:'');
   return F?F=='bust'?'有人被飞，对局结束':'打完这一局，对局结束':r.type=='adj'?'':r.type=='chombo'?`${t}，重打`:s.k==st.k?'连庄，'+t:st.k<=K&&s.k>K?`没有人到 ${nf(g.rule.goal)} 点，${t}`:`下一局 ${t}${s.k==K?'，最后一局':''}`};
+// 手动调整边填边看：只换牌桌，不动正在填的框
+document.addEventListener('input',e=>{const t=e.target,h=S.hand,g=t.dataset.c=='adj'&&h&&lg();if(!g)return;h.d[t.dataset.i]=t.value;$('.mat').outerHTML=mat(g,replay(cut(g,h.at)).st)});
 const each=t=>t.replace('每家 ','<small>每家 </small>');
 /* 记一局 */
 const ABT={四家立直:'第四家的立直牌没人荣和，就流局。',九种九牌:'第一巡自己摸牌后，手里有九种以上幺九牌，之前没人吃碰杠，可以宣布流局。',四风连打:'第一巡四家打出同一种风牌，中间没人吃碰杠。',四杠散了:'两家以上一共开了四次杠，第四杠之后打的那张没人荣和。'};
