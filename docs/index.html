@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2c3b56"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1e293d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="61e9cba302">
+<meta name="ver" content="ff7e412d95">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=5b995a8a63">
 <style>
@@ -24,7 +24,7 @@
 --num:"Barlow Semi Condensed","DIN Alternate","Bahnschrift","Roboto Condensed",sans-serif-condensed,"PingFang SC",sans-serif;--kai:"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,serif;--fat:.03em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg)}
+html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
 p{margin:0;text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
@@ -52,7 +52,7 @@ button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border:0
 /* 次要按钮是薄薄的小白键；没有底的文字按钮、表格里的格子不要厚度 */
 .tx,.seat,.seg button,.ptb button,.lim button,.winds button,.crew button,.wide button,#toast button,.pad .fn{--bs:none}
 button{cursor:pointer;transition:transform .08s,background .12s,box-shadow .08s}button:active:not(:disabled){transform:translateY(2px);--bs:0 0 0 .5px var(--b4),0 0 0 #0000,0 1px 2px light-dark(#1a212c1c,#0005)}.tx:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
-input,textarea{background:var(--bg);box-shadow:var(--in)}textarea{width:100%;resize:vertical;font-size:14px}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
+input,textarea{background:var(--bg);box-shadow:var(--in)}textarea{width:100%;resize:vertical}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
 select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23878f9b' stroke-width='1.8'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E"),linear-gradient(var(--b1),var(--b2));background-repeat:no-repeat;background-position:right 13px center,0 0;text-overflow:ellipsis}
 option{background:#fff;color:#1f252f}
 @media(hover:hover){main button:hover:not(:disabled):not(.tx,.go,[aria-pressed=true]),main select:hover,#dlg button:hover:not(.go){background-color:light-dark(#fff,#3f444c);--b2:light-dark(#fff,#34383e)}}
@@ -60,9 +60,10 @@ button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel
 button.go,header .pan button.go{position:relative;z-index:0;background:none;color:#fff;font-weight:600;border-radius:14px;min-height:50px;padding-bottom:14px;text-shadow:0 -1px 1px #5c120566;box-shadow:0 1px 2px #1a212c4d,0 5px 12px #7a1e0a38}
 button.go::before,.fxr b::before{border-image-slice:54 54 72 fill;border-image-width:18px 18px 24px}button.go:active:not(:disabled){transform:translateY(4px)}button.go:active:not(:disabled)::before{clip-path:inset(0 0 4px round 0 0 12px 12px)}
 button.go:disabled,header .pan button.go:disabled{background:var(--up);color:var(--dim);opacity:1;box-shadow:none;text-shadow:none;padding-bottom:8px}button.go:disabled::before{display:none}
-@media(hover:hover){button.go:hover:not(:disabled){background:none}button.go:hover::before{filter:brightness(1.05)}}
+/* 贴图的朱红偏亮，压深一点，白字才看得清 */
+button.go::before{filter:brightness(.92)}@media(hover:hover){button.go:hover:not(:disabled){background:none}button.go:hover::before{filter:brightness(.97)}}
 button.bad{color:var(--neg)}button.tx{background:none;padding-inline:8px;color:var(--dim)}button.tx:hover{color:var(--ink)}
-:focus-visible{outline:2px solid var(--hot);outline-offset:2px}header :focus-visible{outline-color:#fff}.pan :focus-visible{outline-color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}header :focus-visible{outline-color:#fff}.pan :focus-visible{outline-color:var(--hot)}#toast :focus-visible{outline-color:#fff}
 header{--bs:inset 0 1px 0 #ffffff33,inset 0 0 0 .5px #ffffff1f,0 1px 3px #14192359}header button,header select{background:linear-gradient(#ffffff2b,#ffffff17);color:#fff}header button[aria-pressed=true]{background:linear-gradient(#fff,#f3eee1);box-shadow:var(--iv);color:#1f252f}header button.tx{background:none;color:var(--md)}header select{background-repeat:no-repeat;background-position:right 13px center;background-color:#ffffff1f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23dde5f5' stroke-width='1.8'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")}
 @media(hover:hover){header button:hover:not(:disabled):not(.key,.go,.seat,.tx,[aria-pressed=true]){background:linear-gradient(#ffffff40,#ffffff2b)}header select:hover{background-color:#ffffff30}header button.tx:hover{color:#fff}}
 /* 牌一样的实体键，按下去会沉 */
@@ -80,7 +81,7 @@ button.go::before,.fxr b::before{background-image:linear-gradient(#d7543f,#d2432
 .k-ron{color:#c3272f!important}.k-tsumo{color:#0b6b3a!important}.k-draw{color:#1d2f86!important}
 .seg{display:inline-flex;border-radius:13px;background:#1a212c4d;box-shadow:inset 0 1.5px 4px #14192399,0 1px 0 #ffffff1f;padding:3px}.seg button{min-height:40px;padding:4px 15px;border-radius:10px;background:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1 1 140px}
-label.f{display:grid;gap:5px;font-size:14px;color:var(--dim)}label.f>*{color:var(--ink);font-size:16px}label.f>textarea{font-size:14px}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--dim)}label.f>*{color:var(--ink);font-size:16px}
 /* 版面：一组内容一张白卡片，卡片里靠留白和细线分段。具体在 55-layout.css */
 main{padding-block:12px 110px}main>*+*{margin-top:12px}
 .card>*+*{margin-top:16px}
@@ -89,7 +90,7 @@ main{padding-block:12px 110px}main>*+*{margin-top:12px}
 .scroll{overflow-x:auto}
 /* 对局中 */
 .mb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px 6px}.mb .mid{flex:1;text-align:center;font-size:15px;color:#fff;line-height:1.3}.mb small{display:block;color:#fff}.mb button{padding:6px 13px;font-size:15px}.mb button.mid{padding:2px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:20px}.keys .key{padding:0 0 8px;min-height:74px;font-size:28px;display:grid;place-content:center;gap:4px;--fat:.04em}.key small{font:400 11.5px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#717479;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:0}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:20px}.keys .key{padding:0 0 8px;min-height:74px;font-size:28px;display:grid;place-content:center;gap:4px;--fat:.04em}.key small{font:400 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#5c5f65;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:0}
 /* 操作面板 */
 .is-live #band{padding-bottom:0}.is-live header{padding-bottom:0}
 .pan{--bs:inset 0 1px 0 var(--bh),0 0 0 .5px var(--b4),0 2px 0 var(--b3),0 4px 7px light-dark(#1a212c1c,#0005);background:var(--paper) 0 0/160px,var(--bg);color:var(--ink);margin:0 -8px;padding:16px 14px;border-radius:20px}
@@ -104,7 +105,7 @@ header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--i
 @media(max-width:389px){.seg button{padding-inline:12px}.fb .seg button{padding-inline:9px}}
 @media(max-width:999px){
  nav{position:fixed;inset:auto 0 0;z-index:5;gap:0;background:var(--paper) 0 0/160px,var(--bg);box-shadow:0 -1px 0 var(--line),0 -6px 18px light-dark(#1a212c14,#0006);padding:8px 10px calc(5px + env(safe-area-inset-bottom,0px))}
- nav a{flex:1;flex-direction:column;gap:3px;color:var(--dim);padding:3px;font-size:13px;line-height:1.4}nav .tl{opacity:.5}nav a[aria-current]{background:none;color:var(--ink)}nav a[aria-current] .tl{transform:translateY(-3px)}
+ nav a{flex:1;flex-direction:column;gap:3px;color:var(--dim);padding:3px;font-size:13px;line-height:1.4}nav .tl{opacity:.5}nav a[aria-current]{background:none;color:var(--ink)}nav a[aria-current] .tl{transform:translateY(-3px)}nav a:focus-visible{outline-color:var(--hot);outline-offset:-2px}
  .is-live nav,.is-live .bar{display:none}.is-live #toast{bottom:18px}.is-hand #toast{bottom:92px}.is-hand main{padding-bottom:150px}.is-hand .keys{display:none}
  .is-hand .foot{position:fixed;inset:auto 0 0;z-index:6;margin:0;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
 }
@@ -152,7 +153,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 /* 图 */
 [data-chart]{position:relative}[data-chart] svg{display:block;width:100%;height:270px;touch-action:pan-y;outline-offset:4px}[data-chart] text{font-size:13px;fill:var(--dim)}[data-chart] text.l{fill:var(--ink);font-weight:600}
 .tip{position:absolute;top:0;pointer-events:none;background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.55;white-space:nowrap;z-index:2;box-shadow:0 0 0 1px #ffffff24}.tip p{display:flex;align-items:center;gap:8px}.tip b{margin-left:auto;padding-left:12px;font-size:15px}.tip i{width:12px;height:3px;border-radius:2px}
-#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{display:none}#toast span{padding:6px 10px 6px 0}#toast button{background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#303743,#1d222b);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{opacity:0;pointer-events:none}#toast span{padding:6px 10px 6px 0}#toast button{background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
 body:has(dialog[open]){overflow:hidden}
 dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#11161ecc}dialog img{display:block;max-width:100%;max-height:calc(92dvh - 164px);margin:auto;border-radius:14px}dialog>*+*{margin-top:14px}
 .qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:16px}.lk{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--up);border-radius:12px;padding:10px 14px;font-size:14px}
@@ -162,6 +163,9 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 
 @media(max-width:999px){.sd1 .rvr{display:none}}
+
+/* 手机上把网页放大到一倍半时，屏幕只剩两百多点宽：大数字不能被切掉，几样东西改成换行 */
+@media(max-width:319px){.hero{--w:72px;gap:16px}.hero .t{font-size:42px}.fb .row,.mb{flex-wrap:wrap}.fb select{flex:1 1 90px}.mb .mid{order:3;flex:1 0 100%}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---------- 对局中：台布、机芯、座位 ---------- */
 /* 绒面：一小块静态纤维平铺，几乎看不出，但台面不再是一片平的渐变 */
 header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px at 24% -120px,var(--m0),var(--m1) 52%,var(--m2))}
@@ -571,10 +575,17 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
  .is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:33px}
 }
 </style>
+<script>
+// 旧手机不认 light-dark()（iOS 17.5、Chrome 123 起才有）和 color-mix()，整页会白底白字：先按现在的明暗换成普通颜色
+(function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
+document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
+// 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
+addEventListener('error',function(e){var p=document.getElementById('wait');if(p&&e.message)p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
+</script>
 </head>
 <body>
 <header><div class="in"><div class="bar"><h1><a href="#play">日麻战绩本</a></h1><nav aria-label="主导航"><a href="#play"><span class="tl"><i class="tE"></i></span>对局</a><a href="#rank"><span class="tl"><i class="t1m"></i></span>排行</a><a href="#log"><span class="tl"><i class="tC"></i></span>记录</a><a href="#rules"><span class="tl"><i class="t1p"></i></span>设置</a></nav><button id="inv" data-a="inv" data-on>邀请朋友</button></div><div id="band"></div></div></header>
-<div class="sheet"><main id="app" class="in"><p class="dim">正在读取战绩…</p></main></div>
+<div class="sheet"><main id="app" class="in"><p class="dim" id="wait">正在读取战绩…</p></main></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 
@@ -884,7 +895,9 @@ function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在�
   const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
 const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]})))location.hash='g-'+g.id};
 /* ---------- 放到主屏幕：战绩存在浏览器里，放到主屏幕才不容易被清掉 ---------- */
-const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram/i.test(UA);
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
+  // 认得出名字的几个 App；另外 iPhone 上不带 Safari 字样的、安卓上带 wv 的，也都是 App 里的网页
+  INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram|; wv\)/i.test(UA)||IOS&&!/Safari\//.test(UA);
 const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 // 安卓和电脑上的 Chrome 会给一个安装的机会，先收着，等人点了“安装”再用
 let canAdd=null;
@@ -896,11 +909,11 @@ const HOW=()=>IOS?`<ol class="hst"><li>在 Safari 里点分享 ${SHR}，新系�
 // 开局页的提示。微信里打开的先请他换到浏览器；iPhone 说步骤；能直接安装的给按钮。x 是按钮
 function homeTip(){
   if(!LS||DEMO||homed())return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;
-  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选“在浏览器打开”。','');
-  if(tipOff())return'';const n=done().length,no='<button class="tx" data-a="notip">不用了</button>';
+  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。','');
+  if(tipOff())return'';const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return'';
-  return C('先放到主屏幕',n?`放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边的“设置”里恢复。`:'从主屏幕打开再记，战绩就不会被 Safari 清掉。',`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
+  return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
 const HA={fresh:()=>location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
 /* ---------- 开局 ---------- */
 const ruleTxt=r=>`${r.name&&r.name!='自定义'?r.name+'，':''}${nf(r.start)}\u00a0点起${r.ret>r.start?`，${nf(r.ret)}\u00a0返`:''}，马点\u00a0${r.uma.map(x=>sg(x,x%1?1:0)).join('/')}，${r.goal?`一位要到\u00a0${nf(r.goal)}\u00a0点，`:''}同分${r.tie=='seat'?'按座位':'平分'}${r.kiri?'，切上满贯':''}`;
