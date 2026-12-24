@@ -39,6 +39,11 @@ eq(ap({type:'tsumo',w:[W(1,5)]},t0,3,r3).d,[-4100,6200,-2100]);eq(ap({type:'ron'
 eq(ap({type:'draw',tenpai:[0,1]},t0,3,r3).d,[1000,1000,-2000]);
 eq(settle([42300,28100,18600,11000],ML).pt,[62.3,8.1,-21.4,-49]);
 eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
+// 得分取到 0.1：和整数算法一致，正负对称；同分平分出来的 0.05 往远离 0 的方向进。累加几百场，总分仍是各场之和
+{const x=m=>Math.floor(Math.random()*m),T=(g,k)=>Math.sign(g)*Math.floor((2*Math.abs(g)+k)/(2*k));eq(settle([25100,25100,38000,11800],{start:25000,ret:28800,uma:[-5.6,14.9,-7.4,-1.9],tie:'split'}).pt.slice(0,2),[.1,.1]);
+ for(let q=0;q<20000;q++){const n=q%2?4:3,u=[...Array(n)].map(()=>x(401)-200);u[n-1]-=u.reduce((a,b)=>a+b);const ru={start:25000,ret:25000+x(3)*2500,uma:u.map(v=>v/10),tie:q%3?'split':'seat'},sc=[...Array(n)].map(()=>25000+(x(7)-3)*100);sc[n-1]=25000*n-sc.slice(0,-1).reduce((a,b)=>a+b);
+  const s=settle(sc,ru);sc.forEach((v,i)=>{const g=ru.tie=='split'?s.order.map((_,m)=>m).filter(m=>sc[s.order[m]]==v):[s.rank[i]-1];eq(Math.round(s.pt[i]*10),T((v-ru.ret)/100*g.length+g.reduce((a,m)=>a+u[m]+(m?0:(ru.ret-25000)*n/100),0),g.length)||0)})}
+ const ru={...defRule(4),uma:[15.3,4.9,-5.1,-15.1]},gs=[...Array(400)].map(()=>{const f=[1,2,3].map(()=>x(500)*100);return{mode:4,rule:ru,seats:['a','b','c','d'],rounds:[],final:[...f,1e5-f.reduce((a,b)=>a+b)]}});for(const p of stats(gs))eq(p.pt,gs.reduce((a,g)=>a+Math.round(settle(g.final,ru).pt['abcd'.indexOf(p.id)]*10),0)/10)}
 // 随机守恒
 for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd=[];const x=m=>Math.floor(Math.random()*m);
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];

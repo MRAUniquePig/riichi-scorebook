@@ -117,12 +117,14 @@ function fin(g,{st,h}){
   const D=st.k%n,ten=L.r.type=='draw'?(L.r.tenpai||[]).includes(D):L.wins.some(w=>w.p==D);
   return ten&&st.sc[D]>=G&&settle(st.sc,g.rule).rank[D]==1?'yame':'';
 }
+// 取到 0.1，正好一半时往远离 0 的方向进。先补掉浮点误差，累加很多场也不会偏
+const r01=x=>Math.sign(x)*Math.round(Math.abs(x)*10+1e-6)/10||0;
 function settle(sc,rule){
   const n=sc.length,o=sc.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b),rank=[],pt=[];
   const u=rule.uma.map((x,i)=>x+(i?0:(rule.ret-rule.start)*n/1000));
   o.forEach((i,j)=>{rank[i]=j+1;let v=u[j];
     if(rule.tie=='split'){const t=o.map((q,m)=>m).filter(m=>sc[o[m]]==sc[i]);v=t.reduce((a,m)=>a+u[m],0)/t.length}
-    pt[i]=Math.round(((sc[i]-rule.ret)/1000+v)*10)/10});
+    pt[i]=r01((sc[i]-rule.ret)/1000+v)});
   return{rank,pt,order:o};
 }
 /* 和牌点数的写法：荣和给总点，自摸给每家支付 */
@@ -148,7 +150,7 @@ function drawNeed(g,st,ri,p,aim,ok){
 function stats(gs){ // gs: 按时间升序的已完成对局
   const P=Object.create(null),get=id=>P[id]??={id,n:0,pt:0,r:[0,0,0,0],rs:0,hi:-1e9,lo:1e9,bust:0,ranks:[],cum:[0],opp:Object.create(null),seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),yk:Object.create(null),hands:0,win:0,ts:0,deal:0,ri:0,riw:0,wp:0,dp:0,draws:0,ten:0,ykm:0,best:0};
   for(const g of gs){const s=settle(g.final,g.rule);
-    g.seats.forEach((id,i)=>{const p=get(id),q=p.seat[i];p.m=g.mode;p.n++;p.pt+=s.pt[i];p.cum.push(Math.round(p.pt*10)/10);p.r[s.rank[i]-1]++;p.rs+=s.rank[i];p.ranks.push(s.rank[i]);p.hi=Math.max(p.hi,g.final[i]);p.lo=Math.min(p.lo,g.final[i]);if(g.final[i]<0)p.bust++;
+    g.seats.forEach((id,i)=>{const p=get(id),q=p.seat[i];p.m=g.mode;p.n++;p.pt=r01(p.pt+s.pt[i]);p.cum.push(p.pt);p.r[s.rank[i]-1]++;p.rs+=s.rank[i];p.ranks.push(s.rank[i]);p.hi=Math.max(p.hi,g.final[i]);p.lo=Math.min(p.lo,g.final[i]);if(g.final[i]<0)p.bust++;
       q.n++;q.rs+=s.rank[i];q.pt+=s.pt[i];
       g.seats.forEach((q,j)=>{if(j!=i){const o=p.opp[q]??={n:0,up:0,d:0};o.n++;if(s.rank[i]<s.rank[j])o.up++;o.d+=s.pt[i]-s.pt[j]}})});
     for(const{r,wins}of replay(g).h){if(r.type=='adj'||r.type=='chombo')continue;
