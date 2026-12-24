@@ -93,8 +93,9 @@ const A={...dexA,...EA,...HA,
   y:v=>{const w=curW(),rz=/^(两)?立直$/,ts='门前清自摸和';if((rz.test(v)||v=='一发')&&!w.yaku?.includes(v)&&!S.ri.includes(w.p)&&poor(w.p))return;
     if(v==ts&&w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku.some(x=>rz.test(x)))return toast('立直的人自摸一定带门前清自摸和');return A.open()} // 自摸又不算门清，就是有副露
     if(v=='对对和'&&S.hand.type=='tsumo'&&!w.open&&!w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku?.some(x=>rz.test(x)))return toast(SI);A.open()}
-    const o=(w.yaku?.length?w.yaku:preY(w).filter(x=>x!=v)).filter(x=>isYm(x)==isYm(v));w.yaku=o.includes(v)?o.filter(x=>x!=v):[...o.filter(x=>!EX.some(e=>e.includes(x)&&e.includes(v))),v];
-    if(w.yaku.includes('一发')&&!w.yaku.some(x=>rz.test(x)))w.yaku=v=='一发'?['立直',...w.yaku]:w.yaku.filter(x=>x!='一发');if(w.yaku.includes(v)&&rz.test(v)&&!S.ri.includes(w.p))mark(w.p,true);w.yaku.sort((a,b)=>yIx(a)-yIx(b));if(!w.yaku.length)w.han=0;reY(w)},
+    if(['白','发','中'].includes(v)&&!w.yaku?.includes(v)&&['白','发','中'].filter(x=>w.yaku?.includes(x)).length==2)return toast('白、发、中都有就是大三元，请到“役满役种”里选');
+    const o=(w.yaku?.length?w.yaku:preY(w).filter(x=>x!=v)).filter(x=>isYm(x)==isYm(v));w.yaku=o.includes(v)?o.filter(x=>x!=v):[...o.filter(x=>!clash(x,v,lg().mode)),v];
+    if(w.yaku.includes('一发')&&!w.yaku.some(x=>rz.test(x)))w.yaku=v=='一发'?['立直',...w.yaku]:w.yaku.filter(x=>x!='一发');if(w.yaku.includes(v)&&rz.test(v)&&!S.ri.includes(w.p))mark(w.p,true);w.yaku.sort((a,b)=>yIx(a)-yIx(b));if(v=='小三元'&&w.yaku.includes(v))toast('小三元带着两个役牌，一起算 4 番');if(!w.yaku.length)w.han=0;reY(w)},
   open:()=>{const w=curW(),had=w.yaku?.length;if(w.open&&S.hand.type=='tsumo'&&w.yaku?.includes('对对和'))return toast(SI);w.open=!w.open;w.yaku=w.open?(w.yaku||[]).filter(n=>YK[yIx(n)]?.[2]):had&&!w.yaku.some(isYm)?[...new Set([...preY(w),...w.yaku])].sort((a,b)=>yIx(a)-yIx(b)):w.yaku||[];if(had&&!w.yaku.length)w.han=0;reY(w)},
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},

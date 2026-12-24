@@ -16,14 +16,14 @@ function round(){const h=S.hand,g=lg(),r={type:h.type,riichi:['adj','chombo'].in
   return r}
 // 役种和局面要对得上：荣和、自摸各有不能选的，一发要先立直，天和地和分庄闲
 const RIY=['立直','两立直','一发'],TSY=['门前清自摸和','海底摸月','岭上开花','天和','地和'],RNY=['河底捞鱼','抢杠'];
-const yOk=(y,w,h,D)=>!(h.type=='ron'?TSY:RNY).includes(y)&&!(y=='天和'&&w.p!=D)&&!(y=='地和'&&w.p==D);
+const yOk=(y,w,h,D)=>!(h.type=='ron'?TSY:RNY).includes(y)&&!(y=='天和'&&w.p!=D)&&!(y=='地和'&&w.p==D)&&!(y=='四暗刻'&&h.type=='ron'&&lg().rule.dbl); // 荣和的四暗刻只有单骑
 const preY=w=>w.open?[]:[...(S.ri.includes(w.p)?['立直']:[]),...(S.hand.type=='tsumo'?['门前清自摸和']:[])];
 const isYm=n=>YK.find(y=>y[0]==n)?.[1]>12,ymOnly=w=>w?.han>12&&!w.yaku?.some(n=>!isYm(n)),yIx=n=>YK.findIndex(y=>y[0]==n);
 const noRi=w=>{if(w?.yaku?.some(y=>RIY.includes(y))){w.yaku=w.yaku.filter(y=>!RIY.includes(y));if(!w.yaku.length)w.han=0;reY(w)}};
 const fuFix=w=>w.yaku?.includes('七对子')?25:w.yaku?.includes('平和')?(S.hand.type=='tsumo'?20:30):0;
 // 门清荣和至少 40 符（平和、七对子除外）。没立直、选的役副露与否番数一样时，看不出是不是门清，30 符也放行
 const shut=w=>!w.open&&(S.ri.includes(w.p)||(w.yaku||[]).some(n=>{const y=YK[yIx(n)];return y&&y[1]!=y[2]}));
-const fuMin=w=>fuFix(w)||(S.hand.type=='ron'&&shut(w)?40:30);
+const fuMin=w=>fuFix(w)||fuLow(w,S.hand.type=='tsumo',shut(w));
 // 在点数表上改了番符，和选过的役种对不上，就把役种清掉
 const offY=w=>{if(w.yaku?.length&&(yakuHan(w,lg()?.rule)!=w.han||(w.han<5&&(fuFix(w)?fuFix(w)!=w.fu:w.fu<fuMin(w)))))w.yaku=[],w.dora=0,w.open=false};
 // 点棒和中央机芯。四边是四家的风位，庄家那一边亮着；棒子最多画四根，多了看数字
@@ -54,7 +54,7 @@ let hg,hk,ht='';
 const hear=(g,st,over)=>{const t=`${over?'对局结束':`${kn(st,g.mode)}${st.honba?` ${st.honba} 本场`:''}，庄家 ${nm(g.seats[st.k%g.mode])}`}，${g.seats.map((p,i)=>nm(p)+' '+nf(st.sc[i])).join('，')}`;if(hg!=g.id){hg=g.id;hk=t;ht=''}else if(S.hand)ht='';else if(hk!=t)hk=ht=t;return ht};
 function vLive(g){
   const at=S.hand?.at,{st}=replay(cut(g,at)),all=replay(g),h=all.h,n=g.mode,K=lastK(g),G=g.rule.goal,F=fin(g,all),over=!!F,L=h.at(-1),top=settle(st.sc,g.rule).order[0];
-  const hs=hear(g,all.st,over);if(!S.hand)voice(hs);const idle=()=>`${over?`<p class="say">${F=='bust'?'有人被飞了，对局结束':F=='yame'?`${esc(nm(g.seats[top]))} 坐庄拿下一位，对局结束`:G&&st.k>K+1&&st.sc[top]>=G?`${esc(nm(g.seats[top]))} 到了 ${nf(G)} 点，对局结束`:'规定局数打完了'}</p>${F=='end'&&!G&&st.sc[top]<g.rule.ret?`<p class="dim sm">没有人到 ${nf(g.rule.ret)} 点，约好延长的话可以接着记。</p>`:''}<button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:all4(g)?`<div class="al4"><p><b>四家都立直了</b><span>第四张立直牌没人荣和，就流局</span></p><button class="go" data-a="ab4">四家立直，流局</button></div>`:st.k>K?`<p class="say">没有人到 ${nf(G)} 点，${extN(g)}</p><p class="dim sm">谁先到 ${nf(G)} 点，这一局打完就结束。最多打到${kn({k:K+n},n)}。</p>`:''}
+  const hs=hear(g,all.st,over);if(!S.hand)voice(hs);const idle=()=>`${over?`<p class="say">${F=='bust'?'有人被飞了，对局结束':F=='yame'?`${esc(nm(g.seats[top]))} 坐庄拿下一位，对局结束`:G&&st.k>K+1&&st.sc[top]>=G?`${esc(nm(g.seats[top]))} 到了 ${nf(G)} 点，对局结束`:'规定局数打完了'}</p>${F=='end'&&!G&&st.sc[top]<g.rule.ret?`<p class="dim sm">没有人到 ${nf(g.rule.ret)} 点，约好延长的话可以接着记。</p>`:''}<button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:all4(g)?`<div class="al4"><p><b>四家都立直了</b><span>第四张立直牌没人荣和，就流局</span></p><button class="go" data-a="ab4">四家立直，流局</button></div>`:st.k>K&&st.sc[top]>=G?`<p class="say">庄家连庄，接着打</p><p class="dim sm">${esc(nm(g.seats[top]))} 已经够 ${nf(G)} 点。庄家不再连庄，或者庄家自己到了一位，就结束。</p>`:st.k>K?`<p class="say">没有人到 ${nf(G)} 点，${extN(g)}</p><p class="dim sm">有人到了 ${nf(G)} 点就结束，庄家连庄时先接着打。最多打到${kn({k:K+n},n)}。</p>`:''}
   ${NET&&!me?`<div class="iam"><span>你坐哪家？选了会转到牌桌下方</span><div class="wrap">${g.seats.map(p=>chip('iam',p,esc(nm(p)))).join('')}<button class="tx" data-a="iam" data-v="-">我不在这桌</button></div></div>`:''}
   ${h.length>2?'':h.length?`<p class="dim sm">有人立直就点他的座位，再点一次取消${NET?'，所有手机同步':''}。</p>`:`<ol class="gd"><li><b>有人立直</b><span>点他的座位，牌桌上会放一根点棒。再点一次取消。</span></li><li><b>这一局打完</b><span>点上面四个键里的一个，照提示点人、点番数。</span></li><li><b>记错了</b><span>记完后这里会出现“修改”和“撤销”。</span></li></ol>`}
   ${L?`<div class="last">${how(L.r)}<p><small>上一局，${kn(L.b,n)}${L.b.honba?` ${L.b.honba} 本场`:''}</small>${line(g,L)}</p><button class="tx" data-a="edr" data-v="${h.length-1}">修改</button><button class="tx" data-a="undo" data-v="${h.length}">撤销</button></div>`:''}
@@ -79,7 +79,7 @@ function needs(g,st){
   if(!on)return'<button class="mo" data-a="nd" data-v="1">看逆转条件</button>';
   const sc=st.sc.map((x,i)=>x-(S.ri.includes(i)?1000:0)),s=settle(sc,g.rule),up=S.goal==1,ok=up?(r,x)=>r==1&&x>=G:r=>r<n,aim=up?s.order[0]:s.order[n-2];
   const f=(p,how)=>{const w=need(g,st,S.ri,p,how,ok);return w?`<b class="n">${each(payTxt(w,how=='tsumo'?how:'ron',st.k%n,n,g.rule))}</b><small>${esc(hl(w))}</small>`:'不够'};
-  const goal=up?'夺一位':'脱末位',dw=s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).flatMap(i=>{const q=drawNeed(g,st,S.ri,i,aim,ok),N=j=>`<b>${esc(nm(g.seats[j]))}</b>`;return q?[(q=='alone'?`只有 ${N(i)} 听牌`:`${N(i)} 听牌、${N(aim)} 没听`)+`就能${goal}${i==st.k%n&&!(up&&G)?'（庄家听牌会连庄）':''}`]:[]});
+  const goal=up?'夺一位':'脱末位',dw=s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).flatMap(i=>{const q=drawNeed(g,st,S.ri,i,aim,ok),N=j=>`<b>${esc(nm(g.seats[j]))}</b>`;return q?[(q=='alone'?`${S.ri.some(j=>j!=i)?'除了立直的，':''}只有 ${N(i)} 听牌`:`${N(i)} 听牌、${N(aim)} 没听`)+`就能${goal}${i==st.k%n&&!(up&&G)?'（庄家听牌会连庄）':q=='aim'&&![i,aim].includes(st.k%n)?'（庄家没听才结束）':''}`]:[]});
   return`<div class="h"><h3>${st.k>lastK(g)?'延长中，':last?'最后一局，':''}逆转条件</h3><div class="row">${chip('goal',1,'夺一位',up)}${chip('goal',0,'脱末位',!up)}<button class="tx" data-a="nd" data-v="">收起</button></div></div>
   <table class="nd"><thead><tr><th>雀士</th><th>自摸</th><th>直击${up?'一位':n-1+'位'}</th><th>荣其他家</th></tr></thead><tbody>${s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).map(i=>{const o=s.order.filter(q=>q!=i&&q!=aim),l=o.map(q=>f(i,q));return`<tr><td class="nm2">${esc(nm(g.seats[i]))}</td><td>${f(i,'tsumo')}</td><td>${f(i,aim)}</td><td>${[...new Set(l)].length>1?o.map((q,j)=>`<small>${esc(nm(g.seats[q]))}</small>`+l[j]).join(''):l[0]}</td></tr>`}).join('')}</tbody></table><p class="dim sm">所需的最小和牌，已算上本场和供托${up&&G?`，也要让他到 ${nf(G)} 点`:''}。${up&&G&&sc[s.order[0]]<G?`${esc(nm(g.seats[s.order[0]]))} 还差 ${nf(G-sc[s.order[0]])} 点到 ${nf(G)}。`:''}${dw.length?'流局时，'+dw.join('；')+'。':'流局翻不了。'}</p>`}
 
@@ -115,7 +115,7 @@ function vHand(g,st){
   if(h.type=='abort')b+=`<div class="wrap abw" role="group" aria-label="途中流局的种类">${AB[n].map(t=>chip('why',t,t,h.why==t)).join('')}</div><p class="dim sm">${ABT[h.why]||''}庄家连庄，本场加 1，立直棒留在桌上。</p>`;
   if(h.type=='chombo')b+='<p class="dim sm">按满贯赔付，本局重打，立直棒退回。</p>';
   if(h.type=='adj')b+=`<p class="dim sm">用于罚点等情况，不改变场况。</p><div class="row">${g.seats.map((p,i)=>`<label class="f grow">${N(i)}<input id="adj${i}" data-c="adj" data-i="${i}" value="${esc(h.d[i])}" placeholder="例如 -8000"></label>`).join('')}</div>`;
-  if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>`;
+  if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>${h.type=='ron'&&S.ri.includes(h.loser)?`<p class="dim sm">立直宣言牌被荣和，立直不成立：在这里取消${N(h.loser)}的立直，不收立直棒。</p>`:''}`;
   const ok=w?.han,pay=ok?payTxt(w,h.type,st.k%n,n,g.rule):'';voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}

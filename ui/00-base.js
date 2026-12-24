@@ -2,10 +2,10 @@
 const $=s=>document.querySelector(s),app=$('#app'),band=$('#band');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nbs=t=>esc(t).split('，').map(x=>`<span class="nb">${x}</span>`).join('，'); // 只在逗号处换行
-const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+x.toFixed(d);return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
+const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+(Math.abs(x)+1e-9).toFixed(d);return(v?x>0?'+':'−':'')+v.toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
 // 全角数字、各种负号都认
 const nz=x=>String(x??'').normalize('NFKC').replace(/[−–—]/g,'-');
-const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—',av=(a,b,d=0)=>b?(a/b).toFixed(d):'—';
+const pc=(a,b)=>b?(100*a/b+1e-9).toFixed(1)+'%':'—',av=(a,b,d=0)=>b?(a/b+1e-9).toFixed(d):'—';
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=x=>String(x).padStart(2,'0'),day=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 // 零点到五点算前一天的牌局，时间前面写明“深夜”
