@@ -10,7 +10,7 @@ const until=async f=>{for(let i=0;i<200;i++){if(f())return;await new Promise(r=>
 const G={mode:4,len:'south',rule:{start:25000,ret:30000,uma:[30,10,-10,-30]},seats:['a','b','c','d'],rounds:[],ts:1,status:'live',note:''};
 try{
   // 页面和错误的链接
-  let r=await fetch(S.u);assert.equal(r.status,200);assert.match(await r.text(),/日麻战绩本/);assert.match(r.headers.get('referrer-policy'),/no-referrer/);
+  let r=await fetch(S.u);assert.equal(r.status,200);assert.match(await r.text(),/日麻战绩本/);assert.match(r.headers.get('referrer-policy'),/no-referrer/);assert.ok(!/https?:/.test(r.headers.get('content-security-policy'))); // 页面不向外面的网站要任何东西
   assert.equal((await fetch(S.u+'tiles.css',{headers:{'if-none-match':(await fetch(S.u+'tiles.css')).headers.get('etag')}})).status,304);
   const O=new URL(S.u).origin;for(const p of['/','/t/','/t/wrongkey99/','/t/wrongkey99/api/live','/data/scorebook.json','/server.mjs'])assert.equal((await fetch(O+p)).status,404,p);
   for(const p of['server.mjs','data/link-key.txt','..%2fserver.mjs','api/doc/games/x'])assert.equal((await fetch(S.u+p)).status,404,p);

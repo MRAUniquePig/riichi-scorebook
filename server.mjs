@@ -91,7 +91,7 @@ setInterval(() => { // 连着但一分钟收不下数据的（多半已经断了
 /* ---------- 网页文件 ---------- */
 const HEAD = {
   'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer',
-  'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 const TYPES = {'index.html': 'text/html; charset=utf-8', 'tiles.css': 'text/css; charset=utf-8'}, cache = {};
 function page(req, res, name) {
