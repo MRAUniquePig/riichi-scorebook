@@ -1,6 +1,6 @@
 """一个很小的渲染器：把牌、按键、桌框、机芯和点棒按同一盏灯渲染成贴图。
 
-灯是牌桌上方偏左上的一块方形柔光灯，其余来自房间的弱光和台布反上来的绿光。
+灯是牌桌上方偏左上的一块方形柔光灯，其余来自房间的弱光和台布反上来的蓝光。
 solid() 用距离场走光线，画有厚度的东西（牌、按键）；relief() 用高度图算法线，画浮雕一样的东西（刻字、桌框、机芯、点棒）。
 坐标：x 向右，y 向上，z 朝向看的人。颜色在线性空间里算，最后转回 sRGB。"""
 import numpy as np
@@ -10,7 +10,7 @@ KEY = np.array([-.46, .74, 1.12]); KEY = KEY / np.linalg.norm(KEY)
 U = np.cross([0, 1, 0], KEY); U = U / np.linalg.norm(U)         # 灯面的横竖两个方向
 V_ = np.cross(KEY, U)
 FILL = np.array([.10, -.97, .20]); FILL = FILL / np.linalg.norm(FILL)   # 看牌的人这一侧的补光
-BOUNCE = np.array([.17, .22, .20])                              # 台布反光
+BOUNCE = np.array([.17, .185, .215])                              # 台布反光
 rng = np.random.default_rng(13)
 
 

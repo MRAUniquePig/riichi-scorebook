@@ -81,7 +81,7 @@ def rim(size=150, wd=11, r=38, k=3):
     lipd = np.exp(-((t - .90) / .035) ** 2) * .10                  # 里口一道细槽
     hgt = (prof - lipd) * wd * k * .46
     y, x = np.mgrid[0:n, 0:n] / n
-    al = np.broadcast_to(hexc('#0a2224'), (n, n, 3)) * 1.
+    al = np.broadcast_to(hexc('#191e26'), (n, n, 3)) * 1.
     c = srgb(relief(hgt, al, gloss=.055, rough=.13, ao_r=5, spec=3.1, wrap=.1))
     a = np.clip(d + .5, 0, 1) * np.clip(wd * k - d + .5, 0, 1)
     return img(np.concatenate([c, a[..., None] * 255], -1))
@@ -112,9 +112,9 @@ def console(n=520):
     hgt = hgt - step(-.004 * n, .010 * n, sg) * .012 * n - step(-.006 * n, .010 * n, inn) * .024 * n
     hgt = G(hgt, 1.2)
     y, x = np.mgrid[0:n, 0:n] / n
-    al = np.zeros((n, n, 3)) + hexc('#14282a')
-    al = al + (hexc('#17595a') * (.55 + .45 * (1 - y))[..., None] - al) * step(0, .008 * n, sg)[..., None]
-    al = al + (hexc('#04181a') - al) * step(0, .008 * n, inn)[..., None]
+    al = np.zeros((n, n, 3)) + hexc('#20242c')
+    al = al + (hexc('#1f293b') * (.55 + .45 * (1 - y))[..., None] - al) * step(0, .008 * n, sg)[..., None]
+    al = al + (hexc('#11151c') - al) * step(0, .008 * n, inn)[..., None]
     c = relief(hgt, al, gloss=.05, rough=.12, ao_r=9, ao_k=1.1, shadow=20, spec=2.2 - 1.5 * step(0, .02 * n, inn)[..., None][..., 0], wrap=.1)
     # 屏幕玻璃上斜着的一片反光
     q = x * .55 + y
@@ -151,7 +151,7 @@ def stick(kind, w=540, h=60, S=2):
     al = np.zeros((m, n, 3)) + hexc('#fbf3df')
     al = al * (1 + norm(G(rng.normal(size=(m, n)), (1.2, 26)))[..., None] * .008)
     u, v = x - n / 2, y - m / 2
-    dots = [(0, 0, m * .27, '#cf2418')] if kind == 1 else [((i - 1.5) * m * .40, s * m * .17, m * .095, '#1c2526') for i in range(4) for s in (-1, 1)]
+    dots = [(0, 0, m * .27, '#cf2418')] if kind == 1 else [((i - 1.5) * m * .40, s * m * .17, m * .095, '#212327') for i in range(4) for s in (-1, 1)]
     for cx, cy, r, c in dots:
         q = np.clip(r - np.hypot(u - cx, v - cy) + .5, 0, 1)
         hgt = hgt - G(q, 2.2) * m * .035
@@ -168,7 +168,7 @@ def felt(n=288):
     f = norm(p(.55) * .5 + p((.6, 2.1)) * .5 + p((2.1, .6)) * .5 + p(1.2) * .25)
     a = np.clip(np.abs(f) * 4.4, 0, 15)
     o = np.zeros((n, n, 4))
-    o[..., :3] = np.where(f[..., None] > 0, [214, 255, 248], [0, 26, 28])
+    o[..., :3] = np.where(f[..., None] > 0, [240, 245, 255], [17, 22, 31])
     o[..., 3] = np.where(f > 0, a * .8, a * 1.5)
     return img(o)
 
@@ -178,7 +178,7 @@ def paper(n=320):
     p = lambda s: norm(G(rng.normal(size=(n, n)), s, mode='wrap'))
     f = norm(p((.7, 5)) * .6 + p((5, .7)) * .35 + p(1.0) * .4 + p(14) * .5)
     o = np.zeros((n, n, 4))
-    o[..., :3] = [70, 92, 88]
+    o[..., :3] = [82, 87, 96]
     o[..., 3] = np.clip(f * 1.7 + .9, 0, 6)
     return img(o)
 
@@ -198,7 +198,7 @@ def main():
     gl = {k: base64.b64decode(v.split(',')[1]) for k, v in json.load(open(os.path.join(HERE, 'glyphs.json'))).items()}
     glyphs = {k: glyph(gl['5' + k[1]] if k[0] == '0' else gl[k], k[0] == '0') for k in [*gl, '0m', '0p', '0s'] if k not in 'PB'}
     parts = {'.tl,.bt,.hw': body(400), '.tl.bk': body(400, back=True), '.tl.sd': body(536, wide=True), '.face': console(), '.face .wd.e': lamp(), '.bn': stick(1), '.bn.hb': stick(0)}
-    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before,.fxr b::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#12393b', '#071c1e', share=.7), '.mat::after': rim()}
+    keys = {'.key::before,.mat .seat.on::before': slab(IVORY, RED), 'button.go::before,.fxr b::before': slab(RED, SIDE, lip=6, share=.6), '.mat .seat.lo::before': slab('#2b333f', '#141820', share=.7), '.mat::after': rim()}
     if len(sys.argv) > 1:
         o = Image.new('RGB', (1900, 1500), (16, 112, 106))
         x = y = 16

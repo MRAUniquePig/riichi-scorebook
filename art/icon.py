@@ -14,7 +14,7 @@ def cloth():
     """台布：灯光从左上照下来，四角自然暗下去"""
     y, x = np.mgrid[0:W, 0:W] / W
     d = np.clip(np.hypot((x - .40) * .95, y - .30) / .92, 0, 1)[..., None]
-    a, b, c = np.array([42, 170, 159.]), np.array([14, 116, 110.]), np.array([4, 58, 62.])
+    a, b, c = np.array([60, 80, 118.]), np.array([38, 51, 77.]), np.array([18, 26, 41.])
     im = np.where(d < .45, a + (b - a) * (d / .45), b + (c - b) * ((d - .45) / .55))
     g = bake.norm(bake.G(np.random.default_rng(3).normal(size=(W, W)), 1.1))[..., None]
     return Image.fromarray(np.clip(im + g * 2.4, 0, 255).astype(np.uint8)).convert('RGBA')
@@ -28,8 +28,8 @@ def icon(k):
     x, y = (W - w) // 2, (W - t.height) // 2 - int(w * .015)
     m = t.split()[3]
     for blur, dx, dy, al in ((.17, .05, .17, 150), (.03, .005, .035, 190)):       # 散开的一片，和贴着桌面的一道
-        s = Image.new('RGBA', (W, W), (0, 28, 31, 0))
-        s.paste((0, 28, 31, al), (x + int(w * dx), y + int(w * dy)), m)
+        s = Image.new('RGBA', (W, W), (18, 24, 33, 0))
+        s.paste((18, 24, 33, al), (x + int(w * dx), y + int(w * dy)), m)
         im = Image.alpha_composite(im, s.filter(ImageFilter.GaussianBlur(w * blur)))
     im.alpha_composite(t, (x, y))
     return im.convert('RGB')
