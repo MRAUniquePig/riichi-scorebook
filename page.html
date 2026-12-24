@@ -9,10 +9,17 @@
 <style>
 @@CSS@@
 </style>
+<script>
+// 旧手机不认 light-dark()（iOS 17.5、Chrome 123 起才有）和 color-mix()，整页会白底白字：先按现在的明暗换成普通颜色
+(function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
+document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
+// 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
+addEventListener('error',function(e){var p=document.getElementById('wait');if(p&&e.message)p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
+</script>
 </head>
 <body>
 <header><div class="in"><div class="bar"><h1><a href="#play">日麻战绩本</a></h1><nav aria-label="主导航"><a href="#play"><span class="tl"><i class="tE"></i></span>对局</a><a href="#rank"><span class="tl"><i class="t1m"></i></span>排行</a><a href="#log"><span class="tl"><i class="tC"></i></span>记录</a><a href="#rules"><span class="tl"><i class="t1p"></i></span>设置</a></nav><button id="inv" data-a="inv" data-on>邀请朋友</button></div><div id="band"></div></div></header>
-<div class="sheet"><main id="app" class="in"><p class="dim">正在读取战绩…</p></main></div>
+<div class="sheet"><main id="app" class="in"><p class="dim" id="wait">正在读取战绩…</p></main></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 
