@@ -44,15 +44,28 @@ try{
   assert.equal(await new Promise((ok,no)=>{const u=new URL(S.u);http.get({host:u.hostname,port:u.port,path:'//'},r=>{r.resume();ok(r.statusCode)}).on('error',no)}),404);
   assert.equal((await post('nope/x',{op:'set',data:{}})).s,404);assert.equal((await post('players/__proto__',{op:'set',base:0,data:{name:'p',ts:1}})).s,200);assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{origin:'https://evil.example'})).s,403);
   assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{'content-type':'text/plain'})).s,415);
-  await post('players/x',{op:'set',base:0,data:{name:'a',z:'x'.repeat(70000)}}).then(x=>assert.equal(x.s,413),()=>{});
+  await post('players/x',{op:'set',base:0,data:{name:'a',z:'x'.repeat(70000)}}).then(x=>assert.equal(x.s,413));
   // 删除留底
-  const d=await post('players/a',{op:'delete',base:p.v});assert.equal(d.s,200);assert.match(fs.readFileSync(path.join(dir,'deleted.jsonl'),'utf8'),/小林/);
+  const used=await post('players/a',{op:'delete',base:p.v});assert.equal(used.s,409);assert.equal(used.d.name,'小林'); // 已经坐进对局里的人删不掉
+  const u=await post('players/u',{op:'set',base:0,data:{name:'小林'}}),d=await post('players/u',{op:'delete',base:u.v});assert.equal(d.s,200);assert.match(fs.readFileSync(path.join(dir,'deleted.jsonl'),'utf8'),/小林/);
+  const F=path.join(dir,'scorebook.json'),disk=()=>JSON.parse(fs.readFileSync(F,'utf8')).docs,all=async s=>{const o=S;S=s||S;const L=listen();await until(()=>L.ev.some(e=>e[0]=='all'));L.close();S=o;return L.ev.find(e=>e[0]=='all')[1]},on=async(s,...a)=>{const o=S;S=s;const p=post(...a);S=o;return p};
+  // 磁盘写不进去：要报错，内存里也不能变，不然手机会以为存上了
+  fs.chmodSync(dir,0o500);assert.equal((await post('games/ro',{op:'set',base:0,data:G})).s,500);fs.chmodSync(dir,0o700);assert.ok(!(await all())['games/ro']);
+  // 同一个文件夹开了两份服务，轮流记也不会互相盖掉；拿着旧版本的改动照样被拒绝
+  {const S2=await boot(),a=await post('games/m1',{op:'set',base:0,data:G}),b=await on(S2,'games/m2',{op:'set',base:0,data:G});assert.equal(b.s,200);
+   const c=await post('games/m1',{op:'set',base:a.v,data:{...G,rounds:[{type:'abort'}]}});assert.equal(c.s,200);const st=await on(S2,'games/m1',{op:'set',base:a.v,data:G});assert.equal(st.s,409);assert.equal(st.d.rounds.length,1);
+   assert.ok(disk()['games/m1'].d.rounds.length==1&&disk()['games/m2']);await stop(S2)}
+  // 开着的时候把备份复制回来：读进来接着写，不会被内存里的旧内容盖掉
+  {const x=disk();x['games/back']={v:5,d:{...G,note:'从备份回来的'}};fs.writeFileSync(F,JSON.stringify({docs:x}));assert.equal((await post('players/n',{op:'set',base:0,data:{name:'新'}})).s,200);assert.equal(disk()['games/back'].d.note,'从备份回来的');assert.ok((await all())['games/back'])}
+  // 写到一半被强行关掉：说过存上的都在，文件是完整的，剩下的半个临时文件不碍事
+  {const okd=[];let go=true;const w=(async()=>{for(let i=0;go;i++)try{if((await post('games/kill'+i,{op:'set',base:0,data:{...G,ts:i+1}})).s==200)okd.push(i)}catch{return}})();await until(()=>okd.length>40);S.c.kill('SIGKILL');go=false;await w;
+   fs.writeFileSync(F+'.tmp','{"docs":{"games');S=await boot();const x=await all();assert.ok(okd.every(i=>x['games/kill'+i]?.d.ts==i+1));assert.ok(x['games/g1'])}
   // 重启后数据还在、链接不变；换链接后旧的失效、数据还在
   const old=S.u;A.close();B.close();await stop(S);S=await boot();assert.equal(new URL(S.u).pathname,new URL(old).pathname);
   let C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.equal(C.ev.find(e=>e[0]=='all')[1]['games/g1'].d.rounds.length,2);C.close();await stop(S);
   S=await boot(['--new-link']);assert.notEqual(new URL(S.u).pathname,new URL(old).pathname);assert.equal((await fetch(new URL(new URL(old).pathname,S.u))).status,404);
   C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.ok(C.ev.find(e=>e[0]=='all')[1]['games/g1']);C.close();await stop(S);
   // 数据文件坏了要拒绝启动，不能覆盖
-  fs.writeFileSync(path.join(dir,'scorebook.json'),'{坏');await assert.rejects(boot());assert.equal(fs.readFileSync(path.join(dir,'scorebook.json'),'utf8'),'{坏');
+  for(const t of['{坏','','{}','{"docs":[]}','{"docs":{"games/a":{"v":1}}}']){fs.writeFileSync(F,t);await assert.rejects(boot(),e=>/战绩文件读不出来/.test(e.message)&&e.message.includes(path.join(dir,'backup')));assert.equal(fs.readFileSync(F,'utf8'),t)}
   console.log('server ok');
 }catch(e){console.error(e);process.exitCode=1}finally{try{S.c.kill('SIGKILL')}catch{}fs.rmSync(dir,{recursive:true,force:true})}

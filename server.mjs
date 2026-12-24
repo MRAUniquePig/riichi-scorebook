@@ -32,19 +32,31 @@ const KEY = fs.readFileSync(KEYF, 'utf8').trim(), ROOT = `/t/${KEY}/`;
 if (!/^[\w-]{8,64}$/.test(KEY)) throw new Error(`${KEYF} 里的钥匙格式不对，删掉它再启动会生成新的`);
 
 // docs: { 'games/xxx': {v: 版本号, d: 内容} }。文件损坏时直接报错退出，绝不拿空数据盖掉它
-let docs = Object.create(null);
-if (fs.existsSync(FILE)) Object.assign(docs, JSON.parse(fs.readFileSync(FILE, 'utf8')).docs);
+let docs = Object.create(null), mark = '';
+const stamp = () => { try { const s = fs.statSync(FILE); return [s.ino, s.size, s.mtimeMs].join(); } catch { return ''; } };
+function load() {
+  const m = stamp(), next = Object.create(null); if (!m) return;
+  try {
+    const x = JSON.parse(fs.readFileSync(FILE, 'utf8'))?.docs, isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+    if (!isObj(x)) throw new Error('没有 docs 这一项');
+    for (const k in x) if (!isObj(x[k]) || !Number.isFinite(x[k].v) || !isObj(x[k].d)) throw new Error(`${k} 这一条不完整`);
+    docs = Object.assign(next, x); mark = m;
+  } catch (e) { throw new Error(`战绩文件读不出来（${e.message}），没有改动它：\n    ${FILE}\n  每天的备份在 ${BAK}\n  把最近一天的备份复制过来，改名成 scorebook.json，再启动。`); }
+}
+// 文件被别的程序换过（恢复了备份，或者同一个文件夹开了第二份服务）：先读进来，再接着写
+const sync = () => { const m = stamp(); if (m && m !== mark) { load(); cast('all', docs); } };
+try { load(); } catch (e) { console.error('\n  ' + e.message + '\n'); process.exit(1); }
 
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 function persist(next) {
   const b = path.join(BAK, today() + '.json');
   if (fs.existsSync(FILE) && !fs.existsSync(b)) { // 每天第一次改动前留一份备份
-    fs.copyFileSync(FILE, b);
+    fs.copyFileSync(FILE, b + '.tmp'); fs.renameSync(b + '.tmp', b);
     for (const f of fs.readdirSync(BAK).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().slice(0, -KEEP_BACKUPS)) fs.unlinkSync(path.join(BAK, f));
   }
   const tmp = FILE + '.tmp', fd = fs.openSync(tmp, 'w', 0o600);
   try { fs.writeFileSync(fd, JSON.stringify({docs: next})); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, FILE);
+  fs.renameSync(tmp, FILE); mark = stamp();
 }
 
 /* ---------- 内容检查 ---------- */
@@ -72,6 +84,7 @@ const send = (res, ev, data) => res.write(`event: ${ev}\ndata: ${JSON.stringify(
 const cast = (ev, data) => { for (const c of clients) send(c, ev, data); };
 setInterval(() => { // 连着但一分钟收不下数据的（多半已经断了），关掉它，免得积压占内存
   for (const c of clients) if (!c.writableNeedDrain) c.stuck = 0; else if ((c.stuck = (c.stuck || 0) + 1) > 4) c.destroy();
+  try { sync(); } catch (e) { console.error(e.message); }
   cast('ping', clients.size);
 }, 15000).unref();
 
@@ -99,7 +112,7 @@ const links = () => PUBLIC ? [PUBLIC + ROOT] : lan().map(a => `http://${a}:${por
 
 /* ---------- 请求 ---------- */
 const json = (res, code, x) => res.writeHead(code, {...HEAD, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}).end(JSON.stringify(x));
-const body = req => new Promise((ok, no) => { let n = 0; const b = []; req.on('data', c => { n += c.length; if (n > MAX_BODY) { no(Object.assign(new Error('too large'), {code: 413})); req.destroy(); } else b.push(c); }); req.on('end', () => ok(Buffer.concat(b).toString('utf8'))); req.on('error', no); });
+const body = req => new Promise((ok, no) => { let n = 0; const b = []; req.on('data', c => { n += c.length; if (n <= MAX_BODY) b.push(c); else if (n > 64 * MAX_BODY) req.destroy(); else { b.length = 0; no(Object.assign(new Error('too large'), {code: 413})); } }); req.on('end', () => ok(Buffer.concat(b).toString('utf8'))); req.on('error', no); });
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -112,6 +125,7 @@ const server = http.createServer(async (req, res) => {
     if (get && r === 'api/live') {
       if (clients.size >= MAX_CLIENTS) return json(res, 503, {error: 'busy'});
       res.writeHead(200, {...HEAD, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'});
+      try { sync(); } catch (e) { console.error(e.message); }
       clients.add(res); send(res, 'all', docs); cast('ping', clients.size);
       return void res.on('close', () => { clients.delete(res); cast('ping', clients.size); });
     }
@@ -121,12 +135,14 @@ const server = http.createServer(async (req, res) => {
     if (!/^application\/json\b/.test(req.headers['content-type'] || '')) return json(res, 415, {error: 'type'});
 
     // {op:'set'|'update'|'delete', base:改动所依据的版本, data}。版本对不上说明别人先改了，拒绝并给出最新内容
-    const {op, base, data} = JSON.parse(await body(req)) ?? {}, k = m[1] + '/' + m[2], cur = docs[k];
+    const {op, base, data} = JSON.parse(await body(req)) ?? {}, k = m[1] + '/' + m[2]; sync(); const cur = docs[k];
     if (!['set', 'update', 'delete'].includes(op)) return json(res, 400, {error: 'invalid'});
     if ((base ?? 0) !== (cur?.v ?? 0)) return json(res, 409, {error: 'conflict', v: cur?.v ?? 0, d: cur?.d ?? null});
     const v = Math.max(Date.now(), (cur?.v ?? 0) + 1), next = Object.assign(Object.create(null), docs);
     if (op === 'delete') {
       if (!cur) return json(res, 200, {v: 0});
+      // 另一台手机刚让他坐下开了一桌：不能删，不然那一场里没有名字
+      if (m[1] === 'players' && Object.keys(docs).some(q => q.startsWith('games/') && docs[q].d.seats?.includes?.(m[2]))) return json(res, 409, {error: 'conflict', v: cur.v, d: cur.d});
       if (fs.existsSync(GONE) && fs.statSync(GONE).size > MAX_GONE) fs.renameSync(GONE, GONE.replace('.jsonl', '.old.jsonl'));
       fs.appendFileSync(GONE, JSON.stringify({at: new Date().toISOString(), k, d: cur.d}) + '\n', {mode: 0o600}); // 删掉的留底，可以找回
       delete next[k]; persist(next); docs = next; cast('doc', {k, v: 0, d: null});
@@ -141,9 +157,9 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, {v});
   } catch (e) {
     if (res.headersSent || res.destroyed) return void res.destroy();
-    const code = e.code === 413 ? 413 : e instanceof SyntaxError ? 400 : 500;
-    if (code === 500) console.error(new Date().toLocaleString(), e.message);
-    json(res, code, {error: code === 500 ? 'server' : 'invalid'});
+    const code = e.code === 413 ? 413 : e instanceof SyntaxError ? 400 : ['ENOSPC', 'EDQUOT'].includes(e.code) ? 507 : 500;
+    if (code >= 500) console.error(new Date().toLocaleString(), code === 507 ? '这台电脑的硬盘满了，刚才的改动没有存上。腾出空间后再记。' : e.message);
+    json(res, code, {error: code === 507 ? 'full' : code === 500 ? 'server' : 'invalid'});
   }
 });
 server.on('error', async e => {
