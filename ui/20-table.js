@@ -65,7 +65,7 @@ function vLive(g){
   return[`<div class="live"><h1 class="vh">${kind(g)}记分</h1><div class="tb"><div class="mb"><button data-a="leave" aria-label="返回对局页">返回</button>${NET?`<button class="tx mid" data-a="inv">${kind(g)}<small data-on>${online>1?online+' 台在线':'邀请朋友'}</small></button>`:`<span class="mid">${kind(g)}</span>`}<button data-a="diff" aria-pressed="${diff}">点差</button><button data-a="rot" aria-label="把下一家转到牌桌下方">换视角</button>${S.hand||!L?'':`<button class="tx lq" data-a="undo" data-v="${h.length}">撤销上一局</button>`}${S.hand||!over?'':'<button class="go lq" data-a="finish">结算这一场</button>'}</div>${mat(g,st)}<div class="keys">${[['ron','荣和','有人放铳'],['tsumo','自摸','自己摸到'],['draw','流局',all4(g)&&!S.hand?'四家立直':'没人和牌'],['abort','其他','途中流局等']].map(([k,t,d])=>`<button class="key k-${k}" data-a="hand" data-v="${k}" aria-pressed="${S.hand?.type==k&&S.hand.at==null}">${t}<small>${d}</small></button>`).join('')}</div></div><div class="rt"><div class="pan">${S.hand?vHand(g,st):idle()}</div>${big?`<section class="pan">${way}${end}</section>`:''}</div></div>`,
   big?'':(way&&`<section class="card">${way}</section>`)+end];
 }
-const xym=k=>('　　两三四五六七八'[k]||k)+'倍役满',hl=w=>w.han>=26?xym(w.han/13):(HAN.find(x=>x[0]==w.han)?.[1]||w.han+'番')+(w.han<5?w.fu+'符':'');
+const xym=k=>('　　两三四五六七八'[k]||k)+'倍役满',hl=w=>w.han>=26?xym(w.han/13):(HAN.filter(x=>x[0]<=w.han).pop()?.[1]||w.han+'番')+(w.han<5?w.fu+'符':'');
 const yl=w=>(w.yaku||[]).length?'（'+w.yaku.join('、')+(w.dora?'、宝牌'+w.dora:'')+'）':'';
 // 一局的写法：和牌方式是一张小牌（和按键同色），满贯以上标红，立直的人在自己那一列放一根点棒
 const how=r=>{const[c,t]={ron:['r','荣'],tsumo:['t','摸'],draw:['d','流'],abort:['d','途'],chombo:['x','错'],adj:['x','调']}[r.type]||['x','·'];return`<i class="hw ${c}" aria-hidden="true">${t}</i>`};
@@ -116,7 +116,7 @@ function vHand(g,st){
   if(h.type=='chombo')b+='<p class="dim sm">按满贯赔付，本局重打，立直棒退回。</p>';
   if(h.type=='adj')b+=`<p class="dim sm">用于罚点等情况，不改变场况。</p><div class="row">${g.seats.map((p,i)=>`<label class="f grow">${N(i)}<input id="adj${i}" data-c="adj" data-i="${i}" value="${esc(h.d[i])}" placeholder="例如 -8000"></label>`).join('')}</div>`;
   if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>`;
-  const ok=w?.han,pay=ok?payTxt(w,h.type,st.k%n,n,g.rule):'';voice(`${head}${ok?`，${hl(w)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
+  const ok=w?.han,pay=ok?payTxt(w,h.type,st.k%n,n,g.rule):'';voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
