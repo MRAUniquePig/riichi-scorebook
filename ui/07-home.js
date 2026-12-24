@@ -18,4 +18,4 @@ function homeTip(){
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return'';
   return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
-const HA={fresh:()=>location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
+const HA={fresh:()=>S.hand||S.form?toast('先把手上这一局记完，再刷新',['fresh','刷新',''],20000):location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};

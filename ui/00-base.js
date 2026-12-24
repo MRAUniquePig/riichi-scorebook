@@ -36,7 +36,7 @@ function netDb(){
       try{r=await fetch('api/doc/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,base,data}),signal:AbortSignal.timeout?.(8000)});x=await r.json().catch(()=>({}))}
       catch{if(k>1)throw{code:'offline'};await new Promise(z=>setTimeout(z,400*(k+1)));continue}
       if(r.status==409){if(!x.d||(D[p]?.v||0)<x.v)put(x.v,x.d);if(k&&same(x.d,want))return;throw{code:'conflict'}}
-      if(!r.ok)throw{code:r.status==507?'quota_exceeded':r.status==404?'gone':'server'};
+      if(!r.ok)throw{code:r.status==507?'quota_exceeded':r.status==404?'gone':r.status==400||r.status==413?'bad':'server'};
       if((D[p]?.v||0)==base)put(x.v,want);return}};
   open();return{doc:p=>({set:d=>send(p,'set',d),update:d=>send(p,'update',d),delete:()=>send(p,'delete')}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(ready)fire(c)}})}
 }
@@ -74,7 +74,7 @@ async function save(path,data,msg){
   catch(e){if(e?.code=='ri')syncRi();else if(e?.code=='conflict'&&gid){endHand();S.form=null}toast(why(e));return false}
   finally{busy=false;clearTimeout(slow)}
 }
-const why=e=>({invalid_argument:'没有保存：你只有查看权限，请让拥有者邀请你为编辑者',quota_exceeded:'没有保存：存储空间已满',conflict:OT+'刚改过，已换成最新的，请看一下再记',ri:'立直刚有变化，请核对后再点一次',gone:'没有保存：链接已经换了，请再要一次新链接',offline:'网络不通，没有保存。连上后再点一次'})[e?.code]||'没有保存，请检查网络后重试';
+const why=e=>({invalid_argument:'没有保存：你只有查看权限，请让拥有者邀请你为编辑者',quota_exceeded:'没有保存：存储空间已满',conflict:OT+'刚改过，已换成最新的，请看一下再记',ri:'立直刚有变化，请核对后再点一次',gone:'没有保存：链接已经换了，请再要一次新链接',offline:'网络不通，没有保存。连上后再点一次',bad:'没有保存：内容不对，请刷新后再试'})[e?.code]||(LS?'没有保存，请刷新后再试':'没有保存，请检查网络后重试');
 // 立直标记存在对局里，所有手机同步。连着点几下也按顺序存；这一局已经被记掉就作罢，不能算到下一局
 let rq=Promise.resolve(),rw=0;
 const syncRi=()=>{const g=lg();if(g&&!rw&&S.hand?.at==null)S.ri=[...(g.ri||[])]};
