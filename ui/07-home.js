@@ -1,5 +1,7 @@
 /* ---------- 放到主屏幕：战绩存在浏览器里，放到主屏幕才不容易被清掉 ---------- */
-const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram/i.test(UA);
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
+  // 认得出名字的几个 App；另外 iPhone 上不带 Safari 字样的、安卓上带 wv 的，也都是 App 里的网页
+  INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram|; wv\)/i.test(UA)||IOS&&!/Safari\//.test(UA);
 const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 // 安卓和电脑上的 Chrome 会给一个安装的机会，先收着，等人点了“安装”再用
 let canAdd=null;
@@ -11,9 +13,9 @@ const HOW=()=>IOS?`<ol class="hst"><li>在 Safari 里点分享 ${SHR}，新系�
 // 开局页的提示。微信里打开的先请他换到浏览器；iPhone 说步骤；能直接安装的给按钮。x 是按钮
 function homeTip(){
   if(!LS||DEMO||homed())return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;
-  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选“在浏览器打开”。','');
-  if(tipOff())return'';const n=done().length,no='<button class="tx" data-a="notip">不用了</button>';
+  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。','');
+  if(tipOff())return'';const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return'';
-  return C('先放到主屏幕',n?`放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边的“设置”里恢复。`:'从主屏幕打开再记，战绩就不会被 Safari 清掉。',`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
+  return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
 const HA={fresh:()=>location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
