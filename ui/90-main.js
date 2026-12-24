@@ -1,6 +1,6 @@
 /* ---------- 渲染与事件 ---------- */
 function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
-  if(g&&S.hand?.sent<(g.rounds||[]).length)S.hand=null;
+  if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
   for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&v.startsWith('rules-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}
   if(auto&&v=='play'){auto=false;const l=lives();if(!S.live&&!S.form&&l.length==1&&Date.now()-l[0].ts<6*36e5){S.live=l[0].id;syncRi();return render()}}
@@ -13,7 +13,7 @@ function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
   if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();
   // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
-  if(f&&!f.isConnected){try{if(key)$(key)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
+  if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   fx?.();awake(!!g&&!S.form)}
 // 主屏幕上的页面可能一直开着：回到前台时查一次更新，换好了提示刷新。刚打开的页面本来就是最新的，不提示
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
