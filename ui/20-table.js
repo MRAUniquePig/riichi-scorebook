@@ -47,7 +47,7 @@ function mat(g,st){
   return`<div class="mat n${n} ${pick?'pick':''}"><i class="ft0"></i>${S.ri.map(i=>`<i class="zn p${(i-rot+n)%n}"></i>`).join('')}${S.ri.length==n?'<i class="zn pc"></i>':''}${sc.map((v,i)=>{
     const on=h&&(h.w.some(w=>w.p==i)||(h.type=='draw'&&(h.nm?h.nagashi.includes(i):h.tenpai.includes(i)||S.ri.includes(i)))),lo=h&&((h.type=='ron'&&h.loser==i)||(h.type=='chombo'&&h.p==i)),tag=on?({ron:'荣和',tsumo:'自摸',draw:h.nm?'满贯':'听牌'})[h.type]:lo?(h.type=='ron'?'放铳':'错和'):'';
     const f=fl&&fl.d[i],show=diff&&i!=rot?sn(v-mine):nf(f?rolled(v-f,v):v);
-    return`<button class="seat p${(i-rot+n)%n} ${on?'on':''} ${lo?'lo':''}" data-a="seat" data-v="${i}" aria-pressed="${!!(on||lo||(!h&&S.ri.includes(i)))}" aria-label="${WIND[(i-D+n)%n]}家 ${esc(nm(g.seats[i]))}，${nf(v)} 点，第 ${rk[i]}位${S.ri.includes(i)?'，已立直':''}${tag?'，'+tag:''}"><span class="nm">${wind((i-D+n)%n)}<b>${esc(nm(g.seats[i]))}</b>${i==D&&!ended(g,st)?'<i class="zh">庄</i>':''}</span><span class="pw"><span class="pt ${diff&&i!=rot?'df ':''}${(diff&&i!=rot?v<mine:v<0)?'neg':''}" ${f&&!diff?`data-from="${v-f}" data-to="${v}"`:''}>${show}</span>${tag?`<em class="tag">${tag}</em>`:S.ri.includes(i)?`<em class="tag rch" ${late(i)}>立直</em>`:''}</span><span class="sub ${f?'hid':''}" ${f?`style="${dl(fl.t)}"`:''}>${pv?`<b class="d n ${cls(pv[i])}">${sn(pv[i])}</b>`:`<b class="n">${rk[i]}</b>位${v<top?`　差<b class="n">${nf(top-v)}</b>`:''}`}</span>${f?`<em class="fly ${cls(f)}" style="${dl(fl.t)}">${sn(f)}</em>`:''}</button>`}).join('')}
+    return`<button class="seat p${(i-rot+n)%n} ${on?'on':''} ${lo?'lo':''}" data-a="seat" data-v="${i}" aria-pressed="${!!(on||lo||(!h&&S.ri.includes(i)))}" aria-label="${WIND[(i-D+n)%n]}家 ${esc(nm(g.seats[i]))}，${nf(v)} 点，第 ${rk[i]}位${S.ri.includes(i)?'，已立直':''}${tag?'，'+tag:''}${pv?.[i]?`，记完 ${nf(v+pv[i])}`:''}"><span class="nm">${wind((i-D+n)%n)}<b>${esc(nm(g.seats[i]))}</b>${i==D&&!ended(g,st)?'<i class="zh">庄</i>':''}</span><span class="pw"><span class="pt ${diff&&i!=rot?'df ':''}${(diff&&i!=rot?v<mine:v<0)?'neg':''}" ${f&&!diff?`data-from="${v-f}" data-to="${v}"`:''}>${show}</span>${tag?`<em class="tag">${tag}</em>`:S.ri.includes(i)?`<em class="tag rch" ${late(i)}>立直</em>`:''}</span><span class="sub ${f?'hid':pv?'pv':''}" ${f?`style="${dl(fl.t)}"`:''}>${pv?`<b class="d n ${cls(pv[i])}">${sn(pv[i])}</b>${pv[i]?`<b class="to n ${v+pv[i]<0?'neg':''}">${nf(v+pv[i])}</b>`:''}`:`<b class="n">${rk[i]}</b>位${v<top?`　差<b class="n">${nf(top-v)}</b>`:''}`}</span>${f?`<em class="fly ${cls(f)}" style="${dl(fl.t)}">${sn(f)}</em>`:''}</button>`}).join('')}
   <div class="con">${ob&&(ob.k!=st.k||ob.honba!=st.honba)?face(g,ob,(fl.x.r.riichi||[]).length,`class="face fo" aria-hidden="true" style="${dl(fl.t+900)}"`)+face(g,st,S.ri.length,`class="face fn" style="${dl(fl.t+1140)}"`):face(g,st,S.ri.length)}${S.ri.map(i=>`<div class="ry p${(i-rot+n)%n}" aria-hidden="true"><i class="bn rb" ${late(i)}></i></div>`).join('')}</div></div>`}
 function vLive(g){
   const at=S.hand?.at,{st}=replay(cut(g,at)),all=replay(g),h=all.h,n=g.mode,K=lastK(g),G=g.rule.goal,F=fin(g,all),over=!!F,L=h.at(-1),top=settle(st.sc,g.rule).order[0];
@@ -80,6 +80,10 @@ function needs(g,st){
   return`<div class="h"><h3>${st.k>lastK(g)?'延长中，':last?'最后一局，':''}逆转条件</h3><div class="row">${chip('goal',1,'夺一位',up)}${chip('goal',0,'脱末位',!up)}<button class="tx" data-a="nd" data-v="">收起</button></div></div>
   <table class="nd"><thead><tr><th>雀士</th><th>自摸</th><th>直击${up?'一位':n-1+'位'}</th><th>荣其他家</th></tr></thead><tbody>${s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).map(i=>{const o=s.order.filter(q=>q!=i&&q!=aim),l=o.map(q=>f(i,q));return`<tr><td class="nm2">${esc(nm(g.seats[i]))}</td><td>${f(i,'tsumo')}</td><td>${f(i,aim)}</td><td>${[...new Set(l)].length>1?o.map((q,j)=>`<small>${esc(nm(g.seats[q]))}</small>`+l[j]).join(''):l[0]}</td></tr>`}).join('')}</tbody></table><p class="dim sm">所需的最小和牌，已算上本场和供托${up&&G?`，也要让他到 ${nf(G)} 点`:''}。${up&&G&&sc[s.order[0]]<G?`${esc(nm(g.seats[s.order[0]]))} 还差 ${nf(G-sc[s.order[0]])} 点到 ${nf(G)}。`:''}${dw.length?'流局时，'+dw.join('；')+'。':'流局翻不了。'}</p>`}
 
+// 记完这一局接着打什么，写在“记下”下面；改旧局时写后面有几局要跟着重算
+const next=(g,st,r,at)=>{const n=g.mode,K=lastK(g);if(at!=null){const m=g.rounds.length-1-at;return m?`后面 ${m} 局一起重算`:''}
+  const R=replay({...g,rounds:[...(g.rounds||[]),r]}),s=R.st,F=fin(g,R),t=kn(s,n)+(s.honba?` ${s.honba} 本场`:'');
+  return F?F=='bust'?'有人被飞，对局结束':'打完这一局，对局结束':r.type=='adj'?'':r.type=='chombo'?`${t}，重打`:s.k==st.k?'连庄，'+t:st.k<=K&&s.k>K?`没有人到 ${nf(g.rule.goal)} 点，${t}`:`下一局 ${t}${s.k==K?'，最后一局':''}`};
 const each=t=>t.replace('每家 ','<small>每家 </small>');
 /* 记一局 */
 const ABT={四家立直:'第四家的立直牌没人荣和，就流局。',九种九牌:'第一巡自己摸牌后，手里有九种以上幺九牌，之前没人吃碰杠，可以宣布流局。',四风连打:'第一巡四家打出同一种风牌，中间没人吃碰杠。',四杠散了:'两家以上一共开了四次杠，第四杠之后打的那张没人荣和。'};
@@ -97,7 +101,7 @@ function vHand(g,st){
     else if(!h.ym){const off=!v.han||v.han>4,all=h.mf||(!off&&!fx&&!few.includes(v.fu)); // 这一行一直占着位置，选役时下面的列表才不会跳
       b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
     const mf=yk||h.mf||(v.han&&v.han<5&&!cmf(h).includes(v.fu))?'':`<button data-a="mf">${h.type=='tsumo'?50:60}符以上</button>`;
-    if(!w)b+=mf&&`<div class="row">${mf}</div>`;
+    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span>自动加番</span></button>${mf}</div>`;
     else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span>${w.yaku?.length?'改役种':'自动加番'}</span></button>${mf}</div>`;
     if(h.type=='ron'&&h.w.length&&h.loser!=null&&h.w.length<n-1)b+='<p class="dim sm">一炮多响就接着点另一位和牌的人。点错了，再点一次取消。</p>'}
   if(h.type=='draw'){const T=[...new Set([...h.tenpai,...S.ri])];
@@ -111,7 +115,7 @@ function vHand(g,st){
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
-  <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${bad?esc(r):h.at!=null?'保存修改':ok&&h.w.length<2?`记下　${esc(hlx(w,g.rule))}　${pay}`:h.type=='draw'&&!h.nm?`记下　${r.tenpai.length?(r.tenpai.length==n?'全员听牌':r.tenpai.length+' 人听牌'):'全员未听'}`:r.why?`记下　${esc(r.why)}`:'记下这一局'}</button></div>`;
+  <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${bad?esc(r):`<span>${h.at!=null?'保存修改':h.type=='adj'?'记下这一局':`记下<b>${win?h.w.length>1?h.w.length+' 家荣和':`${fp}</b><b class="n">${pay}`:h.type=='chombo'?N(h.p)+' 错和':h.type=='abort'?esc(r.why||'途中流局'):h.nm?'流局满贯':r.tenpai.length?(r.tenpai.length==n?'全员听牌':r.tenpai.length+' 人听牌'):'全员未听'}</b>`}</span>${(x=>x&&`<small>${x}</small>`)(next(g,st,r,h.at))}`}</button></div>`;
 }
 // 点数表：番和符一次点好，格子里就是这一家和牌能拿的点数
 // 常用的排前面，七对子和平和自摸各占一行放在后面
