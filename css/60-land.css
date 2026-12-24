@@ -9,15 +9,17 @@
  .is-live:not(.is-hand) .keys{grid-area:2/2;grid-template-columns:1fr 1fr;align-self:center;gap:12px;margin:0;width:100%;padding-bottom:16px}
  .is-live:not(.is-hand) .mat{grid-area:1/1/3/2;--c:112px;--t:calc((100vh - 148px)*.46);--r:calc((100vh - 148px)*.54);max-width:none;margin:16px -9px 20px;width:auto}
  .is-live:not(.is-hand) .mat.n3{--t:26px;--c:128px;--r:calc(100vh - 190px)}
- .is-live:not(.is-hand) .pan{grid-column:1/-1}
+ .is-live:not(.is-hand) .rt{grid-column:1/-1}
+ /* 下面的面板在屏幕外面：撤销、结算在右上也放一份 */
+ .is-live .mb .lq{display:block;order:4}.is-live .mb .go.lq{flex:1 0 100%}.is-live .mb:has(.tx.lq) .mid{flex:1 0 0;text-align:start}
  .is-live:not(.is-hand) .seat .pt.pt{font-size:31px}.is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:36px}
  .is-hand .live{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.is-hand .live>.tb{position:sticky;top:0}
- .is-hand .foot{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+ .is-hand .foot{padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  .is-hand .pan{margin:0 -20px 0 0;border-radius:26px 0 0;min-height:100vh}
 }
 /* 更矮的屏：上下两家的名字和分数并排，不压到机芯 */
 @media(orientation:landscape) and (max-height:374px) and (min-width:560px) and (max-width:999px){
  .is-live:not(.is-hand) :is(.seat.p0,.mat:not(.n3) .seat.p2){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:16px;width:min(300px,100%)}
  .is-live:not(.is-hand) :is(.seat.p0,.mat:not(.n3) .seat.p2) .nm{grid-row:1/3;align-self:center}
- .is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:33px}
+ .is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:33px}.is-live:not(.is-hand) .mb:has(.go.lq)~.keys{gap:8px;padding-bottom:6px}.is-live:not(.is-hand) .mb:has(.go.lq)~.keys .key{min-height:60px}
 }
