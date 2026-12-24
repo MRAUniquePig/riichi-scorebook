@@ -2,6 +2,8 @@
 const noMove=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 能翻面的牌：正面在下，牌背叠在上面，平时看不见牌背
 const flipT=c=>`<span class="ft">${T(c)}${BK}</span>`;
+// 当名次用的牌：读屏时念“2位”
+const rkT=(n,f=T)=>f(n+'m').replace('<span',`<span role="img" aria-label="${n}位"`);
 let swapIn='',finG=null; // swapIn：坐满时等着换上来的人；finG：刚结算、还没揭晓过的那一场，只存在内存里
 const EA={
   crew:v=>{S.seats=[...games.find(g=>g.id==v).seats];swapIn='';sat=-2},
