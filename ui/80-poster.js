@@ -48,6 +48,18 @@ async function pGame(g){
   const f=[];if(k?.big){const b=k.big,q=b.q.w;f.push(['最大和牌',b.k,nf(b.q.pts),bigTxt(g,b)+'，'+[hlx(q,g.rule),...(q.yaku||[])].join('、')])}
   if(k?.turn)f.push([k.turn.last?'最后一局逆转':'抢下一位',k.turn.k,Y=>{const R=PW-PX,a=R-216;p.tile(k.turn.from,a,Y+33,60);p.tile(1,R-78,Y+20,76);x.strokeStyle=PC.d;x.lineWidth=4;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a+82,Y+75);x.lineTo(a+118,Y+75);x.moveTo(a+108,Y+65);x.lineTo(a+118,Y+75);x.lineTo(a+108,Y+85);x.stroke();return 216},turnTxt(g,k,1)]);else if(k?.led)f.push(['一路领先',k.led.k,'',`${N(w)} 从这一局起没有让出过一位`]);
   y=p.facts(y,f);return out(p,p.foot(y,ruleTxt(g.rule)),d+' '+kind(g),'战绩-'+day(g.ts))}
+/* 任务麻将：赢的那队和比分最大，往下是五个任务谁先过的、四家点数 */
+async function pTask(g){
+  const R=replay(g),e=tkEnd(g,R),W=e&&e.s>=0?e.s:-1,s=W<0?0:W,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'胜平手过关比荣摸东西南北一二三四局先和五役'),{x}=p,M=PW/2;let y=112;
+  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmn(g.ts)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
+  // 象牙小牌：过了的写荣或摸，没过的留一个空位
+  const tl=(X,Y,w,c,f)=>{if(!c){x.strokeStyle='#ffffff3d';x.lineWidth=2.5;x.setLineDash([7,7]);x.beginPath();x.roundRect(X,Y,w,w*1.4,w*.14);x.stroke();x.setLineDash([]);return}p.tile(-1,X,Y,w);x.textAlign='left';const q=w*.66,k=p.wid(c,'s',q);p.t(c,X+(w-k)/2,Y+w*.9,'s',q,{f})};
+  if(W<0)tl(PX+6,y+62,190,'平','#2b2e32');else p.tile(1,PX+6,y+62,190,-5);
+  const X=PX+250;p.t(W<0?'平手':duo(g,W),X,y+118,'b',64,{mw:PW-PX-X});const a=p.t(R.tk[s].length,X-4,y+280,'n',190),b=p.t('比',X+a+22,y+262,'s',62,{f:PC.d});p.t(R.tk[1-s].length,X+a+b+52,y+280,'n',190,{f:PC.d});p.t(tkSay(g,R,e,1),X,y+334,'t',30,{f:PC.d,mw:PW-PX-X});y+=392;
+  p.line(y);p.t(duo(g,s),PX,y+54,'b',34,{mw:M-PX-40});p.t(duo(g,1-s),PW-PX,y+54,'b',34,{al:'r',mw:M-PX-40});y+=80;
+  for(const t of g.task){const c=(q,L)=>{const k=R.tk[q].find(z=>z.t==t),h=k&&R.h[k.i],r=h?.r.type=='ron';tl(L?PX:PW-PX-58,y+16,58,k&&(r?'荣':'摸'),r?'#c3272f':'#0b6b3a');if(!k)return;const A=L?{}:{al:'r'},Z=L?PX+80:PW-PX-80,mw=M-PX-80-120;p.t(N(k.p),Z,y+54,'b',32,{mw,...A});p.t(kn(h.b,4),Z,y+90,'t',25,{f:PC.f,...A})};c(s,1);c(1-s,0);const w=p.wid(t,'b',32);p.t(t,M-w/2,y+68,'b',32);y+=112;p.line(y,PX+80,PW-PX-80)}
+  y+=22;const cw=(PW-2*PX)/4;[s,s+2,1-s,3-s].forEach((i,j)=>{const Z=PX+cw*j,v=nf(g.final[i]);p.t(N(i),Z,y+46,'t',29,{f:PC.d,mw:cw-20});p.t(v,Z,y+104,'n',54,{f:g.final[i]<=0?PC.n:PC.w,mw:cw-20})});y+=140;
+  return out(p,p.foot(y,'任务麻将，对家一队，先把五个役各和过一次的队赢'),d+' '+kind(g),'战绩-'+day(g.ts))}
 /* 单日：一人一行，每场的顺位排成一条牌河 */
 async function pDay(k,gs){
   if(!gs.length)return;const R=gs.map(g=>settle(g.final,g.rule)),P=Object.create(null);gs.forEach((g,j)=>g.seats.forEach((q,i)=>{const e=P[q]??={pt:0,r:Array(gs.length).fill(0),w:0};e.pt+=R[j].pt[i];e.r[j]=R[j].rank[i];if(R[j].rank[i]==1)e.w++}));

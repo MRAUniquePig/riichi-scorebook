@@ -12,7 +12,7 @@ const EA={
   // 结算错了，接着打：去掉终局点数，回到牌桌。别人改过就不动
   reopen:async v=>{const g=games.find(g=>g.id==v);if(!g?.rounds?.length)return;const s0=sig(g),x=await save('games/'+v,()=>{const c=games.find(q=>q.id==v);if(!c||c.status!='done'||sig(c)!=s0)return null;const{final,...r}=strip(c);return{...r,status:'live',ri:[]}},'可以接着记了');if(x){S.del='';EA.table(v)}},
   table:v=>{S.live=v;S.hand=null;S.form=null;S.ri=[];S.nd=null;syncRi();location.hash='play'},
-  again:v=>{const g=games.find(g=>g.id==v);S.seats=[...g.seats];S.mode=g.mode;S.len=g.len;location.hash='play'}
+  again:v=>{const g=games.find(g=>g.id==v);S.seats=[...g.seats];S.mode=g.mode;S.len=g.len;S.task=!!g.task;location.hash='play'}
 };
 /* 终局揭晓：从末位翻到一位。整块重画时按已经过去的时间接着放，不会从头再来 */
 const RV=2700,RVD=(n,j)=>200+(n-1-j)*400,revealing=g=>{if(finG?.id!=g.id)return false;if(!finG.t){finG.t=Date.now();setTimeout(()=>document.querySelector('.rv')?.classList.remove('rv'),RV+50)}const e=Date.now()-finG.t;if(noMove()||e>RV){finG=null;return false}const st=document.documentElement.style;st.setProperty('--e',-e+'ms');st.setProperty('--hit',RVD(g.mode,0)+680+'ms');return true};
@@ -23,7 +23,7 @@ function ptParts(g,s=settle(g.final,g.rule)){const{rule:r}=g,oka=(r.ret-r.start)
     return`素点\u00a0${sg(a)}，马点\u00a0${f(u)}${top?`，头名\u00a0${f(oka)}`:tie?'（同分平分）':''}`})}
 /* 一场里关键的几局：big 最大的和牌；turn 一位最后一次从别人手里抢过来；led 从哪一局起一直领先 */
 // 剩余供托归一位的点数；手改过终局点数、对不上时返回 null
-const leftover=g=>{if(!g.rounds?.length)return 0;const{st}=replay(g),w=settle(st.sc,g.rule).order[0],n=st.sticks*1000;return g.final.every((x,i)=>x==st.sc[i]+(i==w?n:0))?n:null};
+const leftover=g=>{if(!g.rounds?.length||g.task)return 0;const{st}=replay(g),w=settle(st.sc,g.rule).order[0],n=st.sticks*1000;return g.final.every((x,i)=>x==st.sc[i]+(i==w?n:0))?n:null};
 function keyR(g){
   if(!g.rounds?.length)return null;
   const h=replay(g).h,n=g.mode,w=settle(g.final,g.rule).order[0],mx=a=>Math.max(...a);let big=null,turn=null,led=null;

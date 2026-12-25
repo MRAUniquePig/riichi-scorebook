@@ -1,0 +1,26 @@
+/* 任务麻将 */
+/* 座位名字下面的五张小牌：过一个亮一张 */
+.pp{display:inline-flex;gap:3px;vertical-align:-1px}.pp i{width:9px;height:13px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff5c;background:#1a212c40}.pp .ok{background:linear-gradient(#fffdf7 72%,#d9492a 0);box-shadow:0 1px 2px #14192380}
+.seat.on .pp i:not(.ok){box-shadow:inset 0 0 0 1px #1c243466;background:none}
+.sub .pp+.n{margin-left:8px}@media(max-width:999px){.sub .pp:has(+.n){gap:2px}.sub .pp:has(+.n) i{width:6px;height:11px}.sub .pp+.n{margin-left:5px}}
+/* 对照牌：左右两队，中间是任务；没过的是空位，过了放进一张牌 */
+.tkb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.tkb .th{display:flex;align-items:center;gap:10px;padding-bottom:10px}.tkb .th .n{font-size:44px;line-height:1}.tkb .th>span{display:grid;font-size:14px;line-height:1.35;font-weight:600}.tkb .th span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkb .s1{flex-direction:row-reverse;text-align:end}.tkb .vs{font:400 19px/1 var(--kai);color:var(--dim);text-align:center;padding-bottom:10px;-webkit-text-stroke:var(--fat)}
+.tkb>a{display:grid;place-items:center;align-self:stretch;min-width:88px;padding-inline:10px;font-size:15px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);text-decoration:none}
+.tc{display:flex;align-items:center;gap:9px;min-height:52px;border-top:1px solid var(--line);align-self:stretch}.tc p{min-width:0}.tc b{display:block;font-size:14px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc small{display:block;font-size:12.5px;line-height:1.35;color:var(--dim)}
+.tc .hw{width:26px;height:38px;font-size:19px;padding-bottom:5px}.hw.sl{background:none;box-shadow:none;border:1.5px dashed light-dark(#1c243440,#ffffff3d);border-radius:5px}
+/* 录入：这一手过了哪几个 */
+.tkr{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:6px;align-items:center;font-size:14px;color:var(--dim)}.tkr button{padding:4px 2px;font-size:14px;min-height:42px;white-space:nowrap}header .pan .tkr button[aria-pressed=true]{background:linear-gradient(#b03415,#cd3f21 30%);color:#fff}
+.tkd.tkd{color:var(--neg);font-weight:600}
+/* 开局：谁和谁一队 */
+.prs{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px;margin:-4px 0 16px;font-size:15px;color:var(--md)}.prs b{font-weight:600;color:#fff}.prs i{font:400 17px/1 var(--kai);-webkit-text-stroke:var(--fat)}
+/* 演出里的一行 */
+.tkx{display:grid;gap:6px;margin-top:calc(var(--u)*.04);animation:up .26s .62s both}.tkx p{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;font-size:calc(var(--u)*.05)}.tkx b{font:400 1.15em/1.5 var(--kai);background:var(--back);color:#fff;border-radius:6px;padding:0 .5em;-webkit-text-stroke:var(--fat)}.tkx .pp i{width:12px;height:17px}
+.tkm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}.tkm b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}.tkm .z b{color:var(--dim)}
+/* 成绩单 */
+.tke .t.n i{font:400 .34em/1 var(--kai);margin:0 .3em;color:var(--md);letter-spacing:0;vertical-align:.18em;-webkit-text-stroke:var(--fat)}.tke .hero h2 a+a{margin-left:0}.tke .res b.pt1{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;text-align:end;-webkit-text-stroke:0}
+.ttl.ttl{font:600 19px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-stroke:0}
+.day .tkc .hw{width:23px;height:34px;margin-inline:auto;display:inline-grid;vertical-align:middle}.day tbody th b small{font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:3px;color:var(--dim);-webkit-text-stroke:0}
+@media(max-width:345px){.tkr{gap:4px}.tkr button{font-size:12.5px;padding:4px 0}.tkb>a{min-width:80px;padding-inline:6px;font-size:14px}.pp{gap:2px}.pp i{width:8px;height:12px}}
+@media(min-width:1000px){.pp i{width:11px;height:16px}.tkb .th .n{font-size:52px}.tkb .th>span{font-size:16px}.tkb>a{min-width:120px;font-size:16px}.tc b{font-size:15.5px}.tc small{font-size:13.5px}.tkr button{font-size:15px}}

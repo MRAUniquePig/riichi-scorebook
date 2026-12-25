@@ -38,6 +38,9 @@ try{
    for(const x of[{goal:'x'},{dbl:1}])assert.equal((await post('games/k'+i++,{op:'set',base:0,data:{...G,rule:{...ru,...x}}})).s,400);
    assert.equal((await post('games/j1',{op:'delete',base:j.v})).s,200)}
   for(const r of[{type:'ron'},{...W,loser:0},{...W,loser:9},{...W,riichi:[7]},{...W,w:[{p:0,han:'3',fu:40}]},{...W,w:[{p:0,han:3,fu:'<img src=x>'}]},{...W,w:[{p:0,han:3,fu:30,dora:'<b>'}]},{...W,w:[{p:0,han:3,fu:30,yaku:[{}]}]},{type:'adj',d:[1,2]},{type:'adj',d:['1','0','0','-1']},{type:'chombo'},{type:'zzz'},null])assert.equal((await post('games/bad',one(r))).s,400,JSON.stringify(r));
+  // 任务麻将：名单、点过的任务都要收得下，写坏的不收
+  {const T=['三色同顺','七对子'],w=tk=>({...G,task:T,rounds:[{type:'tsumo',w:[{p:0,han:3,fu:30,tk}]}]});assert.equal((await post('games/tk',{op:'set',base:0,data:w(['三色同顺'])})).s,200);
+   let i=0;for(const d of[{...G,task:[]},{...G,task:'x'},{...G,task:[1]},{...G,task:['a','a']},w('x'),w([{}]),{...G,mode:3,seats:['a','b','c'],rule:{start:35000,ret:40000,uma:[15,0,-15]},task:T}])assert.equal((await post('games/tk'+i++,{op:'set',base:0,data:d})).s,400,JSON.stringify(d))}
   assert.equal((await post('games/x',{op:'set',base:0,data:{...G,ri:[9]}})).s,400);assert.equal((await post('settings/main',{op:'set',base:0,data:{r4:{uma:null}}})).s,400);
   for(const[i,r]of[W,{type:'tsumo',riichi:[],w:[{p:2,han:13,fu:30}],note:'x'},{type:'draw',riichi:[1],tenpai:[1,2],nagashi:[]},{type:'abort',riichi:[]},{type:'chombo',riichi:[],p:3,ri0:[1]},{type:'adj',riichi:[],d:[1000,-1000,0,0]}].entries())assert.equal((await post('games/ok'+i,one(r))).s,200,JSON.stringify(r));
   assert.equal((await post('players/x','null')).s,400);assert.equal((await post('players/x',{op:'set',base:0,data:{name:'a'}},{origin:'null'})).s,403);

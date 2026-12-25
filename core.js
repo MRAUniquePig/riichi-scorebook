@@ -63,18 +63,33 @@ function yakuHan(w,rule){
   const l=(w.yaku||[]).map(n=>YK.find(y=>y[0]==n)).filter(Boolean),ym=l.filter(y=>y[1]>=13).reduce((a,y)=>a+ymN(y[0],rule),0);
   if(ym)return 13*ym;if(!l.length)return 0;
   const y=n=>w.yaku.includes(n),h=l.reduce((a,q)=>a+(w.open?q[2]:q[1]),0)+(w.dora||0)+(y('混老头')&&!y('对对和')&&!y('七对子')?2:0)+(y('小三元')?Math.max(0,2-['白','发','中'].filter(y).length):0);
-  return HAN.filter(x=>x[0]<=Math.min(h,13)).at(-1)[0];
+  return HAN.filter(x=>x[0]<=Math.min(h,13)).at(-1)?.[0]||0;
 }
 /* 包牌：大三元、大四喜由喂出最后一组的人（w.pao）负责，复合的别的役满不包。返回他要包几倍役满；他自己放铳就和平时一样 */
 const PAO=['大三元','大四喜'];
 const paoN=(w,rule,loser)=>w.pao==null||w.pao==w.p||w.pao===loser||!w.open?0:Math.min(Math.floor(w.han/13),(w.yaku||[]).filter(y=>PAO.includes(y)).reduce((a,y)=>a+ymN(y,rule),0));
+/* 任务麻将：福本伸行《天 天和通りの快男児》（天和街）东西决战的“クリア麻雀”。对家一队，先把五个二番役各和过一次的队赢；
+   照常算点，谁的点数到 0 或以下，对面直接赢。副露、队友放铳都算，一手带两个就过两个；纯全、混老头、四暗刻、二杯口这些上位役不顶替。
+   打完南四局还没分出胜负，就从东一局接着打。对局里有 task（任务名单）的就是这种玩法 */
+const TASK=['三色同顺','一气通贯','混全带幺九','三暗刻','七对子'];
+// 这一手带着哪几个任务。选过役种就按役种；没选就看点过的 w.tk，另外 25 符一定是七对子
+const tkOf=(w,T)=>{const y=w.yaku?.length&&w.yaku.some(n=>!(YK.find(q=>q[0]==n)?.[1]>12))?w.yaku:[...(w.tk||[]),...(w.han<5&&w.fu==25?['七对子']:[])];return T.filter(t=>y.includes(t))};
+/* 谁赢了。R 是 replay(g)。null 还没完；s 是赢的那一队（0 是东、西起家的两位，1 是南、北），-1 是平手；why：clear 过完了任务，bust 对面有人没点了，both 两边同时够条件（原作没约定，这里算平手）；
+   i 是分出胜负的那一局，lo 是没点了的人。最先够条件的那一局算数，后面多记的不改变结果；紧跟着的手动调整算更正，一起看 */
+const tkHit=(T,tk,sc,i)=>{const c=tk.map(l=>l.length==T.length),lo=sc.flatMap((x,p)=>x<=0?[p]:[]),b=[0,1].map(s=>lo.some(p=>p%2==s)),a=c[0]||b[1],z=c[1]||b[0];
+  return a&&z?{s:-1,why:'both',i,lo}:a||z?{s:a?0:1,why:c[a?0:1]?'clear':'bust',i,lo}:null};
+const tkEnd=(g,R)=>R.end;
+/* 任务麻将的战绩：每人的胜、负、平，过了哪些任务 */
+function tkStats(gs){const P=Object.create(null);for(const g of gs){const R=replay(g),e=tkEnd(g,R);g.seats.forEach((id,i)=>{const p=P[id]??={id,n:0,w:0,l:0,d:0,c:0,by:{}};p.n++;p[!e||e.s<0?'d':e.s==i%2?'w':'l']++;for(const x of R.tk[i%2])if(x.p==i){p.c++;p.by[x.t]=(p.by[x.t]||0)+1}})}
+  return Object.values(P).sort((a,b)=>b.w/b.n-a.w/a.n||b.w-a.w||b.c-a.c)}
 /* 内容检查：坏掉的一局或一场不能让整个页面打不开（server.mjs 里有同样的一份） */
 const okAt=(i,n)=>Number.isInteger(i)&&i>=0&&i<n,okSet=(a,n)=>a==null||(Array.isArray(a)&&new Set(a).size==a.length&&a.every(i=>okAt(i,n)));
 const okRule=(r,n)=>!!r&&r.start>0&&[r.start,r.ret].every(Number.isFinite)&&Array.isArray(r.uma)&&r.uma.length==n&&r.uma.every(Number.isFinite)&&(r.goal==null||Number.isFinite(r.goal));
+const okTask=t=>t==null||(Array.isArray(t)&&t.length<10&&new Set(t).size==t.length&&t.every(y=>TASK.includes(y)));
 const okRound=(r,n)=>!!r&&okSet(r.riichi,n)&&okSet(r.tenpai,n)&&okSet(r.nagashi,n)&&okSet(r.ri0,n)&&(r.note==null||typeof r.note=='string')&&(r.why==null||(typeof r.why=='string'&&r.why.length<20))&&(r.type=='abort'||r.type=='draw'||(r.type=='chombo'&&okAt(r.p,n))
   ||(r.type=='adj'&&Array.isArray(r.d)&&r.d.length==n&&r.d.every(Number.isFinite))
   ||((r.type=='ron'?okAt(r.loser,n):r.type=='tsumo'&&r.w?.length==1)&&Array.isArray(r.w)&&r.w.length>0&&r.w.length<n&&new Set(r.w.map(w=>w?.p)).size==r.w.length&&r.w.every(w=>!!w&&okAt(w.p,n)&&(r.type!='ron'||w.p!=r.loser)
-    &&w.han>0&&[w.han,w.fu??0,w.dora??0].every(x=>Number.isInteger(x)&&x>=0&&x<200)&&(w.yaku==null||(Array.isArray(w.yaku)&&w.yaku.every(y=>typeof y=='string'&&y.length<20)))&&(w.pao==null||(okAt(w.pao,n)&&w.pao!=w.p)))));
+    &&w.han>0&&[w.han,w.fu??0,w.dora??0].every(x=>Number.isInteger(x)&&x>=0&&x<200)&&(w.yaku==null||(Array.isArray(w.yaku)&&w.yaku.every(y=>typeof y=='string'&&y.length<20)))&&(w.pao==null||(okAt(w.pao,n)&&w.pao!=w.p))&&okTask(w.tk))));
 const init=(n,rule)=>({k:0,honba:0,sticks:0,sc:Array(n).fill(rule.start)});
 function apply(st,r,n,rule){
   const s={...st,sc:[...st.sc]},D=st.k%n,d=Array(n).fill(0),wins=[],ri=r.riichi||[];
@@ -104,12 +119,16 @@ function apply(st,r,n,rule){
   d.forEach((x,i)=>s.sc[i]+=x);
   return{st:s,d,wins};
 }
-function replay(g){let st=init(g.mode,g.rule);const h=(g.rounds||[]).map(r=>{const b=st,o=apply(st,r,g.mode,g.rule);st=o.st;return{r,b,...o}});return{st,h}}
+function replay(g){let st=init(g.mode,g.rule);const T=g.task,L=g.rounds||[],tk=[[],[]];let end=null;const h=L.map((r,i)=>{const b=st,o=apply(st,r,g.mode,g.rule);st=o.st;if(!T)return{r,b,...o};
+    if(st.k>=2*g.mode)st=o.st={...st,k:0,lap:(st.lap||0)+1}; // 任务麻将打完南四局回到东一局
+    const now=[];if(!end)for(const w of o.wins){const l=tk[w.p%2];for(const t of tkOf(w.w,T))if(!l.some(x=>x.t==t)){const x={t,p:w.p,i};l.push(x);now.push(x)}}if(!end&&L[i+1]?.type!='adj')end=tkHit(T,tk,st.sc,i);return{r,b,...o,tk:now}});
+  return T?{st,h,tk,end}:{st,h}}
 const kn=(st,n)=>(WIND[Math.floor(st.k/n)]||'延')+'一二三四'[st.k%n]+'局';
-const lastK=g=>g.mode*(g.len=='east'?1:2)-1;
+const lastK=g=>g.task?1/0:g.mode*(g.len=='east'?1:2)-1; // 任务麻将没有最后一局
 /* 这一场该不该结束了，R 是 replay(g)。bust 有人被飞；end 局数打完、一位也够点；yame 最后一局或延长里的庄家和牌或听牌，又是够点的一位。
    都不够点就延长，最多再打一圈风。延长时谁够点就结束，但庄家连庄优先：庄家和牌或听牌、一位又不是他，就接着打。返回空串就是还没完 */
-function fin(g,{st,h}){
+function fin(g,{st,h,end}){
+  if(g.task)return end?'task':'';
   const n=g.mode,K=lastK(g),G=g.rule.goal,L=h.filter(x=>x.r.type!='adj').at(-1);
   if(st.sc.some(x=>x<0))return'bust';if(!G)return st.k>K?'end':'';
   if(st.k<K||!L)return'';

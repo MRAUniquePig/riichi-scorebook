@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -105,4 +105,27 @@ eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'t
  eq(fin({mode:4,len:'south',rule:{...ML,goal:undefined}},{st:{k:8,sc:[26000,25000,25000,24000]},h:[]}),'end');
  // 逆转要算上必要点数
  const g={mode:4,len:'south',rule:J},st={k:7,honba:0,sticks:0,sc:[27000,26000,24000,23000]};eq(need(g,st,[],1,'tsumo',r=>r==1).han,1);const w=need(g,st,[],1,'tsumo',(r,x)=>r==1&&x>=J.goal);a(apply(st,{type:'tsumo',w:[w]},4,J).st.sc[1]>=30000)}
+// 任务麻将：东、西一队，南、北一队
+{const g=(rounds,x={})=>({mode:4,len:'south',rule:defRule(4),task:TASK,rounds,...x}),w=(p,yaku,x={})=>({p,han:2,fu:30,yaku,...x}),ron=(l,...ws)=>({type:'ron',loser:l,w:ws,riichi:[]}),E=r=>{const G=g(r),e=tkEnd(G,replay(G));return e&&{s:e.s,why:e.why}},C=r=>replay(g(r)).tk.map(l=>l.map(x=>x.t));
+ eq(tkOf(w(0,['三色同顺','断幺九']),TASK),['三色同顺']);eq(tkOf(w(0,['混全带幺九','三色同顺']),TASK),['三色同顺','混全带幺九']);
+ eq(tkOf({p:0,han:2,fu:25},TASK),['七对子']);eq(yakuHan({yaku:['七对子'],open:true}),0);eq(tkOf({p:0,han:5,fu:25},TASK),[]);eq(tkOf({p:0,han:3,fu:30,tk:['三暗刻']},TASK),['三暗刻']);
+ for(const y of['纯全带幺九','混老头','四暗刻','二杯口'])eq(tkOf(w(0,[y]),TASK),[]); // 上位役不顶替
+ eq(tkOf(w(0,['断幺九'],{tk:['三色同顺']}),TASK),[]); // 选过役种就以役种为准
+ eq(tkOf(w(0,['大三元'],{han:13,tk:['混全带幺九']}),TASK),['混全带幺九']);
+ // 两队各算各的，同一个任务不重复记；队友放铳也算
+ eq(C([ron(1,w(0,['三色同顺'])),ron(0,w(2,['三色同顺'])),ron(0,w(1,['三色同顺'])),ron(3,w(1,['七对子'],{fu:25}))]),[['三色同顺'],['三色同顺','七对子']]);
+ const five=[ron(1,w(0,['三色同顺','混全带幺九'])),ron(3,w(2,['一气通贯'])),ron(1,w(0,['三暗刻']))];
+ eq(E(five),null);eq(E([...five,ron(3,w(2,['七对子'],{fu:25}))]),{s:0,why:'clear'});eq(fin(g(five),replay(g(five))),'');
+ // 正好 0 点也算没点了，对面赢
+ const adj=d=>({type:'adj',d});eq(E([adj([-25000,25000,0,0])]),{s:1,why:'bust'});eq(E([adj([0,-25100,25100,0])]),{s:0,why:'bust'});eq(E([adj([-24900,24900,0,0])]),null);
+ // 过完任务的同时队友没点了，平手；两队同时有人没点了也是平手
+ eq(E([...five,adj([0,0,20100-replay(g(five)).st.sc[2]-20100+100,replay(g(five)).st.sc[2]-100]),{type:'tsumo',w:[w(0,['七对子'],{han:3,fu:25})],riichi:[]}]),{s:-1,why:'both'});
+ eq(E([adj([-25000,-25000,50000,0])]),{s:-1,why:'both'});
+ // 分出胜负后又多记的不改变结果；紧跟着的手动调整算更正
+ const won=[...five,ron(3,w(2,['七对子'],{fu:25}))];eq(E([...won,ron(1,w(0,['断幺九'])),adj([-90000,90000,0,0])]),{s:0,why:'clear'});
+ eq(replay(g([...won,ron(0,w(1,['一气通贯']))])).tk[1],[]);eq(E([adj([-25000,25000,0,0]),adj([100,-100,0,0])]),null);
+ // 没有最后一局：打完南四回到东一，点数接着算
+ const k8=[...Array(8)].map(()=>({type:'draw',tenpai:[],nagashi:[],riichi:[]})),R=replay(g(k8));eq([R.st.k,R.st.lap,R.st.honba,fin(g(k8),R)],[0,1,8,'']);
+ const s=tkStats([g([...five,ron(3,w(2,['七对子'],{fu:25}))],{seats:['a','b','c','d']})]);eq(s.map(p=>[p.id,p.w,p.l,p.c]),[['a',1,0,3],['c',1,0,2],['b',0,1,0],['d',0,1,0]]);
+ a(okTask(null)&&okTask(TASK)&&!okTask(['断幺九'])&&!okTask('x')&&!okTask(['三暗刻','三暗刻']))}
 console.log('ok');

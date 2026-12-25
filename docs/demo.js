@@ -18,4 +18,8 @@ window.demoData=()=>{
   let i=0;for(const d of[44,40,37,30,26,23,16,12,9,5,2]){const t=new Date(now-d*D);t.setHours(19,40+ri(15),0,0);const c=2+ri(3);for(let j=0;j<c;j++,i++){const a=[d==26?3:4,'g'+i,+t+j*(58+ri(14))*6e4,mix(d==26?3:4),rnd()<.85?'south':'east'];for(let q=0;q<30&&!mk(...a);q++);}}
   for(let q=0;q<80;q++){mk(4,'live',now-35*6e4,[3,2,4,1],'south',5);const g=M['games/live'];let st=init(4,g.rule);for(const r of g.rounds)st=apply(st,r,4,g.rule).st;
     if(st.k==5&&st.honba<2&&!st.sticks&&Math.min(...st.sc)>12000&&Math.max(...st.sc)<44000&&g.rounds.length>5)break}
+  // 一场任务麻将
+  const T4=(p,han,fu,yaku,open)=>({p,han,fu,yaku,...(open?{open}:{})}),ro=(loser,w,riichi=[])=>({type:'ron',loser,w:[w],riichi,note:''}),zi=(w,riichi=[])=>({type:'tsumo',w:[w],riichi,note:''}),dr=tenpai=>({type:'draw',tenpai,nagashi:[],riichi:[],note:''}),t4=new Date(now-4*D);t4.setHours(20,10,0,0);
+  const tg={mode:4,len:'south',task:[...TASK],rule:defRule(4),seats:['p1','p3','p0','p4'],ts:+t4,note:'',status:'done',rounds:[ro(1,T4(2,3,40,['立直','三色同顺']),[2]),ro(0,T4(1,2,25,['七对子'])),dr([0,3]),zi(T4(0,1,30,['一气通贯'],true)),ro(2,T4(3,2,30,['混全带幺九','中'],true)),ro(0,T4(2,1,30,['混全带幺九'],true)),zi({...T4(1,5,30,['立直','一发','门前清自摸和','断幺九']),dora:1},[1]),ro(3,T4(0,3,25,['立直','七对子']),[0]),ro(2,T4(1,4,40,['对对和','三暗刻'],true)),dr([0,1,2]),zi(T4(0,3,50,['三暗刻','白'],true))]};
+  tg.final=[...replay(tg).st.sc];M['games/task']=tg;
   return M};
