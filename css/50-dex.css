@@ -6,7 +6,7 @@
 /* 图鉴 */
 .yt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px;background:#1a212c4d;box-shadow:inset 0 1.5px 4px #14192399,0 1px 0 #ffffff1f;border-radius:16px;padding:4px;max-width:560px}.yt a{display:block;text-align:center;border-radius:12px;padding:7px 0 6px;font-size:15px;line-height:1.35;white-space:nowrap}.yt small{display:block;color:var(--md);font-size:14px}
 .yt.y3{grid-template-columns:repeat(3,minmax(0,1fr))}.y3 a{padding:9px 0;font-size:16px}
-.yt a[aria-current]{background:linear-gradient(#fff,#f3eee1);box-shadow:var(--iv);color:#1f252f;font-weight:600}.yt a[aria-current] small{color:#60656d}
+.yt a[aria-current]{background:linear-gradient(#fff,#f3eee1);box-shadow:var(--iv);color:#1c2434;font-weight:600}.yt a[aria-current] small{color:#5f636c}
 @media(hover:hover){.yt a:not([aria-current]):hover{background:#ffffff1c}}
 .ys{display:flex;gap:2px;margin-top:16px;--w:min(26px,(100vw - 68px)/15)}
 .yl{display:grid;gap:12px}.yl li{display:grid;gap:3px;align-content:start}.yl .xh{margin:9px 0 5px}
@@ -32,11 +32,11 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 @media(max-width:560px){.river{--g:4px;--w:calc((100vw - 84px)/12)}.river a:nth-last-child(n+13){display:none}}
 /* 称号牌：竖着刻字 */
 .tt{display:grid;gap:18px}.tt li{display:flex;align-items:center;gap:18px}.tt h3{font:400 25px/1.35 var(--kai);-webkit-text-stroke:var(--fat)}
-.nt{--w:52px;display:grid;padding-bottom:9px;place-content:center;color:#1f252f;font:400 41px/1 var(--kai);-webkit-text-stroke:var(--fat)}.tt li>.tl{--w:52px}
+.nt{--w:52px;display:grid;padding-bottom:9px;place-content:center;color:#1c2434;font:400 41px/1 var(--kai);-webkit-text-stroke:var(--fat)}.tt li>.tl{--w:52px}
 /* 点棒：正中红点是同伴平均 */
 .sk5{display:grid;gap:18px}.sty>.sk5{margin-top:26px}.sk5 li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;align-items:baseline}.sk5 li>span{font-size:15px}.sk5 b{font-size:24px;line-height:1.2}.sk5 small{text-align:end;color:var(--dim);font-size:14px}
 .bo{grid-column:1/-1;position:relative;display:block;height:12px;margin-top:3px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#d02d1f 0 3.2px,#0000 3.8px),linear-gradient(light-dark(#fffdf7,#c9c3b3),light-dark(#f8efda,#b8b09c) 55%,light-dark(#d9ceb0,#8f8873));box-shadow:0 0 0 .5px #1a212c3d,0 2px 4px #1a212c33}
-.bo .ar{position:absolute;top:4px;height:4px;background:#2e5297}.bo .me{position:absolute;top:-6px;width:12px;height:24px;margin-left:-6px;border-radius:6px;background:var(--sel);box-shadow:0 0 0 2px var(--bg)}
+.bo .ar{position:absolute;top:4px;height:4px;background:#2a529f}.bo .me{position:absolute;top:-6px;width:12px;height:24px;margin-left:-6px;border-radius:6px;background:var(--sel);box-shadow:0 0 0 2px var(--bg)}
 /* 最大和牌 */
 .mx{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;text-decoration:none!important}.mx small{flex:1 0 100%;color:var(--dim);font-size:14px;line-height:1.55}.mx .n{font-size:44px;line-height:1.15}.mx strong{font:400 29px/1.2 var(--kai);-webkit-text-stroke:var(--fat)}
 .yk a{min-height:40px;display:flex;align-items:center}.yk li{padding:0}
