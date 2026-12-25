@@ -1,6 +1,6 @@
 /* 例牌：手牌、和牌张、副露分开摆。--u 总宽几张牌，--g 缝隙共几像素 */
 .xh{--w:min(25px,358px/var(--u),(100cqw - var(--g)*1px)/var(--u));display:flex;align-items:flex-end;gap:6px}.xh>span{display:flex;gap:1px;align-items:flex-end}
-.xh.cp{padding-bottom:21px}.xh .w{position:relative}.xh em{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:13px;line-height:18px;color:var(--dim)}
+.xh.cp{padding-bottom:21px}.xh .w{position:relative}.xh em{position:absolute;top:calc(100% + 3px);right:0;white-space:nowrap;font-style:normal;font-size:13px;line-height:18px;color:var(--dim)}
 /* 横放的牌：光照不变，只有牌面转过来 */
 .tl.sd{width:calc(var(--w)*1.34);height:calc(var(--w)*1.173);position:relative}.tl.sd i{position:absolute;width:var(--w);height:calc(var(--w)*1.34);left:calc(var(--w)*.17);top:calc(var(--w)*-.17);transform:rotate(-90deg)}
 /* 图鉴 */
@@ -23,21 +23,29 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .jr{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;font-size:15px;line-height:1.55}.jr>*{margin:0;padding:8px 0;border-top:1px solid var(--line)}.jr>:nth-child(-n+2){border:0}.jr dt{padding-right:16px;font:400 17px/1.4 var(--kai);-webkit-text-stroke:var(--fat);white-space:nowrap}
 .fs li{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;padding:3px 0}.fs b{font-size:20px;color:var(--pos)}
 .ks td{padding:9px 6px}.ks td:first-child{display:flex;align-items:center;gap:12px}.ks .n{font-size:20px}.xh.s{--w:21px;gap:1px;width:92px;flex:none}
-/* 雀士：牌河 */
-.river a{display:block}.river .lo .tl{opacity:.46}
-@media(max-width:560px){.river{grid-template-columns:repeat(8,minmax(0,1fr));--w:calc((100vw - 75px)/8)}.river a:nth-last-child(n+17){display:none}}
+/* 雀士页头上的大牌是总得分的名次 */
+.hero .ht{flex:none;display:block;width:var(--w)}
+/* 顺位走势：每场一列，牌停在自己的顺位上。整列都能点 */
+.river{--h:calc(var(--w)*1.513);--s:calc(var(--h)*.56);position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--w);gap:var(--g);justify-content:end;overflow-x:clip;padding-bottom:4px}.river a{display:block;position:relative;height:calc(var(--h) + var(--s)*var(--m))}.river a .tl{transform:translateY(calc(var(--s)*var(--r)));transition:transform .16s}
+.river svg{position:absolute;right:calc(var(--g)*-.5);top:calc(var(--h)*.46);width:calc((var(--w) + var(--g))*var(--n));height:calc(var(--s)*var(--m));overflow:visible;fill:none;stroke:#a9c4fa;stroke-width:2.5;stroke-linejoin:round}.river path{vector-effect:non-scaling-stroke}.river .gl{stroke:#ffffff1c;stroke-width:1}
+@media(hover:hover){.river a:hover .tl{transform:translateY(calc(var(--s)*var(--r) - 3px))}}.nv .river .tl{animation:rvi .34s calc(.08s + var(--i)*22ms) backwards cubic-bezier(.2,.8,.3,1)}@keyframes rvi{from{opacity:0;transform:translateY(calc(var(--s)*var(--m)/2))}}
+@media(max-width:560px){.river{--g:4px;--w:calc((100vw - 84px)/12)}.river a:nth-last-child(n+13){display:none}}
 /* 称号牌：竖着刻字 */
 .tt{display:grid;gap:18px}.tt li{display:flex;align-items:center;gap:18px}.tt h3{font:400 25px/1.35 var(--kai);-webkit-text-stroke:var(--fat)}
 .nt{--w:52px;display:grid;padding-bottom:9px;place-content:center;color:#1f252f;font:400 41px/1 var(--kai);-webkit-text-stroke:var(--fat)}.tt li>.tl{--w:52px}
 /* 点棒：正中红点是同伴平均 */
 .sk5{display:grid;gap:18px}.sty>.sk5{margin-top:26px}.sk5 li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;align-items:baseline}.sk5 li>span{font-size:15px}.sk5 b{font-size:24px;line-height:1.2}.sk5 small{text-align:end;color:var(--dim);font-size:14px}
-.bo{grid-column:1/-1;position:relative;display:block;height:12px;margin-top:3px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#d02d1f 0 3.2px,#0000 3.8px),linear-gradient(#fffdf7,#f8efda 55%,#d9ceb0);box-shadow:0 0 0 .5px #1a212c3d,0 2px 4px #1a212c33}
+.bo{grid-column:1/-1;position:relative;display:block;height:12px;margin-top:3px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#d02d1f 0 3.2px,#0000 3.8px),linear-gradient(light-dark(#fffdf7,#c9c3b3),light-dark(#f8efda,#b8b09c) 55%,light-dark(#d9ceb0,#8f8873));box-shadow:0 0 0 .5px #1a212c3d,0 2px 4px #1a212c33}
 .bo .ar{position:absolute;top:4px;height:4px;background:#2e5297}.bo .me{position:absolute;top:-6px;width:12px;height:24px;margin-left:-6px;border-radius:6px;background:var(--sel);box-shadow:0 0 0 2px var(--bg)}
 /* 最大和牌 */
 .mx{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;text-decoration:none!important}.mx small{flex:1 0 100%;color:var(--dim);font-size:14px;line-height:1.55}.mx .n{font-size:44px;line-height:1.15}.mx strong{font:400 29px/1.2 var(--kai);-webkit-text-stroke:var(--fat)}
 .yk a{min-height:40px;display:flex;align-items:center}.yk li{padding:0}
 /* 图：点名字高亮 */
-.who1 button[aria-pressed]{font-weight:400;padding-inline:10px}.plot{position:relative}.plot .ln{filter:drop-shadow(0 1.5px 1.5px light-dark(#1a212c38,#0009))}.who1{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.who1 button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 13px;font-size:14px;max-width:11em;white-space:nowrap}.who1 button span{overflow:hidden;text-overflow:ellipsis}.who1 [aria-pressed=true]{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sel)}
+.who1 button[aria-pressed]{font-weight:400;padding-inline:10px}.plot{position:relative}
+/* 最大和牌：一张小牌立在那一点上，点它看那一局 */
+.mk{position:absolute;padding:0 6px 9px;min-height:0;background:none;box-shadow:none;border-radius:6px;transform:translate(-50%,-100%)}.mk::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink)}.mk .hw{width:23px;height:35px;font-size:17px;padding-bottom:4px}@media(hover:hover){.mk:hover .hw{transform:translateY(-2px)}}
+/* 换页时线从左画到右，底色随后铺上 */
+.nv .ln,.nv .rk .dist,.nv .hero .dist{animation:drw .55s .1s backwards cubic-bezier(.4,0,.3,1)}@keyframes drw{from{clip-path:inset(-20px 100% -20px -9px)}to{clip-path:inset(-20px -9px -20px -9px)}}.nv .ws{animation:show .3s .4s backwards}.nv .mk{animation:mkd .22s .42s backwards cubic-bezier(.3,1.5,.5,1)}@keyframes mkd{from{opacity:0;transform:translate(-50%,calc(-100% - 14px))}}.plot .ln{filter:drop-shadow(0 1.5px 1.5px light-dark(#1a212c38,#0009))}.who1{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.who1 button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 13px;font-size:14px;max-width:11em;white-space:nowrap}.who1 button span{overflow:hidden;text-overflow:ellipsis}.who1 [aria-pressed=true]{background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sel)}
 /* 排行 */
 .rk .nx{display:flex;flex-wrap:wrap;gap:0 9px;align-items:baseline;height:27px;overflow:hidden;font-size:18px}.nx b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.nk{font:400 16px/27px var(--kai);color:var(--dim);-webkit-text-stroke:.015em}.hero h2 .nk{color:var(--md);font-size:17px;margin-left:12px;white-space:nowrap}
 .rk .v{grid-row:1;align-self:end}.rk .gap{grid-column:3;grid-row:2;text-align:end;font-size:14px;color:var(--dim)}.gap .n{font-size:15px}

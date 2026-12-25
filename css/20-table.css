@@ -4,7 +4,7 @@ header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px a
 /* 对局时灯只照着牌桌：桌外压暗，桌里的台布从左上亮到右下 */
 .is-live header{background:var(--felt) 0 0/192px,radial-gradient(max(120vw,900px) 900px at 26% -60px,color-mix(in srgb,var(--m1) 88%,#000),color-mix(in srgb,var(--m2) 92%,#000) 60%,color-mix(in srgb,var(--m2) 72%,#000))}
 /* 台面印线：外框加四条角线，把桌面分给四家 */
-.mat{--c:118px;--r:136px;--t:114px;--ln:#ffffff24;--hc:calc(50% - var(--c)/2);position:relative;display:grid;grid-template:var(--t) var(--c) var(--r)/minmax(0,1fr) var(--c) minmax(0,1fr);max-width:620px;margin:10px -9px 26px;--rim:9px}
+.mat{--c:118px;--r:136px;--t:118px;--ln:#ffffff24;--hc:calc(50% - var(--c)/2);position:relative;display:grid;grid-template:var(--t) var(--c) var(--r)/minmax(0,1fr) var(--c) minmax(0,1fr);max-width:620px;margin:10px -9px 26px;--rim:9px}
 .mat.n3{--t:30px}
 .mat::before,.zn{content:"";position:absolute;inset:0;border-radius:22px}
 /* 桌框：一圈黑漆边，里口压住台布，外口落在桌面上 */
@@ -13,7 +13,9 @@ header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px a
 .mat{isolation:isolate}.mat>.ft0{position:absolute;z-index:-1;inset:0;border-radius:22px;background:var(--felt) 0 0/192px,radial-gradient(115% 105% at 28% 0,color-mix(in srgb,var(--m0) 92%,#fff),var(--m0) 26%,color-mix(in srgb,var(--m1) 82%,var(--m0)) 62%,color-mix(in srgb,var(--m1) 90%,#000))}
 .p0{grid-area:3/1/4/4}.p1{grid-area:2/3}.p2{grid-area:1/1/2/4}.p3,.n3 .p2{grid-area:2/1}
 /* 立直的一侧：台面亮一点，一根千点棒横在机芯前面，座位旁边挂朱红的“立直” */
-.mat>.zn{grid-area:auto;pointer-events:none;background:#ffffff14}
+.mat>.zn{grid-area:auto;pointer-events:none;background:radial-gradient(circle at 50% calc(var(--t) + var(--c)/2),#e3edff3d calc(var(--c)*.5),#e3edff14 calc(var(--c)*1.35),#e3edff0a)}
+/* 庄家那一边：机芯的朱红灯映到台布上 */
+.mat>.dl{background:radial-gradient(circle at 50% calc(var(--t) + var(--c)/2),#ff6a3a66 calc(var(--c)*.46),#f0582b24 calc(var(--c)*.85),#f0582b00 calc(var(--c)*1.35))}
 .zn.pc{clip-path:polygon(var(--hc) var(--t),calc(100% - var(--hc)) var(--t),calc(100% - var(--hc)) calc(100% - var(--r)),var(--hc) calc(100% - var(--r)))}
 .zn.p0{clip-path:polygon(var(--hc) calc(100% - var(--r)),calc(100% - var(--hc)) calc(100% - var(--r)),100% 100%,0 100%)}
 .zn.p2{clip-path:polygon(0 0,100% 0,calc(100% - var(--hc)) var(--t),var(--hc) var(--t))}
@@ -42,7 +44,7 @@ header .seat:is(.p1,.p3),header .n3 .seat.p2{width:auto;justify-self:stretch}.se
 .mat .seat.lo.lo{background:none;color:#fff;box-shadow:0 2px 3px #14192380,0 9px 16px #14192366;padding-block:7px 13px}
 .tag{position:absolute;top:-17px;left:8px;background:linear-gradient(#2c323e,#191e26);box-shadow:inset 0 .5px 0 #ffffff40,0 2px 5px #14192399;color:#fff;border-radius:7px;padding:1px 8px;font-size:13px;line-height:20px;font-style:normal;font-weight:600}
 .tag.rch{background:linear-gradient(170deg,#cd4524,#b03115);box-shadow:inset 0 .5px 0 #ffb39a99,0 2px 5px #14192380;font:400 14.5px/22px var(--kai);letter-spacing:.06em;padding:0 6px 0 7px;border-radius:6px;white-space:nowrap;-webkit-text-stroke:var(--fat)}.mat .seat.p0 .tag,.mat:not(.n3) .seat.p2 .tag{left:auto;right:calc(100% - 2px);top:calc(50% - 6px);white-space:nowrap}
-header .mat .seat:is(.p1,.p3){z-index:2}.seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}
+header .mat .seat:is(.p1,.p3){z-index:2}.seat:is(.p1,.p3) .tag,.n3 .seat.p2 .tag{left:50%;translate:-50%;white-space:nowrap}.pw{display:block}body:not(.is-hand) .seat:is(.p1,.p3) .tag.rch{margin-top:-5px}
 body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:not(.is-hand) .mat .seat.p0 .rch,body:not(.is-hand) .mat:not(.n3) .seat.p2 .rch{right:calc(100% + 9px);top:50%;translate:0 -50%}body:not(.is-hand) .n3 .seat.p2 .pw:has(.rch){position:static}
 /* 记完一局后的增减 */
 .fly{position:absolute;bottom:-1px;left:50%;padding:0 10px;border-radius:8px;background:linear-gradient(#fffef9,#efebdf);box-shadow:inset 0 1px 0 #fff,0 2px 0 #b9b19c,0 4px 7px #14192380;font:600 18px/1.4 var(--num);color:#2e5297;animation:fly 3s both;pointer-events:none;white-space:nowrap;-webkit-text-stroke:0}.fly.neg{color:#bf2f18}header .mat .seat:has(.fly){z-index:2}
@@ -64,6 +66,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 @media(max-width:999px){.fi:has(em) strong{font-size:23px;line-height:1.1}.fi:has(em) .pk{height:14px}.fi:has(em) .pk .bn{height:3px;gap:.5px}.fi:has(em) em{font-size:11px;margin-bottom:2px}.is-hand .pan{padding-bottom:24px}}
 @media(max-width:430px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}}
 @media(max-width:389px){.mat{--c:112px;--z:17.6px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
+@media(max-width:345px){header .seat:is(.p1,.p3),header .n3 .seat.p2{--w:16px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:3px;font-size:14.5px}.seat:is(.p1,.p3) .sub{font-size:12px}.seat:is(.p1,.p3) .sub .n{font-size:14px}}
 @media(min-width:560px){.mat{margin-inline:auto}}
 @media(min-width:1000px){
  .mat{--c:192px;--r:188px;--t:160px;max-width:none;margin:12px 0 30px;--rim:13px}.mat.n3{--t:44px}

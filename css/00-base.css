@@ -99,8 +99,8 @@ header .pan button{background:linear-gradient(var(--b1),var(--b2));color:var(--i
  .in{padding-inline:32px}
  .bar{min-height:76px}h1{font-size:28px}header{padding-bottom:36px}.sheet{margin-top:-36px;border-radius:36px 36px 0 0}#band{padding-bottom:40px}main{padding-block:24px 64px}main>*+*{margin-top:24px}
  .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.cols>div{gap:24px}.cols.r{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cols.r [data-chart] svg{height:320px}
- .top{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:32px;padding-top:10px}.top .hero{flex:1;padding-top:6px}.sd1{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:12px}.sd1 .river{--w:36px;grid-template-columns:repeat(9,var(--w))}.sd1 .sm{margin-top:8px;color:var(--md);text-align:end}
- .ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.ct+.who{align-items:center}.ct+.who .river{--w:46px}.ct+.who .hero{padding-top:0}
+ .top{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:32px;padding-top:10px}.top .hero{flex:1;padding-top:6px}.sd1{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:12px}.sd1 .river{--w:clamp(18px,calc(3.2vw - 14px),27px);--g:4px}.sd1 .sm{margin-top:8px;color:var(--md);text-align:end}
+ .ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.ct+.who{align-items:center}.ct+.who .hero{padding-top:0}
  h2{font-size:25px}
  .keys{gap:14px;padding:0}.keys .key{min-height:92px;font-size:34px;gap:6px}.key small{font-size:13px}
  .pan{margin:0;border-radius:22px;padding:24px}
@@ -131,7 +131,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 @media(max-width:560px){.bst{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px}.bst a{grid-column:span 3}.bst a:first-child:nth-last-child(3),.bst a:first-child:nth-last-child(3)~a,.bst a:first-child:nth-last-child(5)~a:nth-child(n+3){grid-column:span 2}.bst b{font-size:clamp(30px,8.6vw,36px)}}.bst b small{font:400 15px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:4px;letter-spacing:0;-webkit-text-stroke:0}
 /* 雀士 */
 .who{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:4px 40px}.who .hero{padding-bottom:12px}.who .sm{color:var(--md);margin-top:10px}
-.river{display:grid;grid-template-columns:repeat(6,var(--w));gap:6px;--w:44px;align-content:start}@media(max-width:560px){.rvr{width:100%}.river{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;--w:calc((100vw - 80px)/9)}}
+.river{--w:clamp(24px,2.5vw,32px);--g:6px}@media(max-width:560px){.rvr{width:100%}}
 .kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:20px 12px}.kpi div{font-size:14px;color:var(--dim)}.kpi b{display:block;font-size:31px;line-height:1.15;color:var(--ink)}.kpi b.neg{color:var(--neg)}.kpi.k4{grid-template-columns:repeat(2,minmax(0,1fr))}@container card (min-width:440px){.kpi.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .yk li{display:grid;grid-template-columns:7em minmax(0,1fr) 2.2em;gap:10px;align-items:center;padding:6px 0}.yk i{display:block;height:11px;border-radius:0 6px 6px 0;background:var(--sel)}.yk .n{text-align:end;font-size:18px}
 /* 名单 */

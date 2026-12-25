@@ -1,5 +1,5 @@
 // 断网也能打开：联网时总是先取最新的页面，取不到再用上次存下的
-const P='riichi-scorebook-', C=P+'5acd3dff47', FILES=['./','tiles.css?v=7c182e9a75','more.css?v=2d7ae23a29','demo.js','manifest.webmanifest','icon-192.png'];
+const P='riichi-scorebook-', C=P+'cb9bc963fb', FILES=['./','tiles.css?v=7c182e9a75','more.css?v=2d7ae23a29','demo.js','manifest.webmanifest','icon-192.png'];
 // 带 ?v= 的文件内容不会变：上一版存过、或者页面刚存下的，直接拿来用，不再下载
 const take=async(c,f)=>{const r=/\?v=/.test(f)&&await caches.match(f);return r?c.put(f,r):c.addAll([f])};
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>take(c,f)))).then(()=>self.skipWaiting())));
