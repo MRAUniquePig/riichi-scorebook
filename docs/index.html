@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2c3b56"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1e293d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="cb9bc963fb">
+<meta name="ver" content="87dd353bca">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
@@ -17,7 +17,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-cb9bc963fb').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-87dd353bca').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -227,6 +227,9 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .fly{position:absolute;bottom:-1px;left:50%;padding:0 10px;border-radius:8px;background:linear-gradient(#fffef9,#efebdf);box-shadow:inset 0 1px 0 #fff,0 2px 0 #b9b19c,0 4px 7px #14192380;font:600 18px/1.4 var(--num);color:#2e5297;animation:fly 3s both;pointer-events:none;white-space:nowrap;-webkit-text-stroke:0}.fly.neg{color:#bf2f18}header .mat .seat:has(.fly){z-index:2}
 .hid{animation:hid 3s both}@keyframes hid{0%,84%{opacity:0}to{opacity:1}}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,16px)}9%,82%{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-8px)}}
+/* 付点的棒子：起落时淡，中途最亮，三根错开一点 */
+#fx .pay{position:absolute;width:64px;height:8px;margin:-4px -32px;border-radius:2.5px;box-shadow:0 1px 2px #14192399,0 6px 12px #14192380;pointer-events:none;z-index:4;animation:pay .62s var(--d) both cubic-bezier(.45,.05,.3,1)}
+@keyframes pay{0%{opacity:0;transform:translate(0,0) rotate(var(--a)) translateY(var(--o)) scale(.7)}22%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--a)) translateY(var(--o)) scale(.7)}}
 /* 点棒：红点是千点棒，八个黑点是百点棒 */
 .bn{display:block;flex:none;width:38px;height:5px;border-radius:1.5px;background-size:100% 100%}
 /* 机芯：四边是四家的风位，亮着的是庄家；换局时翻面 */
@@ -1101,7 +1104,7 @@ const conT=(g,st)=>`<div class="con n${g.mode}">${face(g,st,0)}</div>`;
 function mat(g,st){
   const n=g.mode,D=st.k%n,h=S.hand,r=h&&round(),pv=h&&typeof r=='object'?apply(st,r,n,g.rule).d.map((x,i)=>x+(h.type!='adj'&&S.ri.includes(i)?1000:0)):null,sc=st.sc.map((x,i)=>x-(S.ri.includes(i)?1000:0)),rk=settle(sc,g.rule).rank,top=Math.max(...sc),rot=ROT(g),mine=sc[rot],now=Date.now();
   const pick=h&&!['abort','adj'].includes(h.type),fl=fly&&fly.id==g.id&&!h?fly:null,ob=fl?.x.b,dl=t=>`animation-delay:${t-now}ms`,late=i=>rit[i]>now?`style="animation:show .01s ${rit[i]-now}ms both"`:'';
-  return`<div class="mat n${n} ${pick?'pick':''}"><i class="ft0"></i>${ended(g,st)?'':`<i class="zn dl p${(D-rot+n)%n}"></i>`}${S.ri.map(i=>`<i class="zn p${(i-rot+n)%n}"></i>`).join('')}${S.ri.length==n?'<i class="zn pc"></i>':''}${sc.map((v,i)=>{
+  return`<div class="mat n${n} ${pick?'pick':''}"><i class="ft0"></i>${ended(g,st)?'':`<i class="zn dl p${(D-rot+n)%n}" ${ob&&ob.k!=st.k?`style="animation:show .5s ${fl.t+1140-now}ms both"`:''}></i>`}${S.ri.map(i=>`<i class="zn p${(i-rot+n)%n}"></i>`).join('')}${S.ri.length==n?'<i class="zn pc"></i>':''}${sc.map((v,i)=>{
     const on=h&&(h.w.some(w=>w.p==i)||(h.type=='draw'&&(h.nm?h.nagashi.includes(i):h.tenpai.includes(i)||S.ri.includes(i)))),lo=h&&((h.type=='ron'&&h.loser==i)||(h.type=='chombo'&&h.p==i)),tag=on?({ron:'荣和',tsumo:'自摸',draw:h.nm?'满贯':'听牌'})[h.type]:lo?(h.type=='ron'?'放铳':'错和'):'';
     const f=fl&&fl.d[i]+(fl.x.r.riichi?.includes(i)?1000:0),show=diff&&i!=rot?sn(v-mine):nf(f?rolled(v-f,v):v);
     return`<button class="seat p${(i-rot+n)%n} ${on?'on':''} ${lo?'lo':''}" data-a="seat" data-v="${i}" aria-pressed="${!!(on||lo||(!h&&S.ri.includes(i)))}" aria-label="${WIND[(i-D+n)%n]}家 ${esc(nm(g.seats[i]))}，${nf(v)} 点，第 ${rk[i]}位${S.ri.includes(i)?'，已立直':''}${tag?'，'+tag:''}${pv?.[i]?`，记完 ${nf(v+pv[i])}`:''}"><span class="nm">${wind((i-D+n)%n)}<b>${esc(nm(g.seats[i]))}</b>${i==D&&!ended(g,st)?'<i class="zh">庄</i>':''}</span><span class="pw"><span class="pt ${diff&&i!=rot?'df ':''}${(diff&&i!=rot?v<mine:v<0)?'neg':''}" ${f&&!diff?`data-from="${v-f}" data-to="${v}"`:''}>${show}</span>${tag?`<em class="tag">${tag}</em>`:S.ri.includes(i)?`<em class="tag rch" ${late(i)}>立直</em>`:''}</span><span class="sub ${f?'hid':pv?'pv':''}" ${f?`style="${dl(fl.t)}"`:''}>${pv?`<b class="d n ${cls(pv[i])}">${sn(pv[i])}</b>${pv[i]?`<b class="to n ${v+pv[i]<0?'neg':''}">${nf(v+pv[i])}</b>`:''}`:`<b class="n">${rk[i]}</b>位${diff&&i!=rot?`　<b class="n">${nf(v)}</b>`:v<top?`　<span class="nb">差<b class="n">${nf(top-v)}</b></span>`:''}`}</span>${f?`<em class="fly ${cls(f)}" style="${dl(fl.t)}">${sn(f)}</em>`:''}</button>`}).join('')}
@@ -1113,7 +1116,7 @@ function vLive(g){
   const at=S.hand?.at,{st}=replay(cut(g,at)),all=replay(g),h=all.h,n=g.mode,K=lastK(g),G=g.rule.goal,F=fin(g,all),over=!!F,L=h.at(-1),top=settle(st.sc,g.rule).order[0];
   const hs=hear(g,all.st,over);if(!S.hand)voice(hs);const idle=()=>`${over?`<p class="say">${F=='bust'?'有人被飞了，对局结束':F=='yame'?`${esc(nm(g.seats[top]))} 坐庄拿下一位，对局结束`:G&&st.k>K+1&&st.sc[top]>=G?`${esc(nm(g.seats[top]))} 到了 ${nf(G)} 点，对局结束`:'规定局数打完了'}</p>${F=='end'&&!G&&st.sc[top]<g.rule.ret?`<p class="dim sm">没有人到 ${nf(g.rule.ret)} 点，约好延长的话可以接着记。</p>`:''}<button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:all4(g)?`<div class="al4"><p><b>四家都立直了</b><span>第四张立直牌没人荣和，就流局</span></p><button class="go" data-a="ab4">四家立直，流局</button></div>`:st.k>K&&st.sc[top]>=G?`<p class="say">庄家连庄，接着打</p><p class="dim sm">${esc(nm(g.seats[top]))} 已经够 ${nf(G)} 点。庄家不再连庄，或者庄家自己到了一位，就结束。</p>`:st.k>K?`<p class="say">没有人到 ${nf(G)} 点，${extN(g)}</p><p class="dim sm">有人到了 ${nf(G)} 点就结束，庄家连庄时先接着打。最多打到${kn({k:K+n},n)}。</p>`:''}
   ${NET&&!me?`<div class="iam"><span>你坐哪家？选了会转到牌桌下方</span><div class="wrap">${g.seats.map(p=>chip('iam',p,esc(nm(p)))).join('')}<button class="tx" data-a="iam" data-v="-">我不在这桌</button></div></div>`:''}
-  ${h.length>2?'':h.length?`<p class="dim sm">有人立直就点他的座位，再点一次取消${NET?'，所有手机同步':''}。</p>`:`<ol class="gd"><li><b>有人立直</b><span>点他的座位，牌桌上会放一根点棒。再点一次取消。</span></li><li><b>这一局打完</b><span>点上面四个键里的一个，照提示点人、点番数。</span></li><li><b>记错了</b><span>记完后这里会出现“修改”和“撤销”。</span></li></ol>`}
+  ${h.length>2?'':h.length?`<p class="dim sm">有人立直就点他的座位，再点一次取消${NET?'，所有手机同步':''}。</p>`:`<ol class="gd"><li><b>有人立直</b><span>点他的座位就放一根点棒，再点一次取消。</span></li><li><b>这一局打完</b><span>点上面四个键里的一个，照提示点人、点番数。</span></li><li><b>记错了</b><span>记完后这里会出现“修改”和“撤销”。</span></li></ol>`}
   ${L?`<div class="last">${how(L.r)}<p><small>上一局，${kn(L.b,n)}${L.b.honba?` ${L.b.honba} 本场`:''}</small>${line(g,L)}</p><button class="tx" data-a="edr" data-v="${h.length-1}">修改</button><button class="tx" data-a="undo" data-v="${h.length}">撤销</button></div>`:''}
   ${un(g)?`<div class="last">${how(un(g).r)}<p><small>刚撤销</small>${line(g,un(g))}</p><button class="tx" data-a="redo">恢复</button></div>`:''}
   ${over?'':needs(g,st)}${big&&h.length?ch:''}`,big=innerWidth>999,ch=`<div data-chart="g" data-g="${esc(g.id)}"></div>`,
@@ -1208,7 +1211,7 @@ let rit={},fxt,jt; // rit：立直棒几时到桌心，之前先不画
 const rolled=(a,b)=>{const k=Math.max(0,Math.min(1,(Date.now()-fly.t)/800));return k<1?Math.round((a+(b-a)*(1-(1-k)**3))/100)*100:b};
 // 手机锁屏或切到后台时动画帧会停，所以收尾另有定时器，保证停在最终点数
 const settled=on=>{for(const e of document.querySelectorAll('[data-from]'))e.textContent=nf(on?rolled(+e.dataset.from,+e.dataset.to):+e.dataset.to)};
-function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800;settled(on);if(on)requestAnimationFrame(f)};jt=setTimeout(()=>{f();jt=setTimeout(()=>settled(false),900)},Math.max(0,fly.t-Date.now()))}
+function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800;settled(on);if(on)requestAnimationFrame(f)};jt=setTimeout(()=>{f();fxPay();jt=setTimeout(()=>settled(false),900)},Math.max(0,fly.t-Date.now()))}
 // 每次重绘前比一比：同一场刚好多一局就放演出，多了立直的人就滑一根棒子。撤销、改旧局、刚打开都不算
 function fxTick(g){
   if(!g||S.form){voice('');seen={};fly=null;fxEnd();return}
@@ -1230,6 +1233,17 @@ function fxRi(g,i){
   e.className='fxr';e.style.cssText=`left:${x+scrollX}px;top:${y+scrollY}px;--x:${(a-x)*1.5}px;--y:${(b-y)*1.5}px;--a:${v?90:0}deg`;
   e.innerHTML=`<i class="bn" style="width:${$('.rb').offsetWidth}px;height:${$('.rb').offsetHeight}px"></i><b style="left:${a-x}px;top:${b-y}px">立直</b>`;
   fxl.append(e);setTimeout(()=>e.remove(),1150)}
+
+/* 付点：点棒从付的人飞到收的人面前，和点数滚动同时走；赢来的供托从桌心出发 */
+function fxPay(){
+  const g=lg();if(!fly||fly.paid||!g||g.id!=fly.id||S.hand||calm()||document.hidden)return;fly.paid=true;
+  const{r,b,d,wins}=fly.x,n=g.mode,m=$('.mat')?.getBoundingClientRect();if(!m||m.bottom<0||m.top>innerHeight||r.type=='adj')return;
+  const c=s=>{const e=$('.mat '+s)?.getBoundingClientRect();return e&&[e.left+e.width/2+scrollX,e.top+e.height/2+scrollY]},at=i=>c('.seat.p'+(i-ROT(g)+n)%n),net=d.map((x,i)=>x+(r.riichi?.includes(i)?1000:0)),L=[],
+    go=(p,q,k)=>{if(p&&q)for(let i=0;i<k;i++)L.push([p,q,i])};
+  const get=net.map((x,i)=>x>0?i:-1).filter(i=>i>=0),pay=net.map((x,i)=>x<0?i:-1).filter(i=>i>=0);
+  for(const i of pay){const k=get.length>1?1:-net[i]>=8000?3:-net[i]>=2000?2:1;for(const j of get)go(at(i),at(j),k)}
+  if(wins.length&&b.sticks+(r.riichi||[]).length)go(c('.con'),at(wins[0].p),1);
+  for(const[p,q,i]of L){const e=document.createElement('i'),x=q[0]-p[0],y=q[1]-p[1];e.className='bn pay';e.style.cssText=`left:${p[0]+x*.2}px;top:${p[1]+y*.2}px;--x:${x*.56}px;--y:${y*.56}px;--a:${(Math.atan2(y,x)*180/Math.PI).toFixed(1)}deg;--o:${(i-(i>1?3:0))*9}px;--d:${i*90}ms`;fxl.append(e);setTimeout(()=>e.remove(),1100)}}
 
 /* 进最后一局时亮出四家的顺位和与一位的差距 */
 const stand=(g,st)=>{const s=settle(st.sc,g.rule),t=st.sc[s.order[0]];return`<ol class="std">${s.order.map((i,j)=>`<li style="--d:${340+j*90}ms">${T(j+1+'m')}<b>${esc(nm(g.seats[i]))}</b><span class="n">${nf(st.sc[i])}</span><span class="n g">${j?sn(st.sc[i]-t):''}</span></li>`).join('')}</ol>`};

@@ -11,7 +11,7 @@ let rit={},fxt,jt; // rit：立直棒几时到桌心，之前先不画
 const rolled=(a,b)=>{const k=Math.max(0,Math.min(1,(Date.now()-fly.t)/800));return k<1?Math.round((a+(b-a)*(1-(1-k)**3))/100)*100:b};
 // 手机锁屏或切到后台时动画帧会停，所以收尾另有定时器，保证停在最终点数
 const settled=on=>{for(const e of document.querySelectorAll('[data-from]'))e.textContent=nf(on?rolled(+e.dataset.from,+e.dataset.to):+e.dataset.to)};
-function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800;settled(on);if(on)requestAnimationFrame(f)};jt=setTimeout(()=>{f();jt=setTimeout(()=>settled(false),900)},Math.max(0,fly.t-Date.now()))}
+function roll(){clearTimeout(jt);const f=()=>{const on=fly&&Date.now()-fly.t<800;settled(on);if(on)requestAnimationFrame(f)};jt=setTimeout(()=>{f();fxPay();jt=setTimeout(()=>settled(false),900)},Math.max(0,fly.t-Date.now()))}
 // 每次重绘前比一比：同一场刚好多一局就放演出，多了立直的人就滑一根棒子。撤销、改旧局、刚打开都不算
 function fxTick(g){
   if(!g||S.form){voice('');seen={};fly=null;fxEnd();return}
@@ -33,6 +33,17 @@ function fxRi(g,i){
   e.className='fxr';e.style.cssText=`left:${x+scrollX}px;top:${y+scrollY}px;--x:${(a-x)*1.5}px;--y:${(b-y)*1.5}px;--a:${v?90:0}deg`;
   e.innerHTML=`<i class="bn" style="width:${$('.rb').offsetWidth}px;height:${$('.rb').offsetHeight}px"></i><b style="left:${a-x}px;top:${b-y}px">立直</b>`;
   fxl.append(e);setTimeout(()=>e.remove(),1150)}
+
+/* 付点：点棒从付的人飞到收的人面前，和点数滚动同时走；赢来的供托从桌心出发 */
+function fxPay(){
+  const g=lg();if(!fly||fly.paid||!g||g.id!=fly.id||S.hand||calm()||document.hidden)return;fly.paid=true;
+  const{r,b,d,wins}=fly.x,n=g.mode,m=$('.mat')?.getBoundingClientRect();if(!m||m.bottom<0||m.top>innerHeight||r.type=='adj')return;
+  const c=s=>{const e=$('.mat '+s)?.getBoundingClientRect();return e&&[e.left+e.width/2+scrollX,e.top+e.height/2+scrollY]},at=i=>c('.seat.p'+(i-ROT(g)+n)%n),net=d.map((x,i)=>x+(r.riichi?.includes(i)?1000:0)),L=[],
+    go=(p,q,k)=>{if(p&&q)for(let i=0;i<k;i++)L.push([p,q,i])};
+  const get=net.map((x,i)=>x>0?i:-1).filter(i=>i>=0),pay=net.map((x,i)=>x<0?i:-1).filter(i=>i>=0);
+  for(const i of pay){const k=get.length>1?1:-net[i]>=8000?3:-net[i]>=2000?2:1;for(const j of get)go(at(i),at(j),k)}
+  if(wins.length&&b.sticks+(r.riichi||[]).length)go(c('.con'),at(wins[0].p),1);
+  for(const[p,q,i]of L){const e=document.createElement('i'),x=q[0]-p[0],y=q[1]-p[1];e.className='bn pay';e.style.cssText=`left:${p[0]+x*.2}px;top:${p[1]+y*.2}px;--x:${x*.56}px;--y:${y*.56}px;--a:${(Math.atan2(y,x)*180/Math.PI).toFixed(1)}deg;--o:${(i-(i>1?3:0))*9}px;--d:${i*90}ms`;fxl.append(e);setTimeout(()=>e.remove(),1100)}}
 
 /* 进最后一局时亮出四家的顺位和与一位的差距 */
 const stand=(g,st)=>{const s=settle(st.sc,g.rule),t=st.sc[s.order[0]];return`<ol class="std">${s.order.map((i,j)=>`<li style="--d:${340+j*90}ms">${T(j+1+'m')}<b>${esc(nm(g.seats[i]))}</b><span class="n">${nf(st.sc[i])}</span><span class="n g">${j?sn(st.sc[i]-t):''}</span></li>`).join('')}</ol>`};
