@@ -4,6 +4,8 @@ const noMove=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const flipT=c=>`<span class="ft">${T(c)}${BK}</span>`;
 // 当名次用的牌：读屏时念“2位”
 const rkT=(n,f=T)=>f(n+'m').replace('<span',`<span role="img" aria-label="${n}位"`);
+// 排行的名次用筒子，几个圆就是第几名；万字牌只表示单场的顺位
+const noT=n=>T(n+'p').replace('<span',`<span role="img" aria-label="第 ${n} 名"`);
 let swapIn='',finG=null; // swapIn：坐满时等着换上来的人；finG：刚结算、还没揭晓过的那一场，只存在内存里
 const EA={
   crew:v=>{S.seats=[...games.find(g=>g.id==v).seats];swapIn='';sat=-2},
