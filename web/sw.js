@@ -1,6 +1,8 @@
 // 断网也能打开：联网时总是先取最新的页面，取不到再用上次存下的
-const P='riichi-scorebook-', C=P+'@@VER@@', FILES=['./','tiles.css?v=@@TV@@','demo.js','manifest.webmanifest','icon-192.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+const P='riichi-scorebook-', C=P+'@@VER@@', FILES=['./','tiles.css?v=@@TV@@','more.css?v=@@MV@@','demo.js','manifest.webmanifest','icon-192.png'];
+// 带 ?v= 的文件内容不会变：上一版存过、或者页面刚存下的，直接拿来用，不再下载
+const take=async(c,f)=>{const r=/\?v=/.test(f)&&await caches.match(f);return r?c.put(f,r):c.addAll([f])};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>take(c,f)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const keep=(n,q,r)=>{if(r&&(r.ok||r.type=='opaque')){const c=r.clone();caches.open(n).then(x=>x.put(q,c))}return r};
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!='GET')return;

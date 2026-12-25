@@ -5,3 +5,12 @@
 <meta name="ver" content="@@VER@@">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=@@TV@@">
+<script>
+// 头一回打开不等大图：tiles.css 里只有机身、按键、风牌和数字，其余牌面、底纹和书法字在 more.css，页面先出来，随后补上。
+// 下好的这一份顺手存进离线缓存，装离线时不再下第二遍。这一份已经存过的（记在 ~mv 里），直接一起用，不闪
+(function(){var u='more.css?v=@@MV@@',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='@@MV@@'}catch(e){}
+var L='<link id="more" rel="stylesheet" href="'+u+'">';
+if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-@@VER@@').then(function(c){return c.put(u,k)}).catch(function(){})])})
+.then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'@@MV@@')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
+</script>

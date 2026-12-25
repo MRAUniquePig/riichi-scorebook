@@ -16,7 +16,7 @@ function fOut(){const f=S.form,o=fVals(),q=fSeat(),s=o.v&&settle(o.v,f.rule),ok=
     $('#o'+i).innerHTML=s?`<span class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</span><small>${s.rank[i]}位</small>`:'';$('#sc'+i).placeholder=o.auto==i?String(full?o.v[i]:o.v[i]/100).replace('-','−'):'';$('#sc'+i).setAttribute('aria-invalid',!!o.bad?.includes(i))});
   const m=$('#fm');m.className=o.odd?'no':o.v?'ok':o.raw||o.bad?'no':'';
   m.innerHTML=(q.dup.length?`<b class="neg">${esc(nm(f.seats[q.dup[0]]))} 坐了两家</b>`:'')+(o.odd?`<span>${esc(o.odd)}</span>`:o.v?`<span>合计 ${nf(f.rule.start*f.mode)}，对上了${q.miss?'。还有人没选':''}</span>`:`<span>${o.msg}</span>${o.flip!=null?`<button data-a="minus" data-v="${o.flip}">${esc(nm(f.seats[o.flip]))} 改成 −${nf(o.raw[o.flip])}</button>`:o.gap>0&&o.gap<=5000&&o.gap%1000==0?'<button data-a="gap">供托补给一位</button>':''}`);
-  const sv=$('#fsave');sv.disabled=!ok;sv.textContent=o.odd?'核对过了，仍然保存':sv.dataset.t;const k=$('#pad [data-k=next]');if(k){const y=ok&&!o.odd;k.textContent=y?'保存':'下一家';k.classList.toggle('go',y)}}
+  const sv=$('#fsave');sv.disabled=!ok;sv.textContent=o.odd?'核对过了，仍然保存':sv.dataset.t;const k=$('#pad [data-k=next]');if(k){const y=ok&&!o.odd;k.textContent=y?'保存':'下一家';k.classList.toggle('go',y)}dSave()}
 function vForm(){const f=S.form,fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix&&games.find(g=>g.id==f.id),sk=lv?replay(lv).st.sticks:0;
   if(f.kind=='new'&&c===undefined)queueMicrotask(()=>{$('#sc0')?.focus({preventScroll:true});if(S.form&&S.form.cur==null)padAt(0)});
   return[`<div class="hd"><div><h2>${f.kind=='edit'?'修改对局':fix?'结算':'录入结果'}</h2><p>${kind(f)}，${f.mode==4?'四':'三'}家合计 ${nf(f.rule.start*f.mode)} 点</p></div></div>`,

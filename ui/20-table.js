@@ -66,11 +66,13 @@ function vLive(g){
   big?'':(way&&`<section class="card">${way}</section>`)+end];
 }
 const xym=k=>('　　两三四五六七八'[k]||k)+'倍役满',hl=w=>w.han>=26?xym(w.han/13):(HAN.filter(x=>x[0]<=w.han).pop()?.[1]||w.han+'番')+(w.han<5?w.fu+'符':'');
-const yl=w=>(w.yaku||[]).length?'（'+w.yaku.join('、')+(w.dora?'、宝牌'+w.dora:'')+'）':'';
 // 一局的写法：和牌方式是一张小牌（和按键同色），满贯以上标红，立直的人在自己那一列放一根点棒
 const how=r=>{const[c,t]={ron:['r','荣'],tsumo:['t','摸'],draw:['d','流'],abort:['d','途'],chombo:['x','错'],adj:['x','调']}[r.type]||['x','·'];return`<i class="hw ${c}" aria-hidden="true">${t}</i>`};
-function line(g,{r}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N).join('、'),H=w=>` <em class="${base(w.han,w.fu,g.rule.kiri)>=2000?'big':''}">${esc(hlx(w,g.rule))}</em>${esc(yl(w)).split('、').map(t=>t&&`<span class="nb">${t}</span>`).join('、')}${paoN(w,g.rule,r.loser)?`，<span class="nb">${N(w.pao)} 包牌</span>`:''}`;
-  return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'}[r.type]?.()||'')+(r.note?'；'+esc(r.note):'')}
+// 第一行谁和、多大、谁放铳，第二行小字写役种和备注
+function line(g,{r}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N).join('、'),H=w=>` <em class="${base(w.han,w.fu,g.rule.kiri)>=2000?'big':''}">${esc(hlx(w,g.rule))}</em>${paoN(w,g.rule,r.loser)?`，<span class="nb">${N(w.pao)} 包牌</span>`:''}`,
+  ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map(t=>`<span class="nb">${esc(t)}</span>`).join('、'),
+  y=[...ws.filter(w=>w.yaku?.length).map(w=>(ws.length>1?esc(nm(g.seats[w.p]))+'：':'')+Y(w)),...(r.note?[esc(r.note)]:[])].join('；');
+  return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'}[r.type]?.()||'')+(y?`<small class="yk">${y}</small>`:'')}
 function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="edr" data-v="${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
 
 /* 逆转条件 */

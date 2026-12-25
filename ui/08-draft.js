@@ -1,0 +1,16 @@
+/* ---------- 录到一半：手机把页面收走、刷新、换新版，回来接着录 ---------- */
+// 只留在这台设备上，记下或取消就清掉，过了六小时也不再接。S.hand、S.form 的写法变了就把 DV 加一，旧的不接
+const DK=LK+'~wip',DV=1;let dLast='',dOff=false;
+const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
+  if(f)return f.kind=='new'&&!f.note&&!f.date&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
+  return!g||JSON.stringify(h)==JSON.stringify(nh(h.type,g.mode))?'':JSON.stringify({id:g.id,sig:sig(g),hand:h,ri:S.ri})};
+const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();if(s===dLast)return;
+  try{s?localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${s}}`):localStorage.removeItem(DK);dLast=s}catch{}};
+// 手上的内容都存着，刷新不会丢
+const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
+function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}
+  if(d?.v!=DV||!(Math.abs(Date.now()-d.t)<6*36e5)||!d.x)return false;const{form:f,hand:h,id,ri}=d.x,at=i=>games.find(g=>g.id==i);
+  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||(f.kind=='finish')!=(g.status=='live')))return false;
+    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(f.kind=='finish'){S.live=f.id;syncRi()}}
+  else{const g=at(id);if(!h||!g||g.status!='live'||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
+  toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}

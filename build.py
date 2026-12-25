@@ -14,10 +14,15 @@ js=[m for m in re.findall(r'<script(?: id="core")?>(.*?)</script>',h,re.S)];open
 subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test/yaku.js'],check=True);print(len(h.encode()),'字节')
 # GitHub Pages 版：多了图标、离线和演示数据
 import hashlib;W='docs/';os.makedirs(W,exist_ok=True);H=lambda b:hashlib.sha256(b).hexdigest()[:10];rb=lambda f:open(f,'rb').read()
-tv=H(tiles.encode());site=os.environ.get('SITE','https://mrauniquepig.github.io/riichi-scorebook').rstrip('/');w=re.sub(r'<meta name="claude:search"[^>]*>\n','',h0).replace('@@HEAD@@',r('web/head.html').replace('@@TV@@',tv).replace('@@SITE@@',site+'/' if site else ''))
+# 贴图拆成两份：一打开就用得上的留在 tiles.css，其余的放 more.css，页面不等它
+KEEP='1m 1p E S W N C'.split()
+def late(l):m=re.match(r'\.t(\d[mps]|[A-Z])\{',l);return m and m[1] not in KEEP or l.startswith((':root{--felt','@font-face{font-family:"Ma Shan Zheng"'))
+L=tiles.split('\n');core='\n'.join(l for l in L if not late(l)).rstrip()+'\n:root{--felt:none;--paper:none}\n';more='\n'.join(filter(late,L))+'\n';assert core.count('{')+more.count('{')==tiles.count('{')+1 and len(more)>6e5,(len(core),len(more))
+tv=H(core.encode());mv=H(more.encode());site=os.environ.get('SITE','https://mrauniquepig.github.io/riichi-scorebook').rstrip('/');w=re.sub(r'<meta name="claude:search"[^>]*>\n','',h0).replace('@@HEAD@@',r('web/head.html').replace('@@TV@@',tv).replace('@@MV@@',mv).replace('@@SITE@@',site+'/' if site else ''))
 ver=H(w.encode()+rb('web/demo.js')+rb('web/sw.js'));open(W+'index.html','w').write(w.replace('@@VER@@',ver))
 for f in('demo.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','cover.jpg','fonts-license.txt'):
     if os.path.exists('web/'+f):shutil.copy('web/'+f,W)
-for d in('dist/','dist/t/',W):open(d+'tiles.css','w').write(tiles)
-open(W+'sw.js','w').write(r('web/sw.js').replace('@@VER@@',ver).replace('@@TV@@',tv)+'\n');open(W+'.nojekyll','w').close()
+for d in('dist/','dist/t/'):open(d+'tiles.css','w').write(tiles)
+open(W+'tiles.css','w').write(core);open(W+'more.css','w').write(more)
+open(W+'sw.js','w').write(r('web/sw.js').replace('@@VER@@',ver).replace('@@TV@@',tv).replace('@@MV@@',mv)+'\n');open(W+'.nojekyll','w').close()
 for f in('web/demo.js','docs/sw.js'):subprocess.run(['node','--check',f],check=True)
