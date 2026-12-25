@@ -24,7 +24,7 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .fs li{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;padding:3px 0}.fs b{font-size:20px;color:var(--pos)}
 .ks td{padding:9px 6px}.ks td:first-child{display:flex;align-items:center;gap:12px}.ks .n{font-size:20px}.xh.s{--w:21px;gap:1px;width:92px;flex:none}
 /* 雀士页头上的大牌是总得分的名次 */
-.hero .ht{flex:none;display:block;width:var(--w)}
+
 /* 顺位走势：每场一列，牌停在自己的顺位上。整列都能点 */
 .river{--h:calc(var(--w)*1.513);--s:calc(var(--h)*.56);position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--w);gap:var(--g);justify-content:end;overflow-x:clip;padding-bottom:4px}.river a{display:block;position:relative;height:calc(var(--h) + var(--s)*var(--m))}.river a .tl{transform:translateY(calc(var(--s)*var(--r)));transition:transform .16s}
 .river svg{position:absolute;right:calc(var(--g)*-.5);top:calc(var(--h)*.46);width:calc((var(--w) + var(--g))*var(--n));height:calc(var(--s)*var(--m));overflow:visible;fill:none;stroke:#a9c4fa;stroke-width:2.5;stroke-linejoin:round}.river path{vector-effect:non-scaling-stroke}.river .gl{stroke:#ffffff1c;stroke-width:1}

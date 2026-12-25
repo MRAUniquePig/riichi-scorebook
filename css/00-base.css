@@ -118,7 +118,12 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 /* 排行 */
 .met+.cols{margin-top:20px}.met{display:flex;gap:7px;overflow-x:auto;margin:0 -12px -12px;padding:4px 12px 14px;scrollbar-width:none}.met button{flex:none;min-height:40px;padding:4px 15px;font-size:15px;border-radius:20px}
 .rk a{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line);--w:38px;text-decoration:none!important}.rk li:nth-child(1) a{border:0;padding-top:0}
-.rk .tl{grid-row:1/4}.rk b.nx{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .v{grid-row:1/3;grid-column:3;font-size:34px;line-height:1}.rk .no{grid-row:1/4;text-align:center;font-size:22px}
+.rk .mdl{grid-row:1/4}.rk b.nx{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .v{grid-row:1/3;grid-column:3;font-size:34px;line-height:1}
+/* 名次章：前三名金、银、铜，外圈和内面反着受光；第四名起只有一个圈 */
+.mdl{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;width:var(--w);height:var(--w);border-radius:50%;color:var(--dim);box-shadow:inset 0 0 0 calc(var(--w)*.03 + .6px) light-dark(#a9b6cc,#5a6a88)}.mdl b{font:600 calc(var(--w)*.6)/1 var(--num);-webkit-text-stroke:0;translate:0 -.05em}.mdl.dd b{font-size:calc(var(--w)*.46)}
+.hero .mdl{color:#fff;box-shadow:inset 0 0 0 calc(var(--w)*.03) #ffffff70}.hero .mdl.nil{color:#ffffff80;box-shadow:none;border:2.5px dashed #ffffff59}
+.g1{--ma:#f8df92;--mb:#c78c1c;--mc:#523503}.g2{--ma:#f4f7fb;--mb:#98a7bf;--mc:#26324a}.g3{--ma:#f3c4a0;--mb:#b0683a;--mc:#3d1a04}
+.mdl:is(.g1,.g2,.g3){color:var(--mc);background:linear-gradient(155deg,var(--ma),var(--mb));box-shadow:0 calc(var(--w)*.02) calc(var(--w)*.04) #14192380,calc(var(--w)*.02) calc(var(--w)*.08) calc(var(--w)*.16) #14192359}.mdl:is(.g1,.g2,.g3)::before,.mdl:is(.g1,.g2,.g3)::after{content:"";position:absolute;z-index:-1;inset:8.5%;border-radius:50%;background:linear-gradient(335deg,var(--ma),var(--mb))}.mdl:is(.g1,.g2,.g3)::after{inset:11%;background:linear-gradient(155deg,var(--ma),var(--mb))}.mdl:is(.g1,.g2,.g3) b{text-shadow:0 max(.5px,calc(var(--w)*.012)) 0 #ffffff80}
 .dist{display:flex;gap:2px;height:7px;margin-top:8px;border-radius:5px;overflow:hidden}.rk .dist{grid-column:2/4}.dist i{display:block;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1.5px 1px #1a212c1f}
 /* 顺位四色：一到三位由深到浅，末位朱红。深色和台布上反过来，一位最亮 */
 .r1{background:light-dark(#233a68,#eef2fb)}.r2{background:light-dark(#6f90cf,#83a6ea)}.r3{background:light-dark(#c3cfe5,#4a5b7b)}.r4{background:light-dark(#dc775b,#c25136)}header .r1{background:#fff}header .r2{background:#a9c2f0}header .r3{background:#6c86b8}header .r4{background:#e8785a}
