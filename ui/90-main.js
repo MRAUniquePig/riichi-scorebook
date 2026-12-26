@@ -1,5 +1,7 @@
 /* ---------- 渲染与事件 ---------- */
-function render(){dirty=must=false;const v=view(),g=v=='play'&&lg();
+// 换页重画之前先记下上一页滚到哪了
+let rv0,ry0=0;
+function render(){dirty=must=false;const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
   for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&v.startsWith('rules-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}
@@ -171,7 +173,9 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
-let nvt;addEventListener('hashchange',()=>{S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp='';S.two=null;clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
+// 从一场、一位雀士退回列表时，回到刚才看的地方
+const trl=[];if('scrollRestoration'in history)history.scrollRestoration='manual';
+let nvt;addEventListener('hashchange',e=>{const ov=e.oldURL?.split('#')[1]||'play',bk=trl.at(-1)?.v==view()&&/-/.test(ov)?trl.at(-1).y:0;if(rv0!=view()){ry0=scrollY;rv0=view()}trl.at(-1)?.v==view()?trl.pop():trl.push({v:ov,y:ry0});if(trl.length>30)trl.shift();S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp=S.mo='';S.two=null;clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,bk)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});
