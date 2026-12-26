@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="2cda06b91d">
+<meta name="ver" content="d4e13c2462">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-2cda06b91d').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-d4e13c2462').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -555,6 +555,7 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
  .in{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  nav{padding:4px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
  .hero{--w:92px;padding:12px 0 6px}
+ .bar{min-height:48px}.winds:not(.mini){--w:58px;margin-block:10px 12px}header .winds:not(.mini) button{font-size:16px}.winds:not(.mini) button>span:nth-child(2){margin-top:5px}.winds:not(.mini) small{margin-top:1px} 
  .is-live:not(.is-hand) #band{display:grid;grid-template-columns:minmax(0,1fr) 206px;column-gap:26px}
  .is-live:not(.is-hand) :is(.live,.tb){display:contents}
  .is-live:not(.is-hand) .mb{grid-area:1/2;padding-block:12px 0;flex-wrap:wrap}.is-live .mb .mid{order:3;flex:1 0 100%}
@@ -568,6 +569,14 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
  .is-hand .live{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.is-hand .live>.tb{position:sticky;top:0}
  .is-hand .foot{padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  .is-hand .pan{margin:0 -20px 0 0;border-radius:26px 0 0;min-height:100vh}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:700px){
+ .is-hand .live{grid-template-columns:289px minmax(0,1fr)}.is-hand .mat{zoom:.85}
+ .is-live:not(.is-hand) .mat .seat:is(.p1,.p3,.p2) .pt.pt{font-size:27px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:639px){
+ .is-hand .live{grid-template-columns:252px minmax(0,1fr);gap:12px}.is-hand .mat{zoom:.74}.is-hand header .pan .ptb button{font-size:18px}
+ .is-live:not(.is-hand) #band{grid-template-columns:minmax(0,1fr) 186px;column-gap:18px}.is-live:not(.is-hand) .mat .seat:is(.p1,.p3) .pt.pt,.is-live:not(.is-hand) .n3 .seat.p2 .pt.pt{font-size:23px}
 }
 @media(orientation:landscape) and (max-height:374px) and (min-width:560px) and (max-width:999px){
  .is-live:not(.is-hand) :is(.seat.p0,.mat:not(.n3) .seat.p2){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:16px;width:min(300px,100%)}

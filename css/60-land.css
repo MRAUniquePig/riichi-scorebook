@@ -3,6 +3,7 @@
  .in{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  nav{padding:4px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
  .hero{--w:92px;padding:12px 0 6px}
+ .bar{min-height:48px}.winds:not(.mini){--w:58px;margin-block:10px 12px}header .winds:not(.mini) button{font-size:16px}.winds:not(.mini) button>span:nth-child(2){margin-top:5px}.winds:not(.mini) small{margin-top:1px} /* 写名字的框要在第一屏里 */
  .is-live:not(.is-hand) #band{display:grid;grid-template-columns:minmax(0,1fr) 206px;column-gap:26px}
  .is-live:not(.is-hand) :is(.live,.tb){display:contents}
  .is-live:not(.is-hand) .mb{grid-area:1/2;padding-block:12px 0;flex-wrap:wrap}.is-live .mb .mid{order:3;flex:1 0 100%}
@@ -16,6 +17,15 @@
  .is-hand .live{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.is-hand .live>.tb{position:sticky;top:0}
  .is-hand .foot{padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  .is-hand .pan{margin:0 -20px 0 0;border-radius:26px 0 0;min-height:100vh}
+}
+/* 更窄的（老 iPhone SE 横放）：牌桌按比例缩小，宽度让给点数表 */
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:700px){
+ .is-hand .live{grid-template-columns:289px minmax(0,1fr)}.is-hand .mat{zoom:.85}
+ .is-live:not(.is-hand) .mat .seat:is(.p1,.p3,.p2) .pt.pt{font-size:27px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:639px){
+ .is-hand .live{grid-template-columns:252px minmax(0,1fr);gap:12px}.is-hand .mat{zoom:.74}.is-hand header .pan .ptb button{font-size:18px}
+ .is-live:not(.is-hand) #band{grid-template-columns:minmax(0,1fr) 186px;column-gap:18px}.is-live:not(.is-hand) .mat .seat:is(.p1,.p3) .pt.pt,.is-live:not(.is-hand) .n3 .seat.p2 .pt.pt{font-size:23px}
 }
 /* 更矮的屏：上下两家的名字和分数并排，不压到机芯 */
 @media(orientation:landscape) and (max-height:374px) and (min-width:560px) and (max-width:999px){
