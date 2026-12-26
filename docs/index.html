@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="d1170e5b4f">
+<meta name="ver" content="3e29c92226">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-d1170e5b4f').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-3e29c92226').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -963,17 +963,20 @@ const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalon
 let canAdd=null;
 addEventListener('beforeinstallprompt',e=>{if(!LS)return;e.preventDefault();canAdd=e;if(players&&games)soft()});
 addEventListener('appinstalled',()=>{canAdd=null;if(players&&games)soft()});
+const keepAll=()=>{if(LS&&!DEMO&&games?.some(g=>g.status=='done')&&!/Firefox/.test(UA))navigator.storage?.persist?.().catch(()=>{})};
 const tipOff=()=>{try{return!!localStorage.getItem(LK+'~tip')}catch{return true}};
 const SHR='<svg class="shr" viewBox="0 0 20 24" role="img" aria-label="分享"><path d="M6 9H3v13h14V9h-3M10 15V2M5.8 6 10 1.8 14.2 6"/></svg>';
 const HOW=()=>IOS?`<ol class="hst"><li><span>在 Safari 里点分享 ${SHR}，<nobr>新系统先点“…”</nobr></span></li><li><span>往下找到“添加到主屏幕”</span></li></ol>`:'';
 function homeTip(){
-  if(!LS||DEMO||homed())return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;
+  if(!LS||DEMO)return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;
+  const lf=bkLeft(),bt=lf>=20&&done().length-(bkGet().s||0)>=20?C(`有 ${lf} 场还没有备份`,'战绩只存在这台设备的浏览器里。存一份文件，换手机、清过数据都找得回来。','<div class="row"><button class="go" data-a="bk">下载备份</button><button class="tx" data-a="bklt">以后再说</button></div>'):'';
+  if(homed())return bt;
   if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。',done().length?'<div class="row"><button data-a="go" data-v="rules-b">把记过的带过去</button></div>':'');
-  if(tipOff())return'';const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
+  if(tipOff())return bt;const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
-  if(!IOS)return'';
+  if(!IOS)return bt;
   return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
-const HA={fresh:()=>(S.hand||S.form)&&!dKept()?toast('先把手上这一局记完，再刷新',['fresh','刷新',''],20000):location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
+const HA={bklt:()=>{try{localStorage.setItem(LK+'~bk',JSON.stringify({...bkGet(),s:done().length}))}catch{}},fresh:()=>(S.hand||S.form)&&!dKept()?toast('先把手上这一局记完，再刷新',['fresh','刷新',''],20000):location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
 const DK=LK+'~wip',DV=1;let dLast='',dRaw='',dOff=false;
 const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
   if(f)return f.kind=='new'&&!f.note&&(f.date||'')==(f.pre||'')&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
@@ -1860,6 +1863,7 @@ async function start(d){
   sub('games',l=>{const a=lg(),had=games&&new Set(games.map(g=>g.id));games=l.filter(good);lame=l.filter(g=>!good(g));bad=lame.length;if(!had)return;
     const u=undone.filter(q=>(games.find(g=>g.id==q.id)?.rounds?.length??0)<=q.n);if(!busy&&u.length!=undone.length)unTo(u);
     if(busy){held??=a;return}follow(a,had)});
+  setTimeout(keepAll,4000);
   let held=null;later=()=>{const a=held;held=null;if(a)setTimeout(()=>{if(S.live==a.id&&!busy){follow(a,new Set(games.map(g=>g.id)));soft()}})};
   const fresh=g=>Date.now()-g.ts<6*36e5;
   function follow(a,had){

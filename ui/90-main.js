@@ -209,6 +209,7 @@ async function start(d){
     // 撤销过的那一局，别人已经记上了新的，就不能再恢复旧的
     const u=undone.filter(q=>(games.find(g=>g.id==q.id)?.rounds?.length??0)<=q.n);if(!busy&&u.length!=undone.length)unTo(u);
     if(busy){held??=a;return}follow(a,had)});
+  setTimeout(keepAll,4000);
   // 正在保存时收到的变化，存完再照着处理一遍
   let held=null;later=()=>{const a=held;held=null;if(a)setTimeout(()=>{if(S.live==a.id&&!busy){follow(a,new Set(games.map(g=>g.id)));soft()}})};
   const fresh=g=>Date.now()-g.ts<6*36e5; // 导入的没打完的旧局不算新开的一场
