@@ -4,6 +4,8 @@ const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.
 const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);return c};
 const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
 // 大图还没补上（刚打开就点了生成）就等一等，十秒还没到就先画
+// iOS 15 的画布没有 roundRect
+CanvasRenderingContext2D.prototype.roundRect??=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const moreOn=(ms=1e4)=>$('#more')||!$('meta[name=ver]')?0:Promise.race([new Promise(r=>addEventListener('more',r,{once:true})),new Promise(r=>setTimeout(r,ms))]);
 // 画笔：先按最高的画布画，最后裁到实际用掉的高度
 async function pen(H,serif){

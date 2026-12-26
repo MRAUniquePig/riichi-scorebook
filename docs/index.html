@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="66221e88d9">
+<meta name="ver" content="b2b164eaf8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-66221e88d9').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-b2b164eaf8').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -1587,6 +1587,7 @@ function charts(){wides();for(const el of document.querySelectorAll('[data-chart
 const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
 const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);return c};
 const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
+CanvasRenderingContext2D.prototype.roundRect??=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const moreOn=(ms=1e4)=>$('#more')||!$('meta[name=ver]')?0:Promise.race([new Promise(r=>addEventListener('more',r,{once:true})),new Promise(r=>setTimeout(r,ms))]);
 async function pen(H,serif){
   const F='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif',NF='"Barlow Semi Condensed","DIN Alternate","Roboto Condensed",'+F,SF='"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,'+F;
@@ -1800,8 +1801,8 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:v=>{const g=GG(v);return sendL([g],`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`)},
   linkday:v=>{const gs=done().filter(g=>dkey(g.ts)==v),P=Object.create(null);for(const g of gs)if(!g.task){const s=settle(g.final,g.rule);g.seats.forEach((p,i)=>P[p]=(P[p]||0)+s.pt[i])}return sendL(gs,`${dn(v)}打了 ${gs.length} 场：`+Object.entries(P).sort((a,b)=>b[1]-a[1]).map(([p,x])=>nm(p)+' '+sg(x)).join('，'))},
-  sh:()=>navigator.share(SH).catch(()=>{}),shotgs:()=>pDay(dkey(guest.gs[0].ts),guest.gs.filter(g=>!g.task)),plog:v=>{S.fp=v;location.hash='log'},
-  shotg:v=>GG(v).task?pTask(GG(v)):pGame(GG(v)),shotday:v=>pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v)),shotrank:()=>pRank(),
+  sh:()=>navigator.share(SH).catch(()=>{}),shotgs:()=>pic(pDay(dkey(guest.gs[0].ts),guest.gs.filter(g=>!g.task))),plog:v=>{S.fp=v;location.hash='log'},
+  shotg:v=>pic(GG(v).task?pTask(GG(v)):pGame(GG(v))),shotday:v=>pic(pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v))),shotrank:()=>pic(pRank()),
   dl:async()=>{try{await dls.save({filename:shot.n,data:shot.b})}catch(e){if(e?.code!='declined')toast('这里不能直接保存，请长按或右键图片')}},dx:()=>$('#dlg').close(),
   svr:async()=>{if(rLeft&&await save('settings/main',{...conf,...rLeft},'规则已保存')){conf={...conf,...rLeft};rLeft=null}},
   saverule:async v=>{const n=+v,r=ruleIn(n),no=ruleBad(n,r);if(no)return toast(no);const c={...conf,['r'+n]:r};if(await save('settings/main',c,'规则已保存')){conf=c;delete S.rd[n]}},
@@ -1835,6 +1836,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft());
+const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});
 let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){const r=ruleOf(S.rd[n]);if(!ruleBad(n,r)&&JSON.stringify(ruleOf(rule(n)))!=JSON.stringify(r))c['r'+n]=r}const k=Object.keys(c);if(!k.length)return;rLeft=c;setTimeout(()=>toast(`改过的${k.length>1?'':k[0]=='r4'?'四麻':'三麻'}规则还没有保存`,['svr','保存',''],12000))}
 const trl=[];if('scrollRestoration'in history)history.scrollRestoration='manual';
 let nvt;addEventListener('hashchange',e=>{const ov=e.oldURL?.split('#')[1]||'play',bk=trl.at(-1)?.v==view()&&/-/.test(ov)?trl.at(-1).y:0;if(rv0!=view()){ry0=scrollY;rv0=view()}trl.at(-1)?.v==view()?trl.pop():trl.push({v:ov,y:ry0});if(trl.length>30)trl.shift();S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){if(/^rules/.test(ov))ruleLeft();S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp=S.mo='';S.two=null;if($('#dlg').open)$('#dlg').close();clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,bk)});

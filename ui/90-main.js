@@ -144,8 +144,8 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:v=>{const g=GG(v);return sendL([g],`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`)},
   linkday:v=>{const gs=done().filter(g=>dkey(g.ts)==v),P=Object.create(null);for(const g of gs)if(!g.task){const s=settle(g.final,g.rule);g.seats.forEach((p,i)=>P[p]=(P[p]||0)+s.pt[i])}return sendL(gs,`${dn(v)}打了 ${gs.length} 场：`+Object.entries(P).sort((a,b)=>b[1]-a[1]).map(([p,x])=>nm(p)+' '+sg(x)).join('，'))},
-  sh:()=>navigator.share(SH).catch(()=>{}),shotgs:()=>pDay(dkey(guest.gs[0].ts),guest.gs.filter(g=>!g.task)),plog:v=>{S.fp=v;location.hash='log'},
-  shotg:v=>GG(v).task?pTask(GG(v)):pGame(GG(v)),shotday:v=>pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v)),shotrank:()=>pRank(),
+  sh:()=>navigator.share(SH).catch(()=>{}),shotgs:()=>pic(pDay(dkey(guest.gs[0].ts),guest.gs.filter(g=>!g.task))),plog:v=>{S.fp=v;location.hash='log'},
+  shotg:v=>pic(GG(v).task?pTask(GG(v)):pGame(GG(v))),shotday:v=>pic(pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v))),shotrank:()=>pic(pRank()),
   dl:async()=>{try{await dls.save({filename:shot.n,data:shot.b})}catch(e){if(e?.code!='declined')toast('这里不能直接保存，请长按或右键图片')}},dx:()=>$('#dlg').close(),
   svr:async()=>{if(rLeft&&await save('settings/main',{...conf,...rLeft},'规则已保存')){conf={...conf,...rLeft};rLeft=null}},
   saverule:async v=>{const n=+v,r=ruleIn(n),no=ruleBad(n,r);if(no)return toast(no);const c={...conf,['r'+n]:r};if(await save('settings/main',c,'规则已保存')){conf=c;delete S.rd[n]}},
@@ -184,6 +184,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
 // 改了规则没点保存就走开：提一句，点一下就存上。没填对的不提
+const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});
 let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){const r=ruleOf(S.rd[n]);if(!ruleBad(n,r)&&JSON.stringify(ruleOf(rule(n)))!=JSON.stringify(r))c['r'+n]=r}const k=Object.keys(c);if(!k.length)return;rLeft=c;setTimeout(()=>toast(`改过的${k.length>1?'':k[0]=='r4'?'四麻':'三麻'}规则还没有保存`,['svr','保存',''],12000))}
 // 从一场、一位雀士退回列表时，回到刚才看的地方
 const trl=[];if('scrollRestoration'in history)history.scrollRestoration='manual';
