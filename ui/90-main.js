@@ -134,7 +134,9 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   cancelform:()=>{const f=S.form;S.form=null;if(f.kind=='edit')location.hash='g-'+f.id},
   gap:()=>{const o=fVals();if(!(o.gap>0))return;o.raw[settle(o.raw,S.form.rule).order[0]]+=o.gap;S.form.sc=o.raw.map(x=>x/100)},
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||(f.nid??=uid()),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
-    const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};location.hash='g-'+id}},
+    const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
+  // 补录好几场：人和座位照旧；上一场写了时间，这一场就往后推一小时（不推到以后去）
+  quick2:v=>{const g=games.find(g=>g.id==v);if(!g)return;const t=S.qk?.date?+new Date(S.qk.date)+36e5:0,date=t&&t<Date.now()?local(t):'';S.form={kind:'new',mode:g.mode,len:g.len,rule:g.rule,seats:g.seats.map(x=>pl(x)&&!pl(x).off?x:''),sc:Array(g.mode).fill(''),date,pre:date,note:''};location.hash='play';scrollTo(0,0)},
   fm:v=>S.fm=+v,fall:()=>{S.ft='all';S.fl=''},sort:v=>S.sort=v,more:()=>S.more+=10,
   ask:v=>S.del=v,delg:async v=>{const d=games.find(g=>g.id==v);if(await save('games/'+v,null)){gone={id:v,x:strip(d)};toast(d.status=='live'?'这一场作废了':'已删除',['undel','恢复',''],15000);games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
@@ -171,7 +173,7 @@ document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.targe
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))$('#nw')?.blur()}); // 坐满了就收起键盘，露出“开始记分”
   else if(/^sc\d$/.test(t.id))($('#sc'+(+t.id[2]+1))||$('#fsave'))?.focus()});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.dataset.i,v=t.value;if(!k)return;
-  if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date')S.form.date=v;else if(k=='note')S.form.note=v;
+  if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date'){S.form.date=v;$('#fpre')?.remove()}else if(k=='note')S.form.note=v;
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
   else if(k=='fs'){const f=S.form,j=v?f.seats.indexOf(v):-1,o=f.seats[i];f.seats=f.seats.map((x,q)=>q==i?v:q==j?o:x);if(j>=0&&j!=i)$('#fs'+j).value=o;fOut()} // 选到坐在别处的人，两个人对调

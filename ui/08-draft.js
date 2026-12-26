@@ -2,7 +2,7 @@
 // 只留在这台设备上，记下或取消就清掉，过了六小时也不再接。S.hand、S.form 的写法变了就把 DV 加一，旧的不接
 const DK=LK+'~wip',DV=1;let dLast='',dOff=false;
 const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
-  if(f)return f.kind=='new'&&!f.note&&!f.date&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
+  if(f)return f.kind=='new'&&!f.note&&(f.date||'')==(f.pre||'')&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
   return!g||JSON.stringify(h)==JSON.stringify(nh(h.type,g.mode))?'':JSON.stringify({id:g.id,sig:sig(g),hand:h,ri:S.ri})};
 const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();if(s===dLast)return;
   try{s?localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${s}}`):localStorage.removeItem(DK);dLast=s}catch{}};
