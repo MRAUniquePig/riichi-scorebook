@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="8a2055d1b6">
+<meta name="ver" content="60090bfc44">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-8a2055d1b6').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-60090bfc44').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -1078,7 +1078,7 @@ let hg,hk,ht='';
 const hear=(g,st,over)=>{const t=`${over?'对局结束'+(g.task?`，${tkSay(g,replay(g),tkEnd(g,replay(g)))}`:''):`${kn(st,g.mode)}${st.honba?` ${st.honba} 本场`:''}，庄家 ${nm(g.seats[st.k%g.mode])}`}，${g.task?`${duo(g,0)} 过了 ${replay(g).tk[0].length} 个，${duo(g,1)} 过了 ${replay(g).tk[1].length} 个，`:''}${g.seats.map((p,i)=>nm(p)+' '+nf(st.sc[i])).join('，')}`;if(hg!=g.id){hg=g.id;hk=t;ht=''}else if(S.hand)ht='';else if(hk!=t)hk=ht=t;return ht};
 function vLive(g){
   const at=S.hand?.at,{st}=replay(cut(g,at)),all=replay(g),h=all.h,n=g.mode,K=lastK(g),G=g.rule.goal,F=fin(g,all),over=!!F,L=h.at(-1),top=settle(st.sc,g.rule).order[0];
-  const ud=un(g)?`<div class="last">${how(un(g).r)}<p><small>刚撤销</small>${line(g,un(g))}</p><button class="tx" data-a="redo">恢复</button></div>`:'',hs=hear(g,all.st,over);if(!S.hand)voice(hs);const idle=()=>`${g.task?`${over?`<p class="say">${esc(tkSay(g,all,tkEnd(g,all)))}</p><button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:''}${tkBoard(g,all)}${!over&&all4(g)?'<button class="go" data-a="ab4">四家立直，流局</button>':''}`:over?`<p class="say">${F=='bust'?'有人被飞了，对局结束':F=='yame'?`${esc(nm(g.seats[top]))} 坐庄拿下一位，对局结束`:G&&st.k>K+1&&st.sc[top]>=G?`${esc(nm(g.seats[top]))} 到了 ${nf(G)} 点，对局结束`:'规定局数打完了'}</p>${F=='end'&&!G&&st.sc[top]<g.rule.ret?`<p class="dim sm">没有人到 ${nf(g.rule.ret)} 点，约好延长的话可以接着记。</p>`:''}<button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:all4(g)?`<div class="al4"><p><b>四家都立直了</b><span>第四张立直牌没人荣和，就流局</span></p><button class="go" data-a="ab4">四家立直，流局</button></div>`:st.k>K&&st.sc[top]>=G?`<p class="say">庄家连庄，接着打</p><p class="dim sm">${esc(nm(g.seats[top]))} 已经够 ${nf(G)} 点。庄家不再连庄，或者庄家自己到了一位，就结束。</p>`:st.k>K?`<p class="say">没有人到 ${nf(G)} 点，${extN(g)}</p><p class="dim sm">有人到了 ${nf(G)} 点就结束，庄家连庄时先接着打。最多打到${kn({k:K+n},n)}。</p>`:''}
+  const ud=un(g)?`<div class="last">${how(un(g).r)}<p><small>刚撤销</small>${line(g,un(g))}</p><button class="tx" data-a="redo">恢复</button></div>`:'',hs=hear(g,all.st,over);if(!S.hand)voice(hs);const idle=()=>`${g.task?`${over?`<p class="say">${esc(tkSay(g,all,tkEnd(g,all)))}</p><button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:''}${tkBoard(g,all)}${!over&&all4(g)?'<button class="go" data-a="ab4">四家立直，流局</button>':''}`:over?`<p class="say">${F=='bust'?'有人被飞了，对局结束':F=='yame'?`${esc(nm(g.seats[top]))} 坐庄到了一位，对局结束`:G&&st.k>K+1&&st.sc[top]>=G?`${esc(nm(g.seats[top]))} 到了 ${nf(G)} 点，对局结束`:'规定局数打完了'}</p>${F=='end'&&!G&&st.sc[top]<g.rule.ret?`<p class="dim sm">没有人到 ${nf(g.rule.ret)} 点，约好延长的话可以接着记。</p>`:''}<button class="go" data-a="finish" style="width:100%;min-height:52px">结算这一场</button>`:all4(g)?`<div class="al4"><p><b>四家都立直了</b><span>第四张立直牌没人荣和，就流局</span></p><button class="go" data-a="ab4">四家立直，流局</button></div>`:st.k>K&&st.sc[top]>=G?`<p class="say">庄家连庄，接着打</p><p class="dim sm">${esc(nm(g.seats[top]))} 已经够 ${nf(G)} 点。庄家不再连庄，或者庄家自己到了一位，就结束。</p>`:st.k>K?`<p class="say">没有人到 ${nf(G)} 点，${extN(g)}</p><p class="dim sm">有人到了 ${nf(G)} 点就结束，庄家连庄时先接着打。最多打到${kn({k:K+n},n)}。</p>`:''}
   ${NET&&!me?`<div class="iam"><span>你坐哪家？选了会转到牌桌下方</span><div class="wrap">${g.seats.map(p=>chip('iam',p,esc(nm(p)))).join('')}<button class="tx" data-a="iam" data-v="-">我不在这桌</button></div></div>`:''}
   ${h.length?'':ud}${h.length>2?'':h.length?`<p class="dim sm">有人立直就点他的座位，再点一次取消${NET?'，所有手机同步':''}。</p>`:`<ol class="gd"><li><b>有人立直</b><span>点他的座位就放一根点棒，再点一次取消。</span></li><li><b>这一局打完</b><span>点上面四个键里的一个，照提示点人、点番数。</span></li><li><b>记错了</b><span>记完后这里会出现“修改”和“撤销”。</span></li></ol><button class="mo" data-a="mid">已经打了几局？从现在的点数接着记</button>`}
   ${L?`<div class="last">${how(L.r)}<p><small>上一局，${kn(L.b,n)}${L.b.honba?` ${L.b.honba} 本场`:''}</small>${line(g,L)}</p><button class="tx" data-a="edr" data-v="${h.length-1}">修改</button><button class="tx" data-a="undo" data-v="${h.length}">撤销</button></div>`:''}
@@ -1709,7 +1709,8 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
   Promise.resolve(moreOn(6e4)).then(()=>c.register('sw.js')).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});
   if(had&&v)c.addEventListener('controllerchange',async()=>{for(let i=0;i<10;i++){if(!await caches.has('riichi-scorebook-'+v))return toast('战绩本有新版本',['fresh','刷新',''],20000);await new Promise(r=>setTimeout(r,500))}})}
-let wl=null;async function awake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState=='visible'){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
+let wl=null,wp=false,busyT=Date.now();async function awake(on){on=on&&Date.now()-busyT<18e5;try{if(on&&!wl&&!wp&&navigator.wakeLock&&document.visibilityState=='visible'){wp=true;wl=await navigator.wakeLock.request('screen').finally(()=>wp=false);wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
+const awk=()=>awake(document.body.classList.contains('is-live'));addEventListener('pointerdown',()=>{busyT=Date.now();if(!wl)awk()},{passive:true,capture:true});setInterval(()=>{if(wl)awk()},6e4);
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
 let must=false;
 const soft=()=>typing()&&!must?dirty=true:render();
@@ -1863,7 +1864,7 @@ let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){co
 const trl=[];if('scrollRestoration'in history)history.scrollRestoration='manual';
 let nvt;addEventListener('hashchange',e=>{const ov=e.oldURL?.split('#')[1]||'play',bk=trl.at(-1)?.v==view()&&/-/.test(ov)?trl.at(-1).y:0;if(rv0!=view()){ry0=scrollY;rv0=view()}trl.at(-1)?.v==view()?trl.pop():trl.push({v:ov,y:ry0});if(trl.length>30)trl.shift();S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){if(/^rules/.test(ov))ruleLeft();S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp=S.mo='';S.two=null;if($('#dlg').open)$('#dlg').close();clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,bk)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
-document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)busyT=Date.now();awk();if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});
 
 async function start(d){
@@ -1878,7 +1879,7 @@ async function start(d){
   const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(x=>({...x.data(),id:x.id})));if(!s.metadata.fromCache){need.delete(c);if(!need.size){clearTimeout(T);if(err!=FULL)err=''}}
     if(players&&games&&!S.seats.length){const l=[...games].sort((a,b)=>a.ts-b.ts).at(-1);if(l){S.seats=[...l.seats];S.mode=l.mode;S.len=l.len;S.task=!!l.task}}soft()},()=>{clearTimeout(T);err='和共享数据的连接断开了，请刷新页面。';soft()});
   sub('players',l=>{players=l.filter(p=>typeof p.name=='string').sort((a,b)=>(a.ts||0)-(b.ts||0));S.seats=S.seats.map(x=>x&&!pl(x)?'':x)});
-  sub('games',l=>{const a=lg(),had=games&&new Set(games.map(g=>g.id));games=l.filter(good);lame=l.filter(g=>!good(g));bad=lame.length;if(!had)return;
+  sub('games',l=>{busyT=Date.now();const a=lg(),had=games&&new Set(games.map(g=>g.id));games=l.filter(good);lame=l.filter(g=>!good(g));bad=lame.length;if(!had)return;
     const u=undone.filter(q=>(games.find(g=>g.id==q.id)?.rounds?.length??0)<=q.n);if(!busy&&u.length!=undone.length)unTo(u);
     if(busy){held??=a;return}follow(a,had)});
   setTimeout(keepAll,4000);
