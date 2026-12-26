@@ -3,14 +3,14 @@
 let rv0,ry0=0;
 function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
-  for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&v.startsWith('rules-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&(v.startsWith('rules-')||v=='old'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}
   if(auto&&v=='play'){auto=false;if(dBack())return render();const l=lives();if(!S.live&&!S.form&&l.length==1&&Date.now()-l[0].ts<6*36e5){S.live=l[0].id;syncRi();return render()}}
   const fx=fxTick(g);
   const gd=v.startsWith('g-')&&games.find(x=>x.id==v.slice(2)&&x.status=='done');
   document.body.className=v!='play'?'':S.form?'is-form':g?S.hand?'is-live is-hand':'is-live':'';
   const f=document.activeElement,key=f&&f!=document.body?(f.id?'#'+CSS.escape(f.id):f.dataset.a?`[data-a="${f.dataset.a}"]`+(f.dataset.v==null?':not([data-v])':`[data-v="${CSS.escape(f.dataset.v)}"]`):''):'',ms=$('#met')?.scrollLeft;
-  let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
+  let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='old'?vOld():v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
   catch(e){dOff=true;[b,m]=lost('这里打不开','战绩都还在，没有改动。先下载一份备份，再刷新试试','rules-b','去备份');setTimeout(()=>{throw e})}
   document.body.classList.toggle('bare',!m&&!err); // Safari 不会随内容重算 :has(:empty)，由这里说
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();
@@ -82,7 +82,7 @@ const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fu
 // 换到役种页时滚到面板顶上，番数、副露、宝牌都看得到
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
 const names=x=>{const s=nz(x).replace(/[ \t]+/g,' ').trim(),a=s.split(/[、，,;；\n]+/).map(y=>y.trim()).filter(Boolean),b=s.split(' ');return[...new Set(a.length<2&&b.length>2&&b.filter(y=>/[\u3040-\u30ff\u3400-\u9fff]/.test(y)).length>1?b:a)]};
-const A={...dexA,...CA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,
+const A={...dexA,...CA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
   sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0){setTimeout(()=>$('.winds')?.getBoundingClientRect().top<0&&scrollTo({top:0,behavior:noMove()?'auto':'smooth'}));return swapIn=v}const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
@@ -190,7 +190,7 @@ document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.targe
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')e.preventDefault(),e.repeat||A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))isTouch()?$('#nw')?.blur():$('[data-a=start]')?.focus()}); // 坐满了就收起键盘，露出“开始记分”
   else if(/^sc\d$/.test(t.id))($('#sc'+(+t.id[2]+1))||$('#fsave'))?.focus()});
 let daT;document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.dataset.i,v=t.value;if(!k)return;
-  if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date'){S.form.date=v;$('#fpre')?.remove()}else if(k=='note')S.form.note=v;
+  if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='old'){(S.old||=old0()).t=v;oldOut()}else if(k=='oldr'){S.old['r'+i]=v;oldOut()}else if(k=='oldd'){if(v)S.old.d=v;clearTimeout(daT);daT=setTimeout(oldOut,500)}else if(k=='oldl'){S.old.len=v;oldOut()}else if(k=='hnote')S.hand.note=v;else if(k=='date'){S.form.date=v;$('#fpre')?.remove()}else if(k=='note')S.form.note=v;
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
   else if(k=='fs'){const f=S.form,j=v?f.seats.indexOf(v):-1,o=f.seats[i];f.seats=f.seats.map((x,q)=>q==i?v:q==j?o:x);if(j>=0&&j!=i)$('#fs'+j).value=o;fOut()} // 选到坐在别处的人，两个人对调

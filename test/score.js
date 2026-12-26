@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -47,6 +47,24 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 // 数符：k 是碰、暗刻、明杠、暗杠，各分中张和幺九
 for(const[k,pr,wt,open,ts,f]of[[[0,0,0,0,0,0,0,0],0,0,0,0,30],[[0,0,0,0,0,0,0,0],0,0,0,1,20],[[0,0,0,0,0,0,0,0],0,0,1,0,30],[[0,0,0,0,0,0,0,0],0,0,1,1,30],[[0,0,0,0,0,0,0,0],2,0,0,1,30],[[0,0,0,0,0,0,0,0],4,1,0,0,40],
  [[1,0,1,0,0,0,0,0],0,1,0,0,40],[[0,0,0,1,0,0,0,0],0,0,0,0,40],[[0,0,0,0,0,0,0,1],0,0,0,1,60],[[0,0,0,0,0,0,0,1],0,0,0,0,70],[[0,0,0,0,0,2,0,0],0,0,1,0,60],[[2,0,0,0,0,0,0,0],0,0,1,0,30],[[0,0,0,2,0,0,0,1],4,1,0,0,90],[[0,0,0,0,0,0,0,3],4,1,0,0,110]])eq([k+'',pr,wt,open,ts,fuSum({k,pr,wt,open:!!open,ts:!!ts}).f],[k+'',pr,wt,open,ts,f]);
+// 贴旧账：各种写法都认成一行一场
+{const NOW=+new Date(2027,0,5,12),R=t=>oldRows(t,NOW).map(r=>[r.names?.join(' ')||'',(r.v||[]).join(' '),(r.day||[]).join('/')+(r.hm?' '+r.hm.join(':'):''),r.err||'']),one=(t,...w)=>eq(R(t),w);
+ const A='小林 阿哲 老周 Mia',V='45000 30000 15000 10000';
+ one('日期\t小林\t阿哲\t老周\tMia\t大鹏\n2026/12/1\t45,000\t30,000\t15,000\t10,000\t\n2026/12/1\t\t25000\t25000\t30000\t20000\n合计\t45000\t55000\t40000\t40000\t20000',[A,V,'2026/12/1',''],['阿哲 老周 Mia 大鹏','25000 25000 30000 20000','2026/12/1','']);
+ one('小林 阿哲 老周 Mia\n45000 30000 15000 10000\n450 300 150 100',[A,V,'',''],[A,'450 300 150 100','','']);
+ one('12月30日 小林 45000 阿哲 30000 老周 15000 Mia 10000\n1/2 小林45000 阿哲30000 老周15000 Mia10000\n小林：45000，阿哲：30000，老周：15000，Mia：10000',[A,V,'2026/12/30',''],[A,V,'2027/1/2',''],[A,V,'2027/1/2','']);
+ one('12.1 周二\n1位 小林 +35.0\n',['','','2026/12/1','没认出名字和点数']);
+ one('2026年12月1日 周二 20:30 小林 +35.0 阿哲 +10.0 老周 −15.0 Mia ▲30.0',[A,'35 10 -15 -30','2026/12/1 20:30','']);
+ one('日期,小林,阿哲,老周,Mia\n2026-12-1,45000,30000,15000,10000\n2026-12-2,"45,000","30,000","15,000","10,000"\n2026-12-3,450,300,150,100\n2026-12-4,350,,350,350',[A,V,'2026/12/1',''],[A,V,'2026/12/2',''],[A,'450 300 150 100','2026/12/3',''],['小林 老周 Mia','350 350 350','2026/12/4','']);
+ one('小林、阿哲、老周、Mia\n12.1 45.2 30 14.8 10\n1 45,000 30,000 15,000 10,000',[A,'45.2 30 14.8 10','2026/12/1',''],[A,V,'2026/12/1','']);
+ one('12月战绩\n\n时间\t小 林\t阿哲\t老周\n2026/12/01 20:30\t40000\t35000\t30000\n\t１００\tx\t3',['小 林 阿哲 老周','40000 35000 30000','2026/12/1 20:30',''],['','','2026/12/1','“x”不是数']);
+ one('小林 45000 阿哲 30000 老周 15000 小林 10000\n小林 阿哲 老周 Mia\n45000 30000 15000',['小林 阿哲 老周 小林',V,'','同一个人写了两次'],['','','','有 3 个数，名字有 4 个']);
+ one('"时间"\t"类型"\t"局数"\t"座位"\t"雀士"\t"点数"\t"顺位"\t"得分"\t"备注"\n'+[['西','老周',45000],['东','小林',30000],['南','阿哲',15000],['北','Mia',10000]].map(([w,p,x],i)=>`"2026-12-01 20:30"\t"四麻"\t"东风"\t"${w}"\t"${p}"\t"${x}"\t"${i+1}"\t"\'+3"\t""`).join('\n'),['小林 阿哲 老周 Mia','30000 15000 45000 10000','2026/12/1 20:30','']);
+ eq([oldDay('2/30',NOW),oldDay('26/12/1',NOW),oldDay('12/1/26',NOW),oldDay('20261201',NOW),oldDay('45000',NOW)],[null,[2026,12,1],[2026,12,1],[2026,12,1],null]);
+ const F=(v,r=PRE[4][0])=>{const o=oldFit(v,r);return o.err||[o.final.join(' '),o.gap||0,!!o.pt]};
+ eq(F([45000,30000,15000,10000]),[V,0,false]);eq(F([450,300,150,100]),[V,0,false]);eq(F([45,30,15,10]),[V,0,false]);eq(F([44000,30000,15000,10000]),[V,1000,false]);eq(F([45000,30000,15000,9500]),'合计 99,500，少 500');eq(F([45100,30000,15000,10000]),'合计 100,100，多 100');eq(F([35,10,-15,-31]),'得分加起来是 -1，应该是 0');
+ // 得分倒推点数：随机的终局，写成得分再认回来
+ for(const n of[4,3])for(const r of PRE[n])for(let t=0;t<300;t++){const c=[...Array(n-1)].map(()=>Math.floor(Math.random()*600-100)*100),f=[...c,r.start*n-c.reduce((a,b)=>a+b,0)],s=settle(f,r),o=oldFit(s.pt,r);if(Math.max(...s.pt.map(Math.abs))<.1)continue;eq([o.err,o.final,s.pt.map(x=>x).sort((a,b)=>b-a)],[undefined,[...f].sort((a,b)=>b-a),o.final&&settle(o.final,r).pt])}}
 // 手动调整连场况一起改：打到一半才开始记
 {const o=ap({type:'adj',d:[6200,-6300,-3000,2100],to:{k:5,honba:1,sticks:1}});eq(o.st,{k:5,honba:1,sticks:1,sc:[31200,18700,22000,27100]});eq(ap({type:'adj',d:[100,-100,0,0]},{...s0,k:3,honba:2,sticks:1}).st,{k:3,honba:2,sticks:1,sc:[25100,24900,25000,25000]});
  const g={mode:4,len:'south',rule:defRule(4),seats:['a','b','c','d'],rounds:[{type:'adj',d:[7000,-3000,-2000,-2000],to:{k:7,honba:0,sticks:0}}]};eq(fin(g,replay(g)),'');g.rounds.push({type:'ron',w:[W(0,1)],loser:1,riichi:[]});eq(fin(g,replay(g)),'end')}

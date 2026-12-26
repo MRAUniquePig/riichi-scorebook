@@ -190,7 +190,7 @@ function drawNeed(g,st,ri,p,aim,ok){
 function stats(gs){ // gs: 按时间升序的已完成对局。opp 里 g、gp 是对方放铳给我的次数和点数，l、lp 反过来
   const P=Object.create(null),get=id=>P[id]??={id,n:0,pt:0,r:[0,0,0,0],rs:0,hi:-1e9,lo:1e9,bust:0,ranks:[],cum:[0],opp:Object.create(null),seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),yk:Object.create(null),hands:0,win:0,ts:0,deal:0,ri:0,riw:0,wp:0,dp:0,draws:0,ten:0,ykm:0,best:0};
   for(const g of gs){const s=settle(g.final,g.rule);
-    g.seats.forEach((id,i)=>{const p=get(id),q=p.seat[i];p.m=g.mode;p.n++;p.pt=r01(p.pt+s.pt[i]);p.cum.push(p.pt);p.r[s.rank[i]-1]++;p.rs+=s.rank[i];p.ranks.push(s.rank[i]);p.hi=Math.max(p.hi,g.final[i]);p.lo=Math.min(p.lo,g.final[i]);if(g.final[i]<0)p.bust++;
+    g.seats.forEach((id,i)=>{const p=get(id),q=g.ns?{}:p.seat[i]; /* ns：贴进来的旧账，不知道谁坐哪家 */p.m=g.mode;p.n++;p.pt=r01(p.pt+s.pt[i]);p.cum.push(p.pt);p.r[s.rank[i]-1]++;p.rs+=s.rank[i];p.ranks.push(s.rank[i]);p.hi=Math.max(p.hi,g.final[i]);p.lo=Math.min(p.lo,g.final[i]);if(g.final[i]<0)p.bust++;
       q.n++;q.rs+=s.rank[i];q.pt+=s.pt[i];
       g.seats.forEach((q,j)=>{if(j!=i){const o=p.opp[q]??={n:0,up:0,d:0,g:0,gp:0,l:0,lp:0};o.n++;if(s.rank[i]<s.rank[j])o.up++;o.d+=s.pt[i]-s.pt[j]}})});
     for(const{r,wins}of replay(g).h){if(r.type=='adj'||r.type=='chombo')continue;
@@ -271,3 +271,63 @@ function qrCode(s){
   const cost=()=>{let c=0,dk=0;for(const G of[M,M[0].map((_,x)=>M.map(r=>r[x]))])for(const r of G){const t=r.join('');for(const q of t.match(/0{5,}|1{5,}/g)||[])c+=q.length-2;for(let i=0;i+11<=n;i++)if(/^(10111010000|00001011101)$/.test(t.substr(i,11)))c+=40}
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){dk+=M[y][x];if(x&&y&&M[y][x]==M[y-1][x]&&M[y][x]==M[y][x-1]&&M[y][x]==M[y-1][x-1])c+=3}return c+10*Math.floor(Math.abs(dk*20-n*n*10)/(n*n))};
   let best=0,lo=1/0;for(let m=0;m<8;m++){fmt(m);flip(m);const c=cost();if(c<lo){lo=c;best=m}flip(m)}fmt(best);flip(best);return M}
+
+/* ---------- 把别处记的战绩认出来：一行一场 ----------
+   认三种写法：先一行名字、下面每行各人的数（Excel 常见）；每行“名字 数”成对写（备忘录、聊天记录常见）；这里“复制成表格”的原样贴回来。
+   返回 [{n 行号, s 原文, names, v, day [年,月,日], hm [时,分], len, seat 座位是不是知道, err}] */
+const OLD_LAB=/^(日期|时间|日子|场次|场数|局数|序号|编号|类型|规则|备注|date|time|no\.?|#)$/i,OLD_SUM=/^(合计|总计|总分|总和|小计|累计|平均|排名|顺位|检查|total|sum)/i,OLD_WK=/(周|星期|礼拜)[一二三四五六日天]$/;
+const oldNum=s=>/^[+-]?\d+(\.\d+)?$/.test(s)?+s:null,oldHm=s=>{const m=/^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(s);return m&&+m[1]<24&&+m[2]<60?[+m[1],+m[2]]:null};
+function oldDay(s,now){
+  s=s.replace(OLD_WK,'');let m,y,o,d;
+  if((m=/^(\d{4}|\d{2})[-\/.年](\d{1,2})[-\/.月](\d{1,2})[日号]?$/.exec(s))&&(m[1].length==4||+m[1]>12))[y,o,d]=[+m[1],+m[2],+m[3]];
+  else if(m=/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(s))[o,d,y]=[+m[1],+m[2],+m[3]];
+  else if(m=/^(20\d\d)(\d\d)(\d\d)$/.exec(s))[y,o,d]=[+m[1],+m[2],+m[3]];
+  else if(m=/^(\d{1,2})[-\/.月](\d{1,2})[日号]?$/.exec(s)){[o,d]=[+m[1],+m[2]];y=new Date(now).getFullYear();if(+new Date(y,o-1,d)>now)y--}
+  else return null;
+  if(y<100)y+=2000;const t=new Date(y,o-1,d);return t.getMonth()==o-1&&t.getDate()==d?[y,o,d]:null;
+}
+// 45,000 去掉逗号；450,300,150,100 这种是四个数，不动
+const oldTh=s=>s.replace(/[+-]?\d[\d,]*\d/g,m=>/^[+-]?\d{1,3}(,\d{3})+$/.test(m)&&Math.abs(+m.replace(/,/g,''))<1e6?m.replace(/,/g,''):m);
+const oldCell=s=>{s=oldTh(s.replace(/^\s*"|"\s*$/g,'').replace(/^'/,'').trim());return s.replace(/^([+-]?\d+(\.\d+)?)\s*(点|分|pts?)$/i,'$1')};
+const oldCsv=l=>{const o=[];let c='',q=false;for(const x of l)if(x=='"')q=!q;else if(x==','&&!q){o.push(c);c=''}else c+=x;return[...o,c].map(oldCell)};
+function oldRows(text,now){
+  const T=String(text).normalize('NFKC').replace(/[−–—▲△]\s*/g,'-').replace(/\r\n?/g,'\n'),tab=T.includes('\t'),L=T.split('\n'),out=[];
+  // 用逗号隔开的表：至少有一行是三个以上不带数字的格子
+  const csv=!tab&&L.some(l=>!/(^|[\s,:])[+-]?\d{2,}/.test(l)&&l.split(',').filter(c=>c.trim()&&!/\s/.test(c.trim())).length>2);
+  const known=x=>oldNum(x)==null&&!oldHm(x)&&!oldDay(x,now)&&!OLD_LAB.test(x)&&!OLD_SUM.test(x)&&!/^(-+|\/|无|没来|休)$/.test(x);
+  const words=l=>oldTh(l.replace(/[()[\]"]/g,' ')).split(/[\s,、;|]+/).flatMap(w=>w.includes('/')&&!oldDay(w,now)?w.split('/'):[w]).flatMap(w=>{
+    w=w.replace(/[:=]$/,'').replace(/^([+-]?\d+(\.\d+)?)(点|分|pts?)$/i,'$1');if(!w||oldNum(w)!=null||oldHm(w)||oldDay(w,now))return w?[w]:[];
+    const m=/^(.*?[^\d.+-])([:=]?)([+-]?\d+(?:\.\d+)?)(点|分|pts?)?$/i.exec(w);return m&&(m[2]||/^[+-]|\.|\d{3}/.test(m[3]))?[m[1].replace(/[:=]$/,''),m[3]]:[w]}).filter(w=>w&&!/^(第?[1-4一二三四]位|[东南西北]家|起家)$/.test(w));
+  let head=null,own=null,cur=null,day=null;
+  const flush=()=>{if(cur){const n=cur.type=='三麻'?3:4;if(cur.names.length!=n)cur.err=`这一场只有 ${cur.names.length} 家`;delete cur.type;delete cur.k;out.push(cur);cur=null}};
+  L.forEach((l,i)=>{
+    if(!l.trim())return;const row={n:i+1,s:l.trim()},P=tab?l.split('\t').map(oldCell):csv&&l.includes(',')?oldCsv(l):null;
+    if(P&&P.includes('雀士')&&P.includes('点数')){own=Object.fromEntries(P.map((c,j)=>[c,j]));return}
+    if(own&&P&&P.length>own.点数){const g=k=>P[own[k]]||'',k=g('时间')+g('类型');if(g('类型')=='任务麻将')return;if(cur?.k!=k)flush();const[a,b]=g('时间').split(/\s+/);cur||={...row,k,type:g('类型'),names:[],v:[],w:[],day:oldDay(a,now),hm:oldHm(b||''),len:g('局数')=='东风'?'east':'south'};cur.names.push(g('雀士'));cur.v.push(oldNum(g('点数')));cur.w.push('东南西北'.indexOf(g('座位')));return}
+    let q=words(l);if(!q.length||OLD_SUM.test(q[0]))return;const cells=P&&P.filter(Boolean).flatMap(c=>{const w=c.split(/\s+/);return w.length>1&&w.every(x=>oldDay(x,now)||oldHm(x)||!x.replace(OLD_WK,''))?w:[c]});
+    // 日期和时刻只在开头找。12.1 这种也可能是得分，数刚好多出一个时才当日期
+    const D=x=>oldDay(x,now),nums=q.filter(x=>oldNum(x)!=null).length,amb=x=>/^\d{1,2}\.\d{1,2}$/.test(x),hi=(cells||q).findIndex(x=>oldHm(x)),hx=hi<0?null:oldHm((cells||q)[hi]);if(hx)row.hm=hx;
+    const lead=(cells||q).slice(0,3).find((x,j)=>D(x)&&oldNum(x)==null||D(x)&&(!amb(x)||j==0&&(!head||P||nums>head.w.length))&&(/^20\d{6}$/.test(x)||amb(x)));if(lead){day=D(lead);const k=q.indexOf(lead);if(k>=0)q.splice(k,1)}
+    row.day=day;q=q.filter(x=>!oldHm(x)&&x.replace(OLD_WK,''));const N=q.filter(known);
+    if(!q.some(x=>oldNum(x)!=null)){if(N.length>2)head={w:N,c:P?P.map((c,j)=>[c,j]).filter(([c])=>c&&known(c)):null,lead:P?0:q.indexOf(N[0])};return}
+    const R=cells?cells.filter(x=>x!=lead&&!oldHm(x)):q,pr=[];for(let j=0;j<R.length-1;j++)if(known(R[j])&&oldNum(R[j+1])!=null)pr.push([R[j],oldNum(R[++j])]);
+    let G=null;if(pr.length>2)G=pr;
+    else if(!head)row.err='没认出名字和点数';
+    else if(P&&head.c){G=head.c.map(([c,j])=>[c,P[j]||'']).filter(([,x])=>x&&!/^(-+|\/|无|没来|休)$/.test(x));const x=G.find(([,x])=>oldNum(x)==null);if(x){row.err=`“${x[1]}”不是数`;G=null}else G=G.map(([c,x])=>[c,oldNum(x)])}
+    else{let v=q.map(oldNum);if(v.includes(null))row.err='没认出名字和点数';else{if(v.length==head.w.length+1&&(head.lead||Number.isInteger(v[0])&&Math.abs(v[0])<100&&v[0]==Math.min(...v.map(Math.abs))))v=v.slice(1);if(v.length!=head.w.length)row.err=`有 ${v.length} 个数，名字有 ${head.w.length} 个`;else G=head.w.map((c,j)=>[c,v[j]])}}
+    if(G){if(!G.length)return;row.names=G.map(x=>x[0]);row.v=G.map(x=>x[1]);if(G.length<3||G.length>4)row.err=G.length<3?`只有 ${G.length} 个数`:`有 ${G.length} 个人的数，一场是三家或四家`;else if(new Set(row.names).size<G.length)row.err='同一个人写了两次'}
+    out.push(row)});
+  flush();for(const r of out)if(r.w){if(!r.err&&r.w.every(x=>x>=0)&&new Set(r.w).size==r.w.length){const o=r.w.map((_,j)=>j).sort((a,b)=>r.w[a]-r.w[b]);r.names=o.map(j=>r.names[j]);r.v=o.map(j=>r.v[j]);r.seat=true}delete r.w}
+  return out;
+}
+/* 这几个数按这套规则是什么：点数（完整的、以百点为单位的、以千点为单位的），或者带马点的得分。得分按规则倒推出点数，再算一遍要和写的一样。
+   少几根立直棒算作供托，归一位。认不出就说差在哪 */
+function oldFit(v,r){
+  const n=v.length,T=r.start*n,s=v.reduce((a,b)=>a+b,0),mx=Math.max(...v.map(Math.abs)),nf=x=>x.toLocaleString('en-US');
+  if(v.includes(null))return{err:'有的点数不是数'};
+  for(const k of[1,100,1000]){const f=v.map(x=>Math.round(x*k)),q=T-f.reduce((a,b)=>a+b,0);if(f.every(x=>x%100==0)&&q>=0&&q<=4000&&q%1000==0){if(q)f[f.indexOf(Math.max(...f))]+=q;return{final:f,gap:q}}}
+  if(Math.abs(s)<.05&&mx>0){const u=r.uma.map((x,i)=>x+(i?0:(r.ret-r.start)*n/1000)),o=v.map((_,i)=>i).sort((a,b)=>v[b]-v[a]||a-b),f=[],av=l=>l.reduce((a,x)=>a+x,0)/l.length;o.forEach((i,j)=>f[j]=Math.round((v[i]-(r.tie=='split'?av(u.filter((_,m)=>v[o[m]]==v[i])):u[j]))*10)*100+r.ret);
+    return f.reduce((a,b)=>a+b,0)==T&&settle(f,r).pt.every((x,j)=>Math.abs(x-v[o[j]])<.06)?{final:f,o,pt:true}:{err:'得分和马点对不上'}}
+  if(mx<200&&(s<T/2000||v.some(x=>x<-40)))return{err:`得分加起来是 ${r01(s)}，应该是 0`};
+  const k=mx>=2000?1:mx>=150?100:1000,d=T-Math.round(s*k);return{err:v.some(x=>Math.round(x*k)%100)?'点数要是 100 的整数倍':`合计 ${nf(Math.round(s*k))}，${d>0?'少':'多'} ${nf(Math.abs(d))}`};
+}
