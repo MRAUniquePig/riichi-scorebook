@@ -42,17 +42,25 @@ function fit(g){if(!g||typeof g!='object'||wild(g)||!good(g)||new Set(g.seats).s
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 // 一场最多几十 KB。解开后大得不像话的（压缩炸弹）读到一半就停
 const flow=async(u,T)=>{const r=new Blob([u]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value:v}=await r.read();if(done)return new Uint8Array(await new Blob(a).arrayBuffer());if((n+=v.length)>3e5){r.cancel().catch(()=>{});throw 0}a.push(v)}};
-const link1=g=>{const s=gameIn(g.seats.map(nm),g);return s&&location.origin+location.pathname+'#s-c'+s};
-async function pack(g){const s=link1(g);if(s)return s;const u=new TextEncoder().encode(JSON.stringify({v:1,p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return location.origin+location.pathname+'#s-'+z}
+// 一场是 #s-c…；一晚几场是 #s-d…，每场一段，中间用点隔开
+const url0=()=>location.origin+location.pathname,link1=(...l)=>{const s=l.map(g=>gameIn(g.seats.map(nm),g));return s.every(Boolean)&&url0()+(l.length>1?'#s-d':'#s-c')+s.join('.')};
+async function pack(...l){const s=link1(...l);if(s)return s;const o=l.map(g=>({p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}})),u=new TextEncoder().encode(JSON.stringify({v:1,...(l.length>1?{l:o}:o[0])}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return url0()+'#s-'+z}
 const strip2=({status,ri,...g})=>g,okId=x=>typeof x=='string'&&/^[\w-]{1,64}$/.test(x);
-let guest=null; // 正在看的、别人发来的那一场
-async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const rd=async()=>{const u=unb(s.slice(1));return JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u))},o=s[0]=='c'?gameOut(s.slice(1)):await rd(),n=o.p.map(nameIn),g=fit({...o.g,seats:n.map((_,i)=>'@'+i),status:'done'});
-    if(!g||!okId(g.id)||n.includes(''))throw 0;
-    replay(g);if(guest.k==v)guest={k:v,g,pl:n.map((name,i)=>({id:'@'+i,name}))}}
+let guest=null; // 正在看的、别人发来的几场：gs 是对局，g 是点开的那一场（只有一场时就是它），k 是网址里的内容
+async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const rd=async()=>{const u=unb(s.slice(1));return JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u))},o=/^[cd]/.test(s)?{l:s.slice(1).split('.').map(gameOut)}:await rd(),l=Array.isArray(o.l)?o.l:[o],P=[];
+    if(!l.length||l.length>30)throw 0;
+    // 几场里名字一样的就是同一个人
+    const gs=l.map(({p,g:q})=>{const n=p.map(nameIn),at=x=>{const i=P.indexOf(x);return i<0?P.push(x)-1:i},g=fit({...q,seats:n.map(x=>'@'+at(x)),status:'done'});if(!g||!okId(g.id)||n.includes(''))throw 0;replay(g);return g});
+    if(guest.k==v)guest={k:v,gs:gs.sort((a,b)=>a.ts-b.ts),pl:P.map((name,i)=>({id:'@'+i,name}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
-  if(view()==v)render()}
-const GG=id=>games.find(g=>g.id==id)||(guest?.g?.id==id?guest.g:undefined);
-function vGuest(v){if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
-  if(!guest.g)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
-  const[b,m]=vGame(guest.g),x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>');return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&')]}
-const keepGuest=async()=>{const{g,pl:p}=guest,m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:[{...g,seats:m.map(x=>x.id)}]}),'已存进战绩本')&&!INAPP)location.hash='g-'+g.id}; // 在微信里留在这一页，换到浏览器时网址里还带着这一场
+  if(view().split('/')[0]==v)render()}
+const isGu=g=>!!guest?.gs?.includes(g),GG=id=>games.find(g=>g.id==id)||guest?.gs?.find(g=>g.id==id);
+function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
+  if(!guest.gs)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
+  const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(href="#|data-v=")g-([\w-]+)"/g,(m,a,id)=>{const i=gs.findIndex(g=>g.id==id);return i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');
+  if(at&&g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>',`<a href="#${v}">这 ${gs.length} 场</a>`),x(m)]}
+  if(g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
+  const d=[...new Set(gs.map(g=>dn(dkey(g.ts))))],no=gs.filter(g=>!games.some(q=>q.id==g.id)).length;
+  return[`<div class="hd"><div><h2>朋友发来 ${gs.length} 场</h2><p>${d.length<2?d[0]:d[0].split(' ')[0]+'到'+d.at(-1).split(' ')[0]}</p></div><div class="fan" aria-hidden="true">${T('P')+T('F')+T('C')}</div></div>`,
+    `<div class="acts">${no?`<button class="go" data-a="keep">${no<gs.length?`存进另外 ${no} 场`:'存进我的战绩本'}</button>`:'<a class="ln" href="#log">这几场都在我的战绩本里</a>'}${gs.some(g=>!g.task)?'<button data-a="shotgs">生成战绩图</button>':''}<span>${x('<a class="ln" href="#play">自己也记一本</a></span>')}</div><section class="card">${x(sheet(gs))}<p class="dim sm">点一张牌，看那一场的走势和逐局经过。</p></section>`]}
+const keepGuest=async id=>{const gs=id?guest.gs.filter(g=>g.id==id):guest.gs,p=guest.pl.filter(p=>gs.some(g=>g.seats.includes(p.id))),m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:gs.map(g=>({...g,seats:g.seats.map(s=>m[p.findIndex(q=>q.id==s)].id)}))}),'已存进战绩本')&&!INAPP)location.hash=gs.length>1?'log':'g-'+gs[0].id}; // 在微信里留在这一页，换到浏览器时网址里还带着这几场

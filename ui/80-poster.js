@@ -27,7 +27,7 @@ async function pen(H,serif){
       const s=d*(n>9?.46:.6),w=p.wid(n,'n',s);p.t(n,a-w/2,b+s*.35,'n',s,{f:C?C[2]:PC.d})},
     foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+116},
     // 图上的二维码：朋友长按图片就能点进来看每一局。只有网址是公开的才放
-    qr:(Y,g)=>{const u=LS&&!DEMO&&/^https?:/.test(location.protocol)&&link1(g),m=u&&qrCode(u);if(!m)return Y;const n=m.length,k=Math.max(3,Math.floor(268/(n+8))),W=(n+8)*k,X=PX;p.line(Y);Y+=34;x.fillStyle='#fffefa';x.beginPath();x.roundRect(X,Y,W,W,20);x.fill();x.fillStyle='#131d33';m.forEach((r,j)=>r.forEach((c,i)=>{if(c)x.fillRect(X+(i+4)*k,Y+(j+4)*k,k,k)}));
+    qr:(Y,...l)=>{const u=LS&&!DEMO&&/^https?:/.test(location.protocol)&&link1(...l),m=u&&qrCode(u);if(!m)return Y;const n=m.length,k=Math.max(4,Math.floor(268/(n+8))),W=(n+8)*k,X=PX;p.line(Y);Y+=34;x.fillStyle='#fffefa';x.beginPath();x.roundRect(X,Y,W,W,20);x.fill();x.fillStyle='#131d33';m.forEach((r,j)=>r.forEach((c,i)=>{if(c)x.fillRect(X+(i+4)*k,Y+(j+4)*k,k,k)}));
       const a=X+W+36,b=Y+W/2;p.t('长按识别，看每一局',a,b-6,'b',40,{mw:PW-PX-a});p.t('也能存进自己的战绩本，不用注册',a,b+44,'t',28,{f:PC.d,mw:PW-PX-a});return Y+W+34},
     // 几项亮点：小标题、局名或名字、右边一个大数，下面一行说明
     facts:(Y,l)=>{for(const[h,m,v,d,k='s']of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});Y+=186}return Y}};
@@ -82,7 +82,7 @@ async function pDay(k,gs){
   if(B.hand){const g=G(B.hand.g),b=keyR(g).big;f.push([B.hand.w.han>=13?'役满':'最大和牌',nm(B.hand.id),nf(B.hand.v),`${hm(g.ts)} 那场 ${b.k}，${[hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')}`,'b'])}
   if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${hm(G(B.back.g).ts)} 那场一度落后，还是拿下了一位`,'b']);
   if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${hm(G(B.lo.g).ts)} 那场的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${hm(G(B.hi.g).ts)} 那场的终局点数`,'b']);
-  y=p.facts(y,f);return out(p,p.foot(y),dn(k),'战绩-'+k)}
+  y=p.qr(p.facts(y,f),...gs);return out(p,p.foot(y),dn(k),'战绩-'+k)}
 /* 排行：rows 每项 {r 名次,t 名字,s 说明,v 数值,neg,d 各顺位次数} */
 async function poster(title,sub,rows,name){
   const p=await pen(520+rows.length*176+260,title),{x}=p,mx=Math.max(1,...rows.map(r=>r.d?.length||0));let y=134;p.t(title,PX,y,'s',76,{mw:PW-2*PX});p.t(sub,PX,y+58,'t',32,{f:PC.d,mw:PW-2*PX});y+=104;
