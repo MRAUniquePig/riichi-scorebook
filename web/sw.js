@@ -6,7 +6,9 @@ const take=async(c,f)=>{const r=/\?v=/.test(f)&&await caches.match(f);return r?c
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>take(c,f)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const keep=(n,q,r)=>{if(r&&(r.ok||r.type=='opaque')){const c=r.clone();caches.open(n).then(x=>x.put(q,c))}return r};
+// 缓存三秒没回应就去网上取，免得贴图一直等着，页面出不来
+const soon=q=>Promise.race([caches.match(q),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!='GET')return;
   if(q.mode=='navigate'){if(u.origin==location.origin)e.respondWith(Promise.race([fetch(q),new Promise((_,j)=>setTimeout(j,4000))])
     .catch(()=>caches.match('./').then(r=>r||fetch(q))));return}
-  if(u.origin==location.origin)e.respondWith(caches.match(q).then(r=>r||fetch(q).then(x=>keep(C,q,x))))});
+  if(u.origin==location.origin)e.respondWith(soon(q).then(r=>r||fetch(q).then(x=>keep(C,q,x)).catch(()=>caches.match(q))))});

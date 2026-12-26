@@ -1,6 +1,9 @@
 <!DOCTYPE html><meta charset="utf-8"><title>同步测试</title><style>body{margin:0;background:#777;display:flex;gap:4px;flex-wrap:wrap}iframe{border:0;width:390px;height:844px}pre{width:100%;background:#fff;margin:0;padding:8px}</style><pre id="o"></pre>
 <script>
-const K='@@K@@',wait=ms=>new Promise(z=>setTimeout(z,ms)),ctl=q=>fetch('/ctl?'+q),api=(p,b)=>fetch(K+'api/doc/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const K='@@K@@',wait=ms=>new Promise(z=>setTimeout(z,ms)),
+  // 按返回以后：等历史真的跳了（可能连跳几步），再安静 150 毫秒
+  settle=(w,f)=>new Promise(z=>{let t=setTimeout(done,2000);function done(){w.removeEventListener('popstate',on);z()}function on(){clearTimeout(t);t=setTimeout(done,150)}w.addEventListener('popstate',on);f()}),
+  ctl=q=>fetch('/ctl?'+q),api=(p,b)=>fetch(K+'api/doc/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const until=async(f,m,t=9000)=>{const e=Date.now()+t;for(;;){let x;try{x=f()}catch{}if(x)return x;if(Date.now()>e)throw Error('等不到：'+m);await wait(25)}};
 window.res=[];const say=(n,ok,x='')=>{res.push([n,ok,x]);o.textContent+=(ok?'✓ ':'✗ ')+n+' '+x+'\n'};
 let D=[];
@@ -56,7 +59,7 @@ async '本机：两个标签页都录到一半，一边取消，另一边的草�
 async '本机：上一版存的草稿，换新版后还接得上'(){let[a]=await local(1,{'games/g1':G()});const go=async(open,sel,ok)=>{await a.click(open);if(sel)await a.click(sel);await wait(60);const s=lget('~wip'),x=s.x.form||s.x,l=JSON.parse(x.sig);if(l.length!=6)throw'核对内容又变了，旧草稿要接着认';x.sig=JSON.stringify(l.slice(0,4));a.gone();lput('~wip',s);[a]=await open2();await until(()=>a.$(ok),'接上 '+ok)},open2=()=>open(1);
   await go('[data-a=hand][data-v=tsumo]','.mat [data-a=seat][data-v="2"]','[data-a=commit]');if(!/接着录/.test(a.toast))throw a.toast;await a.click('.foot [data-a=hand]');
   await go('[data-a=finish]',null,'#fsave');await a.click('#fsave');await until(()=>lget('games/g1').status=='done','结算');return true},
-async '本机：按返回只关最上面一层，关掉过的不用多按'(){const[a]=await local(1,{'games/g1':G(),'games/d1':DONE()},'g-d1'),w=a.f.contentWindow,at=()=>w.location.hash+(a.$('#dlg').open?'弹窗':a.$('[data-a=commit]')?'面板':a.$('.mat')?'牌桌':a.$('#fsave')?'表单':''),r=[],B=async()=>{w.history.back();await wait(150);r.push(at())};
+async '本机：按返回只关最上面一层，关掉过的不用多按'(){const[a]=await local(1,{'games/g1':G(),'games/d1':DONE()},'g-d1'),w=a.f.contentWindow,at=()=>w.location.hash+(a.$('#dlg').open?'弹窗':a.$('[data-a=commit]')?'面板':a.$('.mat')?'牌桌':a.$('#fsave')?'表单':''),r=[],B=async()=>{await settle(w,()=>w.history.back());r.push(at())};
   w.location.hash='play';await until(()=>a.$('.mat .seat[data-a]'),'自动进桌');for(let i=0;i<3;i++){await a.click('[data-a=hand][data-v=tsumo]');if(i<2)await a.click('.foot [data-a=hand]')}
   await a.click('.mat [data-a=seat][data-v="2"]');await B();await a.click('#toast button');if(!a.$('[data-a=commit]')||!a.$('.mat .on[data-v="2"]'))throw'没有接着录';await B();r.pop();await a.click('[data-a=hand][data-v=draw]');await a.click('.foot [data-a=hand]');await B();await a.click('[data-a=quick]');await B();await B();a.$('#dlg').showModal();w.hSync();await B();
   if(r+''!='#play牌桌,#play,#play,#g-d1,#g-d1')throw r+'';return true},

@@ -27,5 +27,9 @@ for (const f of [css, more, 'demo.js', 'manifest.webmanifest', 'icon-192.png']) 
 assert.equal(await get(on, './', 'cors', 'POST'), undefined);
 // 换版：旧缓存清掉，以前单独存字体的那份也清掉
 store.set('riichi-scorebook-fonts', new Cache()); online = true; on = load(src.replace(/P\+'\w+', FILES/, "P+'next', FILES")); hits = []; await wait(on.install); assert(!hits.some(u => u.includes('?v=')), '换版时没变的贴图不该再下载'); await wait(on.activate); assert.deepEqual([...store.keys()].sort(), ['riichi-scorebook-next']); online = false; assert.equal((await get(on, more)).status, 200); online = true;
+// 缓存一直不回应：三秒后改去网上取；断网而缓存只是慢，仍然等到缓存
+const real = caches.match; let slow = 1e9; caches.match = q => new Promise(r => { const t = setTimeout(() => r(real(q)), slow); if (slow > 1e8) t.unref() });
+const w0 = Date.now(), [a, b] = await Promise.all([get(on, more), (async () => { slow = 3600; online = true; const p = get(on, css); await new Promise(r => setTimeout(r, 2500)); online = false; return p })()]);
+assert.equal(a.status, 200); assert.equal(b.status, 200); assert(Date.now() - w0 < 9000, '等太久'); caches.match = real; online = true;
 for (const f of JSON.parse(fs.readFileSync(path.join(dir, 'manifest.webmanifest'), 'utf8')).icons.map(i => i.src).concat('apple-touch-icon.png', 'cover.jpg', '.nojekyll')) assert(fs.existsSync(path.join(dir, f)), '缺 ' + f);
 console.log('离线 ok：联网取新，断网可开，换版清旧');
