@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="29121b7949">
+<meta name="ver" content="b5aeacc297">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-29121b7949').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-b5aeacc297').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.id='more';e.textContent=t;document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -977,6 +977,7 @@ function homeTip(){
   if(homed())return bt;
   if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。',done().length?'<div class="row"><button data-a="go" data-v="rules-b">把记过的带过去</button></div>':'');
   if(tipOff())return bt;const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
+  if(bt&&canAdd)return bt;
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return bt;
   return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
@@ -1729,16 +1730,17 @@ async function invite(){
 async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
   if(b?.docs&&typeof b.docs=='object'){const l=c=>Object.entries(b.docs).filter(x=>x[0].startsWith(c)).map(([k,x])=>({...x?.d,id:k.slice(c.length)}));b={players:l('players/'),games:l('games/'),settings:l('settings/')[0]}}
   if(!Array.isArray(b?.players)||!Array.isArray(b.games))return toast('这不是战绩本的备份');
-  const map=Object.create(null),ids=new Set(b.players.map(p=>p?.id)),got=new Set(),W=(p,d)=>db.doc(p).set(JSON.parse(JSON.stringify(d))),eq=g=>{const{ri,...r}=fit(g)||g;return whole(r)};let a=0,c=0,x=0,y=0,z=0,ru=0;const had=new Set(games.map(g=>g.id));
+  const map=Object.create(null),ids=new Set(b.players.map(p=>p?.id)),got=new Set(),W=(p,d)=>db.doc(p).set(JSON.parse(JSON.stringify(d))),eq=g=>{const{ri,...r}=fit(g)||g;return whole(r)};let a=0,c=0,x=0,y=0,z=0,ru=0,lk='';const had=new Set(games.map(g=>g.id));
   const run=async()=>{
     for(const p of b.players){const n=nameIn(p?.name);if(!n||!okId(p.id))continue;const q=players.find(q=>q.id==p.id)||players.find(q=>q.name==n&&!ids.has(q.id)&&!got.has(q.id));if(q){map[p.id]=q.id;got.add(q.id);continue}
       const d={name:n,ts:Number(p.ts)||Date.now(),...(p.off?{off:true}:{})};await W('players/'+p.id,d);map[p.id]=p.id;if(!players.some(q=>q.id==p.id))players.push({...d,id:p.id});a++}
     for(const g0 of b.games){const g=okId(g0?.id)&&fit(g0);if(!g){x++;continue}const d={...strip(g),seats:g.seats.map(s=>map[s]||s)},o=games.find(q=>q.id==g.id);if(o){if(eq(o)!=eq({...d,id:g.id}))y++;continue}
       if(dupOf(d,had)){z++;continue}
+      const k=[...d.seats].sort().join();lk||=!d.task&&d.status=='done'&&games.some(q=>had.has(q.id)&&!q.task&&q.mode==d.mode&&q.status=='done'&&Math.abs(q.ts-d.ts)<12e5&&[...q.seats].sort().join()==k)&&g.id;
       try{await W('games/'+g.id,d)}catch(e){if(e?.code!='server'&&e?.code!='bad')throw e;x++;continue}if(!games.some(q=>q.id==g.id))put({...d,id:g.id});c++}
     const s={...conf};for(const n of[4,3])if(!s['r'+n]&&okRule(b.settings?.['r'+n],n)&&!wild(b.settings['r'+n])){s['r'+n]=b.settings['r'+n];ru=1}if(ru){await W('settings/main',s);conf=s}};
   try{await(db.hold?db.hold(run):run());
-    toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y||z?'没有缺少的对局':'没有新内容，这些都已经有了')+(z?`。有 ${z} 场两边都记了，只留这里的一份`:'')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:''),null,x||y||z?8000:0);return!!(a||c||!x)}
+    toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y||z?'没有缺少的对局':'没有新内容，这些都已经有了')+(z?`。有 ${z} 场两边都记了，只留这里的一份`:'')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:'')+(lk?'。有的场两边都记了，但点数不一样，两份都留着，请看一下':''),lk?['go','去看','g-'+lk]:null,lk?20000:x||y||z?8000:0);return!!(a||c||!x)}
   catch(e){toast(`导入到一半停下了，先补上了 ${a} 位雀士、${c} 场对局。${why(e)}。处理好以后再导入一次，会接着补`,null,9000)}}
 const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;unfix();syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};

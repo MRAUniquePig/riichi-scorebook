@@ -53,17 +53,19 @@ async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
   if(b?.docs&&typeof b.docs=='object'){const l=c=>Object.entries(b.docs).filter(x=>x[0].startsWith(c)).map(([k,x])=>({...x?.d,id:k.slice(c.length)}));b={players:l('players/'),games:l('games/'),settings:l('settings/')[0]}}
   if(!Array.isArray(b?.players)||!Array.isArray(b.games))return toast('这不是战绩本的备份');
   // a、c 补上的雀士和对局，x 内容坏的，y 和这里记的不一样的，z 两部手机都记了的
-  const map=Object.create(null),ids=new Set(b.players.map(p=>p?.id)),got=new Set(),W=(p,d)=>db.doc(p).set(JSON.parse(JSON.stringify(d))),eq=g=>{const{ri,...r}=fit(g)||g;return whole(r)};let a=0,c=0,x=0,y=0,z=0,ru=0;const had=new Set(games.map(g=>g.id));
+  const map=Object.create(null),ids=new Set(b.players.map(p=>p?.id)),got=new Set(),W=(p,d)=>db.doc(p).set(JSON.parse(JSON.stringify(d))),eq=g=>{const{ri,...r}=fit(g)||g;return whole(r)};let a=0,c=0,x=0,y=0,z=0,ru=0,lk='';const had=new Set(games.map(g=>g.id));
   const run=async()=>{
     // 编号一样，或者名字一样，就是同一个人。备份里两个同名的人不能并成一个，不然会一个人坐两家
     for(const p of b.players){const n=nameIn(p?.name);if(!n||!okId(p.id))continue;const q=players.find(q=>q.id==p.id)||players.find(q=>q.name==n&&!ids.has(q.id)&&!got.has(q.id));if(q){map[p.id]=q.id;got.add(q.id);continue}
       const d={name:n,ts:Number(p.ts)||Date.now(),...(p.off?{off:true}:{})};await W('players/'+p.id,d);map[p.id]=p.id;if(!players.some(q=>q.id==p.id))players.push({...d,id:p.id});a++}
     for(const g0 of b.games){const g=okId(g0?.id)&&fit(g0);if(!g){x++;continue}const d={...strip(g),seats:g.seats.map(s=>map[s]||s)},o=games.find(q=>q.id==g.id);if(o){if(eq(o)!=eq({...d,id:g.id}))y++;continue}
       if(dupOf(d,had)){z++;continue}
+      // 同样几个人、前后不到二十分钟开的，多半也是同一场，只是有一局记得不一样：两份都留，请人看一眼
+      const k=[...d.seats].sort().join();lk||=!d.task&&d.status=='done'&&games.some(q=>had.has(q.id)&&!q.task&&q.mode==d.mode&&q.status=='done'&&Math.abs(q.ts-d.ts)<12e5&&[...q.seats].sort().join()==k)&&g.id;
       try{await W('games/'+g.id,d)}catch(e){if(e?.code!='server'&&e?.code!='bad')throw e;x++;continue}if(!games.some(q=>q.id==g.id))put({...d,id:g.id});c++}
     const s={...conf};for(const n of[4,3])if(!s['r'+n]&&okRule(b.settings?.['r'+n],n)&&!wild(b.settings['r'+n])){s['r'+n]=b.settings['r'+n];ru=1}if(ru){await W('settings/main',s);conf=s}};
   try{await(db.hold?db.hold(run):run());
-    toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y||z?'没有缺少的对局':'没有新内容，这些都已经有了')+(z?`。有 ${z} 场两边都记了，只留这里的一份`:'')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:''),null,x||y||z?8000:0);return!!(a||c||!x)}
+    toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y||z?'没有缺少的对局':'没有新内容，这些都已经有了')+(z?`。有 ${z} 场两边都记了，只留这里的一份`:'')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:'')+(lk?'。有的场两边都记了，但点数不一样，两份都留着，请看一下':''),lk?['go','去看','g-'+lk]:null,lk?20000:x||y||z?8000:0);return!!(a||c||!x)}
   catch(e){toast(`导入到一半停下了，先补上了 ${a} 位雀士、${c} 场对局。${why(e)}。处理好以后再导入一次，会接着补`,null,9000)}}
 const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;unfix();syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};
