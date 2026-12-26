@@ -134,6 +134,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   edit:v=>{const g=games.find(g=>g.id==v);S.form={kind:'edit',id:v,sig:sig(g),wh:whole(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:g.final.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};location.hash='play'},
   cancelform:()=>{const f=S.form;S.form=null;if(f.kind=='edit')location.hash='g-'+f.id},
   gap:()=>{const o=fVals();if(!(o.gap>0))return;o.raw[settle(o.raw,S.form.rule).order[0]]+=o.gap;S.form.sc=o.raw.map(x=>x/100)},
+  unbk:()=>{if(!bkd||S.hand||S.form)return;try{localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${bkd}}`);dBack();bkd='';scrollTo(0,0)}catch{}},
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||(f.nid??=uid()),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
   // 补录好几场：人和座位照旧；上一场写了时间，这一场就往后推一小时（不推到以后去）

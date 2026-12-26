@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="d57af59e28">
+<meta name="ver" content="66221e88d9">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-d57af59e28').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-66221e88d9').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -987,7 +987,7 @@ function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(loc
   if(f){const g=f.id&&at(f.id);if(f.id&&(!g||!sigOk(g,f.sig)||['finish','set'].includes(f.kind)!=(g.status=='live')))return false;
     if(S.live&&S.live!=f.id)return false;S.form={...f,...(g?{sig:sig(g)}:{}),cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(['finish','set'].includes(f.kind)){S.live=f.id;syncRi()}}
   else{const g=at(id);if(!h||!g||g.status!='live'&&h.at==null||!sigOk(g,d.x.sig)||S.live&&S.live!=id)return false;S.live=id;S.fx=g.status=='live'?'':id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
-  toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}
+  if(!bkd)toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}
 const ruleTxt=r=>`${r.name&&r.name!='自定义'?r.name+'，':''}${nf(r.start)}\u00a0点起${r.ret>r.start?`，${nf(r.ret)}\u00a0返`:''}，马点\u00a0${r.uma.map(x=>sg(x,x%1?1:0)).join('/')}，${r.goal?`一位必要点数\u00a0${nf(r.goal)}，`:''}同分${r.tie=='seat'?'按座位':'平分'}${r.kiri?'，切上满贯':''}${r.nofly?'，不飞':''}${r.nocnt?'，无累计役满':''}`;
 const roster=()=>{const c=Object.create(null);for(const g of done().slice(-40))for(const p of g.seats)c[p]=(c[p]||0)+1;return players.filter(p=>!p.off||S.seats.slice(0,S.mode).includes(p.id)).sort((a,b)=>(c[b.id]||0)-(c[a.id]||0))};
 const crews=n=>{const k=a=>[...a].sort().join(),now=k(S.seats.slice(0,n)),o=new Map();for(const g of done().reverse()){const q=k(g.seats);if(g.mode==n&&q!=now&&!o.has(q)&&g.seats.every(p=>pl(p)&&!pl(p).off))o.set(q,g);if(o.size>2)break}return[...o.values()]};
@@ -1664,7 +1664,7 @@ async function poster(title,sub,rows,name){
   if(rows[0]?.d){p.line(y);let X=PX;['#fff','#a9c2f0','#6c86b8','#ee6f4e'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
   return out(p,p.foot(y),title,name)}
 const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${span().t}，${filt().length} 场${fewT(l)}`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
-let hd=0,hu='',hx=false;
+let hd=0,hu='',hx=false,bkd='';
 const lay=()=>{let n=$('#dlg').open?1:0;if(view()=='play'&&players&&games){const g=lg();if(g&&!S.fx)n++;if(S.form?S.form.kind!='edit':g&&S.hand)n++}return n};
 function hSync(){if(!LS&&!NET||!players||!games)return;try{let d=history.state?.d;if(d==null)history.replaceState({d:d=0},'');for(const n=lay();d<n;)history.pushState({d:++d},'');hd=d;hu=location.href}catch{}}
 const shutTop=()=>{const d=$('#dlg');if(d.open)return d.close();if(S.form)return A.cancelform();if(S.hand)return endHand();A.leave()};
@@ -1672,8 +1672,9 @@ addEventListener('popstate',e=>{const n=e.state?.d,o=hd;if(n==null||!players||!g
   if(n>k)return history.back();
   if(hx){hx=false;return}
   if(k==n)return o>n&&history.back();
-  if(S.hand?.sent==null)for(let i=0;i<4&&lay()>n;i++)shutTop();
-  render();scrollTo(0,0)});
+  if($('#dlg').open&&k==n+1)return $('#dlg').close();
+  if(S.hand?.sent!=null)return render();
+  const d=dNow();for(let i=0;i<4&&lay()>n;i++)shutTop();render();scrollTo(0,0);if(d){bkd=d;toast('刚才的没有记下',['unbk','接着录',''],10000)}});
 let rv0,ry0=0;
 function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
@@ -1790,6 +1791,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   edit:v=>{const g=games.find(g=>g.id==v);S.form={kind:'edit',id:v,sig:sig(g),wh:whole(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:g.final.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};location.hash='play'},
   cancelform:()=>{const f=S.form;S.form=null;if(f.kind=='edit')location.hash='g-'+f.id},
   gap:()=>{const o=fVals();if(!(o.gap>0))return;o.raw[settle(o.raw,S.form.rule).order[0]]+=o.gap;S.form.sc=o.raw.map(x=>x/100)},
+  unbk:()=>{if(!bkd||S.hand||S.form)return;try{localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${bkd}}`);dBack();bkd='';scrollTo(0,0)}catch{}},
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||(f.nid??=uid()),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
   quick2:v=>{const g=games.find(g=>g.id==v);if(!g)return;const t=S.qk?.date?+new Date(S.qk.date)+36e5:0,date=t&&t<Date.now()?local(t):'';S.form={kind:'new',mode:g.mode,len:g.len,rule:g.rule,seats:g.seats.map(x=>pl(x)&&!pl(x).off?x:''),sc:Array(g.mode).fill(''),date,pre:date,note:''};location.hash='play';scrollTo(0,0)},
