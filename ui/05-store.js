@@ -48,19 +48,19 @@ async function pack(...l){const s=link1(...l);if(s)return s;const o=l.map(g=>({p
 const strip2=({status,ri,...g})=>g,okId=x=>typeof x=='string'&&/^[\w-]{1,64}$/.test(x);
 let guest=null; // 正在看的、别人发来的几场：gs 是对局，g 是点开的那一场（只有一场时就是它），k 是网址里的内容
 async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.length>4e4)throw 0;const rd=async()=>{const u=unb(s.slice(1));return JSON.parse(new TextDecoder().decode(s[0]=='z'?await flow(u,DecompressionStream):u))},o=/^[cd]/.test(s)?{l:s.slice(1).split('.').map(gameOut)}:await rd(),l=Array.isArray(o.l)?o.l:[o],P=[];
-    if(!l.length||l.length>30)throw 0;
-    // 几场里名字一样的就是同一个人
-    const gs=l.map(({p,g:q})=>{const n=p.map(nameIn),at=x=>{const i=P.indexOf(x);return i<0?P.push(x)-1:i},g=fit({...q,seats:n.map(x=>'@'+at(x)),status:'done'});if(!g||!okId(g.id)||n.includes(''))throw 0;replay(g);return g});
-    if(guest.k==v)guest={k:v,gs:gs.sort((a,b)=>a.ts-b.ts),pl:P.map((name,i)=>({id:'@'+i,name}))}}
+    if(!l.length||l.length>100)throw 0;
+    // 几场里名字一样的就是同一个人；同一桌上的两个同名的人不能并
+    const gs=l.map(({p,g:q})=>{const n=p.map(nameIn),at=(x,j)=>{const k=n.indexOf(x)==j?x:x+'\t'+j,i=P.indexOf(k);return i<0?P.push(k)-1:i},g=fit({...q,seats:n.map((x,j)=>'@'+at(x,j)),status:'done'});if(!g||!okId(g.id)||n.includes(''))throw 0;replay(g);return g});
+    if(guest.k==v)guest={k:v,gs:gs.sort((a,b)=>a.ts-b.ts),pl:P.map((x,i)=>({id:'@'+i,name:x.split('\t')[0]}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view().split('/')[0]==v)render()}
-// 两部手机都记了的同一场：坐的人和每人的终局点数全都一样，时间差不到半天（任务麻将不看点数，只认一小时内）
+// 两部手机都记了的同一场：坐的人和每人的终局点数全都一样，时间差不到半天（任务麻将只认一小时内）
 const twK=g=>g.mode+(g.task?'t':'')+g.seats.map((s,i)=>nm(s)+'\t'+g.final[i]).sort().join('\n'),dupOf=(g,ok)=>Array.isArray(g.final)?games.find(q=>q.status=='done'&&(!ok||ok.has(q.id))&&Math.abs(q.ts-g.ts)<(g.task?36e5:432e5)&&twK(q)==twK(g)):null,
-  kept=g=>games.find(q=>q.id==g.id)||dupOf(g);
+  kept=g=>games.find(q=>q.id==g.id)||dupOf(g,new Set(games.map(q=>q.id).filter(i=>!guest?.gs?.some(x=>x.id==i))));
 const isGu=g=>!!guest?.gs?.includes(g),GG=id=>games.find(g=>g.id==id)||guest?.gs?.find(g=>g.id==id);
 function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
   if(!guest.gs)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
-  const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(href="#|data-v=")g-([\w-]+)"/g,(m,a,id)=>{const i=gs.findIndex(g=>g.id==id);return i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');
+  const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(class="ln" )?(href="#|data-v=")g-([\w-]+)"/g,(m,ln,a,id)=>{const i=gs.findIndex(g=>g.id==id);return ln||i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');
   if(at&&g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>',`<a href="#${v}">这 ${gs.length} 场</a>`),x(m)]}
   if(g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
   const d=[...new Set(gs.map(g=>dn(dkey(g.ts))))],no=gs.filter(g=>!kept(g)).length;

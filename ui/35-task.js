@@ -11,13 +11,14 @@ function tkBoard(g,R=replay(g)){
   const T=s=>`<div class="th s${s}"><b class="n">${R.tk[s].length}</b><span>${g.seats.filter((_,i)=>i%2==s).map(p=>`<span>${esc(nm(p))}</span>`).join('')}</span></div>`;
   return`<div class="tkb">${T(0)}<i class="vs">比</i>${T(1)}${g.task.map(t=>`${c(0,t)}<a href="${yLink(t)}">${esc(t)}</a>${c(1,t)}`).join('')}</div>`}
 /* 录入时：这一手带着哪几个任务。这一队过了的不能再点；说了有副露，就不能是七对子 */
-function tkRow(g,w){const h=S.hand,on=tkOf(w,g.task),had=replay(cut(g,h.at)).tk[w.p%2].map(x=>x.t);
+const tkHad=w=>{const g=lg();return g?.task?replay(cut(g,S.hand?.at)).tk[w.p%2].map(x=>x.t):[]}; // 这一队之前已经过了的
+function tkRow(g,w){const on=tkOf(w,g.task),had=tkHad(w);
   return`<div class="tkr" role="group" aria-label="这一手过了哪些任务"><span>过关</span>${g.task.map(t=>{const d=had.includes(t),x=w.open&&!YK[yIx(t)][2];return chip('tk',t,tkS(t),on.includes(t)&&!d&&!x,`${d||x?'disabled':''} aria-label="${t}${d?'，已经过了':''}"`)}).join('')}</div>`}
 // 选过普通役种的，点过关就等于点那个役，番数一起变；只点了番符的，单独记在 w.tk
 // 点了过关以后，最少几番、哪几种符。七对子只有 25符；三暗刻三组暗刻就有 12 符，不会是 30符
 const tkBad=(w,h,f)=>{const l=w?.tk;if(!l?.length||h>4||w.yaku?.some(y=>!isYm(y)))return false;if(l.includes('七对子')?f!=25:f==25)return true;return h<l.reduce((s,t)=>s+(YK[yIx(t)][2]||YK[yIx(t)][1]),0)||f<40&&l.includes('三暗刻')};
 const TA={tk:v=>{const g=lg(),w=curW(),h=S.hand;if(!g?.task||!w)return;if(w.yaku?.some(y=>!isYm(y)))return A.y(v);
-  const l=tkOf(w,g.task);if(v=='七对子'){if(l.includes(v)){if(w.han<5&&w.fu==25)return toast('25符就是七对子。不是的话，改选别的番符')}else if(w.han&&w.han<5){w.fu=25;if(!fuOk(w.han,25,h.type=='tsumo'))w.han=0}}
+  const l=tkOf(w,g.task);if(v=='七对子'){if(l.includes(v)){if(w.han<5&&w.fu==25){w.han=0;w.fu=30}}else if(w.han&&w.han<5){w.fu=25;if(!fuOk(w.han,25,h.type=='tsumo'))w.han=0}}
   w.tk=l.includes(v)?l.filter(x=>x!=v):[...l.filter(x=>!clash(x,v,4)),v];if(v!='七对子'&&w.tk.includes(v)&&w.han<5&&w.fu==25){w.han=0;w.fu=30}if(tkBad(w,w.han,w.fu))w.han=0}};
 // 存进对局的样子：选过役种的不用另记
 const tkOut=(g,w)=>{const{tk,...r}=w;if(!g.task||w.yaku?.some(y=>!isYm(y)))return r;const l=tkOf(w,g.task).filter(t=>!w.open||YK[yIx(t)][2]);return l.length?{...r,tk:l}:r};
