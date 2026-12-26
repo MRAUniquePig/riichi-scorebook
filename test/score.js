@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}=new Function(c+';return{tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -106,7 +106,14 @@ for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];
  const r={type:t,w:t=='tsumo'?[ws[0]]:ws,loser:l,p:l,riichi:ri,tenpai:ri,nagashi:x(5)?[]:[l]};rd.push(r);st=apply(st,r,n,ru).st;a.equal(st.sc.reduce((a,b)=>a+b)+st.sticks*1000,ru.start*n)}
  const f=[...st.sc];f[settle(f,ru).order[0]]+=st.sticks*1000;const pt=settle(f,ru).pt.reduce((a,b)=>a+b);a(Math.abs(pt)<.31,pt+'');
+  {const g={mode:n,rule:ru,rounds:rd};for(const x of replay(g).h){const l=parts(g,x);l.forEach((q,p)=>{eq(q.reduce((a,y)=>a+y[1],0),x.d[p]);for(const[t,v]of q)if(/立直棒/.test(t))a(v>0&&v%1000==0)})}}
   const S=stats([{mode:n,rule:ru,seats:['a','b','c','d'].slice(0,n),final:f,rounds:rd}]),su=(p,k)=>Object.values(p.opp).reduce((a,o)=>a+o[k],0);for(const p of S){eq(su(p,'lp'),p.dp);eq(su(p,'g'),p.win-p.ts);for(const q of S)if(q!=p){eq(p.opp[q.id].gp,q.opp[p.id].lp);eq(p.opp[q.id].g,q.opp[p.id].l)}}}
+
+// 拆开写的点数：1 本场、桌上 1 根，庄家放铳，两家和（头跳的那家收本场和供托）；自摸包牌；流局满贯
+{const g=(...r)=>({mode:4,rule:defRule(4),rounds:r}),L=(...r)=>{const G=g(...r);return parts(G,replay(G).h.at(-1))},dr={type:'draw',tenpai:[0],nagashi:[],riichi:[0]};
+ eq(L(dr,{type:'ron',loser:0,w:[W(1,3),W(3,2,40)],riichi:[1]}),[[['放铳',-6500],['1 本场',-300]],[['和牌',3900],['1 本场',300],['立直棒 2 根',2000],['自己立直',-1000]],[],[['和牌',2600]]]);
+ eq(L({type:'tsumo',w:[W(0,2,40)],riichi:[]}),[[['庄家和牌',3900]],[['付',-1300]],[['付',-1300]],[['付',-1300]]]);eq(L({type:'draw',tenpai:[],nagashi:[1],riichi:[]}),[[['庄家付',-4000]],[['流局满贯',8000]],[['付',-2000]],[['付',-2000]]]);
+ eq(L({type:'tsumo',w:[{p:1,han:13,fu:0,yaku:['大三元'],open:true,pao:2}],riichi:[]}),[[],[['和牌',32000]],[['包牌',-32000]],[]]);eq(L({type:'chombo',p:1,riichi:[]}),[[['收赔点',4000]],[['错和',-8000]],[['收赔点',2000]],[['收赔点',2000]]]);eq(L({type:'adj',d:[1000,-1000,0,0]}),null)}
 
 eq(yakuHan({yaku:['立直','平和','断幺九'],dora:1}),4);eq(yakuHan({yaku:['立直','平和','断幺九'],dora:4}),6);eq(yakuHan({yaku:['混一色','中'],open:true}),3);eq(yakuHan({yaku:['清一色','断幺九'],open:false,dora:3}),8);
 eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','字一色']}),26);eq(yakuHan({yaku:['立直'],dora:20}),13);eq(yakuHan({dora:3}),0);eq(yakuHan({yaku:['断幺九'],dora:9}),8);

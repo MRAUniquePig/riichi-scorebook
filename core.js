@@ -134,6 +134,12 @@ function apply(st,r,n,rule){
   d.forEach((x,i)=>s.sc[i]+=x);
   return{st:s,d,wins};
 }
+// 把一局的点数拆成几笔：先按没有本场、供托、立直算一遍，差出来的就是那几笔。每家 [[名目, 点数], …]，手动调整不拆
+function parts(g,{r,b,d}){
+  if(r.type=='adj')return null;const n=g.mode,D=b.k%n,f=o=>apply({...b,...o},{...r,riichi:[]},n,g.rule).d,a=f({honba:0,sticks:0}),h=f({sticks:0}),W=(r.w||[]).map(w=>w.p),N=r.nagashi||[],
+    nm=(p,x)=>r.type=='draw'?N.length?(x>0?'流局满贯':D==p?'庄家付':'付'):x>0?'听牌':'没听':r.type=='chombo'?p==r.p?'错和':'收赔点':W.includes(p)?D==p?'庄家和牌':'和牌':p===r.loser?'放铳':(r.w||[]).some(w=>w.pao==p)?'包牌':D==p?'庄家付':'付';
+  return d.map((v,p)=>{const z=(r.riichi||[]).includes(p)?-1000:0,s=v-h[p]-z;return[[nm(p,a[p]),a[p]],[b.honba+' 本场',h[p]-a[p]],[`立直棒 ${s/1000} 根`,s],['自己立直',z]].filter(x=>x[1])});
+}
 function replay(g){let st=init(g.mode,g.rule);const T=g.task,L=g.rounds||[],tk=[[],[]];let end=null;const h=L.map((r,i)=>{const b=st,o=apply(st,r,g.mode,g.rule);st=o.st;if(!T)return{r,b,...o};
     if(st.k>=2*g.mode)st=o.st={...st,k:0,lap:(st.lap||0)+1}; // 任务麻将打完南四局回到东一局
     const now=[];if(!end)for(const w of o.wins){const l=tk[w.p%2];for(const t of tkOf(w.w,T))if(!l.some(x=>x.t==t)){const x={t,p:w.p,i};l.push(x);now.push(x)}}if(!end&&L[i+1]?.type!='adj')end=tkHit(T,tk,st.sc,i);return{r,b,...o,tk:now}});

@@ -21,7 +21,7 @@ const SA={setg:()=>{const g=lg();S.form={kind:'set',id:g.id,sig:sig(g),mode:g.mo
 const unfix=()=>{const id=S.fx;S.fx='';if(id&&id==S.live){S.live='';location.hash='g-'+id}};
 // 终局点数跟着重算；当时手动改过的差额照旧留着
 const reFin=(g,rounds)=>{const a=endSc(g),b=endSc({...g,rounds});return g.final.map((x,i)=>x-a[i]+b[i])};
-const FA={fixh:v=>{S.fix=S.fix==v?'':v},edd:v=>{const[id,i]=v.split('/');S.live=S.fx=id;S.ri=[];S.fix='';S.hand=null;A.edr(i);location.hash='play'}};
+const FA={how:v=>{S.why=S.why==v?'':v},fixh:v=>{S.fix=S.fix==v?'':v},edd:v=>{const[id,i]=v.split('/');S.live=S.fx=id;S.ri=[];S.fix='';S.hand=null;A.edr(i);location.hash='play'}};
 /* ---------- 删错了、同一个人写了两个名字 ---------- */
 let gone=null; // 刚删掉的那一场，或者刚合并掉的那位，只在提示条还在的时候能恢复
 const MA={undel:async()=>{const g=gone;if(!g?.x)return;if(await save('games/'+g.id,()=>games.some(q=>q.id==g.id)?null:g.x,'已恢复')){gone=null;if(g.x.status=='live')EA.table(g.id);else location.hash='g-'+g.id}},
