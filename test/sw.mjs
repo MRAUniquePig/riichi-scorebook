@@ -11,10 +11,10 @@ const load = src => { const on = {}, self = { addEventListener: (k, f) => on[k] 
 const wait = async (f, e = {}) => { let p; f({ ...e, waitUntil: x => p = x, respondWith: x => p = x }); return p };
 const get = (on, u, mode = 'no-cors', method = 'GET') => wait(on.fetch, { request: { url: new URL(u, B).href, mode, method } });
 
-const src = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), css = html.match(/tiles\.css\?v=\w+/)[0], more = html.match(/more\.css\?v=\w+/)[0], cssOf = f => fs.readFileSync(path.join(dir, f), 'utf8');
+const src = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), css = html.match(/tiles\.css\?v=\w+/)[0], more = html.match(/more\.css\?v=\w+/)[0], rest = html.match(/rest\.css\?v=\w+/)[0], cssOf = f => fs.readFileSync(path.join(dir, f), 'utf8');
 assert(!/@@/.test(src + html), '还有没换掉的占位符'); assert(!/googleapis|gstatic/.test(src + html), '字体应该在贴图文件里'); assert(/@font-face\{font-family:"Barlow/.test(cssOf('tiles.css')) && /@font-face\{font-family:"Ma Shan Zheng/.test(cssOf('more.css')), '两种字体都要有'); assert(cssOf('tiles.css').length < 2e5, '首屏要等的贴图太大');
-for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].flatMap(n => [n + 'm', n + 'p', n + 's']).concat([...'ESWNFC'])) assert.equal((cssOf('tiles.css') + cssOf('more.css')).split(`.t${t}{`).length, 2, '牌面 ' + t);
-assert(src.includes(css) && src.includes(more), '离线清单里的贴图版本要和页面一致');
+for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].flatMap(n => [n + 'm', n + 'p', n + 's']).concat([...'ESWNFC'])) assert.equal((cssOf('tiles.css') + cssOf('more.css') + cssOf('rest.css')).split(`.t${t}{`).length, 2, '牌面 ' + t);
+assert(src.includes(css) && src.includes(more) && src.includes(rest), '离线清单里的贴图版本要和页面一致');
 let on = load(src); await wait(on.install); await wait(on.activate); assert.equal(store.size, 1);
 // 联网：页面取最新的，贴图走缓存
 tag = '<!--新-->'; assert.match(await (await get(on, './?demo', 'navigate')).text(), /<!--新-->$/);
@@ -22,7 +22,7 @@ hits = []; assert.equal((await get(on, css)).status, 200); assert.equal(hits.len
 assert(hits.every(u => u.startsWith(O)), '页面不应连别的网站：' + hits.find(u => !u.startsWith(O)));
 // 断网：页面、贴图（含字体）、演示都还在，页面和贴图是同一套
 online = false; assert.doesNotMatch(await (await get(on, './', 'navigate')).text(), /<!--新-->$/); assert.match(await (await get(on, './?demo', 'navigate')).text(), /日麻|æ/);
-for (const f of [css, more, 'demo.js', 'manifest.webmanifest', 'icon-192.png']) assert.equal((await get(on, f)).status, 200, f);
+for (const f of [css, more, rest, 'demo.js', 'manifest.webmanifest', 'icon-192.png']) assert.equal((await get(on, f)).status, 200, f);
 // 提交类请求不拦
 assert.equal(await get(on, './', 'cors', 'POST'), undefined);
 // 换版：旧缓存清掉，以前单独存字体的那份也清掉

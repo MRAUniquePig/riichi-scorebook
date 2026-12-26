@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="b5aeacc297">
+<meta name="ver" content="a97eba28f9">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -24,13 +24,12 @@
 </script>
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
-// 头一回打开不等大图：tiles.css 里只有机身、按键、风牌和数字，其余牌面、底纹和书法字在 more.css，页面先出来，随后补上。
-// 下好的这一份顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。这一份已经存过的（记在 ~mv 里），直接一起用，不闪
-(function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
-var L='<link id="more" rel="stylesheet" href="'+u+'">';
-if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-b5aeacc297').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
-.then(function(t){var e=document.createElement('style');e.id='more';e.textContent=t;document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
+// 头一回打开不等大图：tiles.css 里只有机身、按键、风牌和数字，页面先出来。书法字和名次用的牌在 more.css，先补上；其余牌面和底纹在 rest.css，最后补。
+// 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
+(function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
+if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-a97eba28f9').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+.then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
 :root{color-scheme:light dark;
