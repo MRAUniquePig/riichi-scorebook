@@ -88,7 +88,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
     for(const n of l){let p=players.find(p=>p.name==n);if(p&&(!play||on(p.id))){dup=p;continue}
       if(p?.off)await A.off(p.id);else if(!p){p={id:uid(),name:n};if(!await save('players/'+p.id,{name:n,ts:Date.now()+hit}))return;if(!players.some(q=>q.id==p.id))players.push(p)}
       hit++;if(room()||play&&l.length==1)A.sit(p.id);else if(play)out++}
-    if(!hit)return toast(play&&dup&&on(dup.id)?dup.name+' 已经坐下了':'已经有这个名字了');S.nw='';if(out)toast(`坐满了，另外 ${out} 个人在下面的名单里`)},
+    if(!hit)return toast(l.length>1?play?'这几位都已经坐下了':'这些名字都已经有了':play&&dup&&on(dup.id)?dup.name+' 已经坐下了':'已经有这个名字了');S.nw='';if(out)toast(`坐满了，另外 ${out} 个人在下面的名单里`)},
   shuf:()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=[...s];for(let i=s.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}S.seats=s;flip=o},
   // 同样几位还有一桌没打完：多半是想接着打，先问一句
   start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
