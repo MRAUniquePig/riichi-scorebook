@@ -15,7 +15,7 @@ function adjV(h,g){const st=replay(cut(g,h.at)).st,ri=h.at==null?S.ri:[],base=st
 // 把正在记的内容变成一局；还不能存时返回一句提示
 function round(){const h=S.hand,g=lg(),r={type:h.type,riichi:['adj','chombo'].includes(h.type)?[]:S.ri,note:(h.note||'').trim()};
   if(h.type=='ron'||h.type=='tsumo'){if(!h.w.length)return h.type=='ron'?'点和牌的人':'点自摸的人';r.w=h.w;if(h.type=='ron'){if(h.loser==null)return'再点放铳的人';r.loser=h.loser}
-    const x=h.w.find(w=>!w.han);if(x)return h.w.length>1?`选${nm(g.seats[x.p])}的番数`:'选番数'}
+    const c=h.w[Math.min(h.cur||0,h.w.length-1)],x=c.han?h.w.find(w=>!w.han):c;if(x)return h.w.length>1?`选${nm(g.seats[x.p])}的番数`:'选番数'}
   if(h.type=='draw'){if(h.nm&&!h.nagashi.length)return'点流局满贯的人';r.tenpai=[...new Set([...h.tenpai,...S.ri])];r.nagashi=h.nagashi}
   if(h.type=='abort'&&h.why)r.why=h.why;
   if(h.type=='chombo'){if(h.p==null)return'点错和的人';r.p=h.p}
@@ -83,7 +83,7 @@ function line(g,{r,tk}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N)
   ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map(t=>`<span class="nb">${esc(t)}</span>`).join('、'),
   y=[...ws.filter(w=>w.yaku?.length).map(w=>(ws.length>1?esc(nm(g.seats[w.p]))+'：':'')+Y(w)),...(r.note?[esc(r.note)]:[])].join('；');
   return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'+(r.to?`，改到 <b>${stT(r.to,g.mode)}</b>`:'')}[r.type]?.()||'')+(y?`<small class="yk">${y}</small>`:'')+(tk?.length?`<small class="yk tkd">过关 ${[...new Set(tk.map(x=>x.t))].join('、')}</small>`:'')}
-function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="${ed=='d'?'edd':'edr'}" data-v="${ed=='d'?esc(g.id)+'/':''}${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${(x.r.w||[]).map(w=>w.tl?tlV(w.tl):'').join('')}${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
+function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="${ed=='d'?'edd':'edr'}" data-v="${ed=='d'?esc(g.id)+'/':''}${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${(x.r.w||[]).map(w=>w.tl?(x.r.w.length>1?`<small class="tln">${esc(nm(g.seats[w.p]))}</small>`:'')+tlV(w.tl):'').join('')}${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
 
 /* 逆转条件 */
 function needs(g,st){
@@ -144,7 +144,7 @@ function vHand(g,st){
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?w?.fq?'选番':'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
-  <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button></div>`;
+  <div class="foot"><button data-a="hand" data-v="">取消</button>${win&&w?.han&&h.w.some(x=>!x.han)&&h.loser!=null?`<button class="go" data-a="cur" data-v="${h.w.findIndex(x=>!x.han)}">接着${goT(g,st,r,fp,pay)}</button>`:`<button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button>`}</div>`;
 }
 // 点数表：番和符一次点好，格子里就是这一家和牌能拿的点数
 // 常用的排前面，七对子和平和自摸各占一行放在后面

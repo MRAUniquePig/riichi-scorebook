@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="e4e450e5cf">
+<meta name="ver" content="e304f49c98">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-e4e450e5cf').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-e304f49c98').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -314,7 +314,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 .hist .n{font-size:19px;line-height:1.15;display:grid;justify-items:center;gap:4px}.hist .z{color:var(--dim)}.hist .bn,.last .bn{box-shadow:0 0 0 .5px #1a212c59,0 1px 2px #1a212c33}
 .last{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;background:var(--up);border-radius:14px;padding:9px 4px 9px 12px}.last p{flex:1}.last small{display:block;color:var(--dim)}.last .hw{width:26px;height:39px;font-size:20px;padding-bottom:5px}.last button{flex:none;padding-inline:8px}.last button+button{margin-left:-12px}.nd th{white-space:nowrap}.nd :is(td,th):not(:first-child,:last-child){padding-inline:4px}.nd :is(td,th):first-child{padding-right:2px}.lq{display:none}
 @media(max-width:319px){.last{flex-wrap:wrap;gap:2px 10px}.last p{flex:1 0 calc(100% - 50px)}.last .hw+p+button{margin-left:auto}.hist .ds{flex-wrap:wrap;gap:2px 8px}.hist .ds>span{flex:1 0 100%;order:2}.hist .ds .tx{margin-left:auto}.hist .n{font-size:15px;letter-spacing:-.03em}.nd.nd :is(td,th){padding-inline:2px;font-size:12px}.nd.nd td:first-child{white-space:nowrap;max-width:44px;overflow:hidden;text-overflow:ellipsis}.nd.nd .n{font-size:14px;letter-spacing:-.03em}}
-@container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist .tlv{order:9;margin:-4px 0 2px 103px}.hist>:first-child::before{content:""}}
+@container card (min-width:620px){.hist>*{grid-template-columns:minmax(0,1fr) repeat(var(--n),80px);text-align:end;align-items:center}.hist .n{justify-items:end}.hist .ds{grid-column:1}.hist>:first-child::before{content:""}}
 @media(min-width:1000px){.is-hand .pan .foot{position:sticky;bottom:0;z-index:3;margin:14px -24px -24px;padding:12px 24px 24px;background:var(--paper) 0 0/160px,var(--bg);border-radius:0 0 22px 22px;box-shadow:0 -1px 0 var(--line)}.ptb.ptb{grid-template-columns:64px repeat(4,minmax(0,1fr))}header .pan .ptb button{min-height:44px;font-size:21px}.ptb.nr button{font-size:17px!important}header .pan .lim button{min-height:58px}.lim b{font-size:19px}.lim .n{font-size:17px}}
 #fx{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
 .fxr{position:absolute;z-index:7;width:0;height:0;pointer-events:none}.fxr .bn{position:absolute;translate:-50% -50%;border-radius:3px;box-shadow:0 3px 8px #1a212c80;transform:rotate(var(--a));animation:ris .42s both cubic-bezier(.3,.7,.3,1),gone .01s .46s forwards}
@@ -545,7 +545,8 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 @media(max-height:720px){.bpd{gap:7px}.bpd .fcf p{min-height:50px}}
 @supports selector(:has(*)){@media(max-height:720px){dialog:has(.bpd){max-height:97vh;max-height:97dvh}}
 @media(max-height:500px) and (min-width:560px){dialog:has(.bpd){width:min(780px,calc(100vw - 24px));padding:12px 16px}.bpd{--k:min(38px,(100vh - 178px)/6.3);--h:26px;grid-template:"s s" auto "t h" auto "k m" auto "k d" auto "k x" auto "k f" 1fr/calc(var(--k)*9 + 24px) minmax(0,1fr);gap:5px 22px}.bpd .fcf p{min-height:42px}.bpd .fcf p .n{font-size:26px}.bpd .fcf .row{margin-top:3px}.bpm{--w:19px}.bps{grid-area:s;min-height:58px}.bps .bpe:last-child,.bps .bpl{margin-left:14px}.bps .bph{left:auto;right:0;bottom:22px}.bpt{grid-area:t}.bpd>.h{grid-area:h}.bpk{grid-area:k;align-content:start}.bpm{grid-area:m}.bpr{grid-area:d}.bpx{grid-area:x}.bpd .fcf{grid-area:f;position:static;margin:0;padding:0;box-shadow:none;align-self:end}}}
-.tlv{--w:min(23px,330px/var(--u));--w:min(23px,330px/var(--u),(100cqw - var(--g)*1px)/var(--u));margin-top:8px}.ym .tlv{grid-column:1/-1}.mx .tlv{flex:1 0 100%}.hist .tlv{grid-column:1/-1;--w:min(19px,300px/var(--u));--w:min(19px,300px/var(--u),(100cqw - var(--g)*1px)/var(--u));margin:-2px 0 7px}
+.tlv{--w:min(23px,330px/var(--u));--w:min(23px,330px/var(--u),(100cqw - var(--g)*1px)/var(--u));margin-top:8px}.ym .tlv{grid-column:1/-1}.mx .tlv{flex:1 0 100%}.hist .tln{grid-column:1/-1;text-align:start;font-size:13px;line-height:18px;color:var(--dim);margin-bottom:-4px}.hist .tlv{grid-column:1/-1;--w:min(19px,300px/var(--u));--w:min(19px,300px/var(--u),(100cqw - var(--g)*1px)/var(--u));margin:-2px 0 7px}
+@container card (min-width:620px){.hist .tlv{order:9;margin:-4px 0 2px 103px}.hist .tln{order:9;margin:-2px 0 -4px 103px}}
 main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
 main>p,main>.row,.acts{padding-inline:8px}
@@ -1241,7 +1242,7 @@ function adjV(h,g){const st=replay(cut(g,h.at)).st,ri=h.at==null?S.ri:[],base=st
   return d.some(x=>x)||to?o:no(h.now?'填写现在的点数':'填写各家增减')}
 function round(){const h=S.hand,g=lg(),r={type:h.type,riichi:['adj','chombo'].includes(h.type)?[]:S.ri,note:(h.note||'').trim()};
   if(h.type=='ron'||h.type=='tsumo'){if(!h.w.length)return h.type=='ron'?'点和牌的人':'点自摸的人';r.w=h.w;if(h.type=='ron'){if(h.loser==null)return'再点放铳的人';r.loser=h.loser}
-    const x=h.w.find(w=>!w.han);if(x)return h.w.length>1?`选${nm(g.seats[x.p])}的番数`:'选番数'}
+    const c=h.w[Math.min(h.cur||0,h.w.length-1)],x=c.han?h.w.find(w=>!w.han):c;if(x)return h.w.length>1?`选${nm(g.seats[x.p])}的番数`:'选番数'}
   if(h.type=='draw'){if(h.nm&&!h.nagashi.length)return'点流局满贯的人';r.tenpai=[...new Set([...h.tenpai,...S.ri])];r.nagashi=h.nagashi}
   if(h.type=='abort'&&h.why)r.why=h.why;
   if(h.type=='chombo'){if(h.p==null)return'点错和的人';r.p=h.p}
@@ -1294,7 +1295,7 @@ function line(g,{r,tk}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N)
   ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map(t=>`<span class="nb">${esc(t)}</span>`).join('、'),
   y=[...ws.filter(w=>w.yaku?.length).map(w=>(ws.length>1?esc(nm(g.seats[w.p]))+'：':'')+Y(w)),...(r.note?[esc(r.note)]:[])].join('；');
   return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'+(r.to?`，改到 <b>${stT(r.to,g.mode)}</b>`:'')}[r.type]?.()||'')+(y?`<small class="yk">${y}</small>`:'')+(tk?.length?`<small class="yk tkd">过关 ${[...new Set(tk.map(x=>x.t))].join('、')}</small>`:'')}
-function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="${ed=='d'?'edd':'edr'}" data-v="${ed=='d'?esc(g.id)+'/':''}${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${(x.r.w||[]).map(w=>w.tl?tlV(w.tl):'').join('')}${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
+function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="${ed=='d'?'edd':'edr'}" data-v="${ed=='d'?esc(g.id)+'/':''}${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${(x.r.w||[]).map(w=>w.tl?(x.r.w.length>1?`<small class="tln">${esc(nm(g.seats[w.p]))}</small>`:'')+tlV(w.tl):'').join('')}${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
 
 function needs(g,st){
   if(g.task)return'';const n=g.mode,last=st.k>=lastK(g),G=last&&g.rule.goal||0,on=S.nd??last;if(!last&&!on&&!(g.rounds||[]).length)return'';
@@ -1349,7 +1350,7 @@ function vHand(g,st){
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?w?.fq?'选番':'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
-  <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button></div>`;
+  <div class="foot"><button data-a="hand" data-v="">取消</button>${win&&w?.han&&h.w.some(x=>!x.han)&&h.loser!=null?`<button class="go" data-a="cur" data-v="${h.w.findIndex(x=>!x.han)}">接着${goT(g,st,r,fp,pay)}</button>`:`<button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button>`}</div>`;
 }
 const cmf=h=>h.type=='tsumo'?[30,40,25,20]:[30,40,50,25];
 function ptab(g,st,v,w,h){
