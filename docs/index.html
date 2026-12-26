@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="f3484dc34d">
+<meta name="ver" content="1bd2e4998a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-f3484dc34d').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-1bd2e4998a').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -250,7 +250,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .stq{display:flex;align-items:center;gap:6px;flex:1 0 auto;font-size:14px;color:var(--dim)}.stq span{margin-right:auto;white-space:nowrap}.stq .n{min-width:1.2em;text-align:center;font-size:22px;color:var(--ink)}.stq button{flex:none;width:42px;padding:0;font-size:20px}
 .ptb{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));align-items:center;margin-inline:-6px}.ptb>*{border-top:1px solid var(--line)}.ptb>:nth-child(-n+5){border:0;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 .ptb .fu{align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;padding-left:6px;font-size:13px;line-height:1.25;color:var(--dim)}.ptb .fu .n{font-size:18px;color:var(--ink)}.ptb .fu small{flex-basis:100%;font-size:11.5px;line-height:1.1}.ptb>i{align-self:stretch}
-header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}
+header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}.ptb button:disabled{opacity:1;color:#8a93a373;font-weight:400;pointer-events:none}
 header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 header .pan .foot .go.go{min-height:54px;padding:5px 8px 12px;line-height:22px;white-space:nowrap}header .pan .foot .go:disabled{padding-block:8px}.foot .go span{display:flex;justify-content:center;align-items:baseline;gap:12px}.foot .go b{font-weight:600}.foot .go .n{font-size:20px;line-height:1}.foot .go small{display:block;font-size:13px;line-height:15px;font-weight:400}@media(max-width:389px){.foot .go span{gap:8px;font-size:17px}.foot .go .n{font-size:18px}}
 .yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
@@ -1162,7 +1162,7 @@ function vHand(g,st){
 const cmf=h=>h.type=='tsumo'?[30,40,25,20]:[30,40,50,25];
 function ptab(g,st,v,w,h){
   const ts=h.type=='tsumo',D=st.k%g.mode,dl=w?.p==D,P=(k,f)=>{const b=base(k,f,g.rule.kiri),q=x=>c100(x);return!ts?nf(q(b*(dl?6:4))):dl?nf(q(b*2)):q(b)+'/'+q(b*2)},cm=cmf(h),all=h.mf||(v.han&&v.han<5&&!cm.includes(v.fu)),l=all?[...FU.slice(2),25,...(ts?[20]:[])]:cm;
-  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button class="${f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
+  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button ${tkBad(w,k,f)?'disabled':''} class="${f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
   <div class="lim ${w&&(ts||h.loser!=null)?'':'wt'}">${HAN.slice(4).map(([k,t])=>`<button data-a="han" data-v="${k}" aria-pressed="${v.han==k}"><b>${t}</b><span class="n">${P(k,30).replace('/','/<wbr>')}</span></button>`).join('')}</div>`}
 function yaku(w,g,st){const on=y=>(w.yaku||[]).includes(y),n=g.mode,D=st.k%n,rz=S.ri.includes(w.p)||on('立直')||on('两立直'),ic={白:T('P'),发:T('F'),中:T('C'),场风:wind(Math.floor(st.k/n)%4),自风:wind((w.p-st.k%n+n)%n)},G={},db=g.rule.dbl;
   for(const y of YK)if(y[1]>12==!!S.hand.ym&&(on(y[0])||(!(w.open&&!y[2])&&yOk(y[0],w,S.hand,D)&&!(n==3&&y[0]=='三色同顺')&&(db||!(y[1]>13&&!y[2])))))(G[y[1]>13&&!db?13:w.open?y[2]:y[1]]??=[]).push(y[0]);
@@ -1294,9 +1294,10 @@ function tkBoard(g,R=replay(g)){
   return`<div class="tkb">${T(0)}<i class="vs">比</i>${T(1)}${g.task.map(t=>`${c(0,t)}<a href="${yLink(t)}">${esc(t)}</a>${c(1,t)}`).join('')}</div>`}
 function tkRow(g,w){const h=S.hand,on=tkOf(w,g.task),had=replay(cut(g,h.at)).tk[w.p%2].map(x=>x.t);
   return`<div class="tkr" role="group" aria-label="这一手过了哪些任务"><span>过关</span>${g.task.map(t=>{const d=had.includes(t),x=w.open&&!YK[yIx(t)][2];return chip('tk',t,tkS(t),on.includes(t)&&!d&&!x,`${d||x?'disabled':''} aria-label="${t}${d?'，已经过了':''}"`)}).join('')}</div>`}
+const tkBad=(w,h,f)=>{const l=w?.tk;if(!l?.length||h>4||w.yaku?.some(y=>!isYm(y)))return false;if(l.includes('七对子')?f!=25:f==25)return true;return h<l.reduce((s,t)=>s+(YK[yIx(t)][2]||YK[yIx(t)][1]),0)||f<40&&l.includes('三暗刻')};
 const TA={tk:v=>{const g=lg(),w=curW(),h=S.hand;if(!g?.task||!w)return;if(w.yaku?.some(y=>!isYm(y)))return A.y(v);
   const l=tkOf(w,g.task);if(v=='七对子'){if(l.includes(v)){if(w.han<5&&w.fu==25)return toast('25符就是七对子。不是的话，改选别的番符')}else if(w.han&&w.han<5){w.fu=25;if(!fuOk(w.han,25,h.type=='tsumo'))w.han=0}}
-  w.tk=l.includes(v)?l.filter(x=>x!=v):[...l.filter(x=>!clash(x,v,4)),v];if(v!='七对子'&&w.tk.includes(v)&&w.han<5&&w.fu==25){w.han=0;w.fu=30}}};
+  w.tk=l.includes(v)?l.filter(x=>x!=v):[...l.filter(x=>!clash(x,v,4)),v];if(v!='七对子'&&w.tk.includes(v)&&w.han<5&&w.fu==25){w.han=0;w.fu=30}if(tkBad(w,w.han,w.fu))w.han=0}};
 const tkOut=(g,w)=>{const{tk,...r}=w;if(!g.task||w.yaku?.some(y=>!isYm(y)))return r;const l=tkOf(w,g.task).filter(t=>!w.open||YK[yIx(t)][2]);return l.length?{...r,tk:l}:r};
 const tkSay=(g,R,e,brief)=>!e?'没分出胜负就收了，算平手':e.s<0?'两边同时够了条件，平手':e.why=='clear'?`${brief?'':duo(g,e.s)+' '}五个任务全过`:`${e.lo.map(i=>nm(g.seats[i])).join('、')} 没点了${brief?'':`，${duo(g,e.s)} 赢`}`;
 function vTask(g){const R=replay(g),h=R.h,e=tkEnd(g,R),W=e&&e.s>=0?e.s:-1,rv=revealing(g),s=W<0?0:W,D=j=>200+(3-j)*330,mk=i=>W<0?'平':i%2==W?'胜':'负',o=[...g.seats.keys()].sort((a,b)=>(a%2!=s)-(b%2!=s)||g.final[b]-g.final[a]),B=big1(g,h);
