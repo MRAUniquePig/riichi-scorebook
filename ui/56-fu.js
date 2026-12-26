@@ -16,9 +16,9 @@ function fcDraw(){
   d.innerHTML=`<div class="fcd"><div class="h"><h2>数符</h2><span class="dim sm">${[w?`${esc(nm(lg().seats[w.p]))} ${ts?'自摸':'荣和'}`:'',ts?'':'刚荣和凑成的刻子算碰'].filter(Boolean).join('，')}</span></div>
   <div class="wrap fct">${chip('fc','o,0','门清',o===false,lk!=null&&o||forced?'disabled':'')}${chip('fc','o,1','有副露',o===true,lk===false?'disabled':'')}${w?'':`<i></i>${chip('fc','ts,0','荣和',!ts)}${chip('fc','ts,1','自摸',ts)}`}</div>
   <table class="ks fck"><thead><tr><th>有几组，点几下</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${FKP.map((t,i)=>`<tr><td>${t}</td>${cell(i*2)}${cell(i*2+1)}</tr>`).join('')}</tbody></table>
-  <div class="fcr"><span>雀头</span><div class="wrap">${chip('fc','pr,2','役牌 +2',pr==2)}${chip('fc','pr,4','又是场风又是自风 +4',pr==4)}</div></div>
+  <div class="fcr"><span>雀头</span><div class="wrap">${chip('fc','pr,2','役牌 +2',pr==2)}${chip('fc','pr,4','场风兼自风 +4',pr==4)}</div></div>
   <div class="fcr"><span>听牌</span><div class="wrap">${chip('fc','wt,1','嵌张、边张、单骑 +2',!!wt)}</div></div>
-  <div class="fcf"><p>${R.ask?'先选门清还是有副露':`<small>${bad?bad+'。':''}${R.l.map(([t,x])=>`${t} ${x}`).join(' + ')}${R.l.length>1?` = ${R.n}`:''}</small><b class="n">${R.f}</b>符`}</p><div class="row">${w?`<button class="go" data-a="fcg" ${R.ask||bad?'disabled':''}>${R.ask?'用这个符数':`用 ${R.f}符`}</button>`:''}<button data-a="fc" data-v="z,0" ${N+pr+(wt?1:0)?'':'disabled'}>清零</button><button data-a="dx">${w?'取消':'关闭'}</button></div></div></div>`;
+  <div class="fcf"><p>${R.ask?'先选门清还是有副露':`<small>${bad?bad+'。':''}${R.l.map(([t,x],i)=>`${i?'+\u00a0':''}${t}\u00a0${x}`).join(' ')}${R.l.length>1?` =\u00a0${R.n}`:''}</small><b class="n">${R.f}</b>符`}</p><div class="row">${w?`<button class="go" data-a="fcg" ${R.ask||bad?'disabled':''}>${R.ask?'用这个符数':`用 ${R.f}符`}</button>`:''}<button data-a="fc" data-v="z,0" ${N+pr+(wt?1:0)?'':'disabled'}>清零</button><button data-a="dx">${w?'取消':'关闭'}</button></div></div></div>`;
   if(at)d.querySelector(`[data-v="${at}"]`)?.focus()}
 const CA={
   // v 是 p：从“番符”页打开，自己选荣和还是自摸

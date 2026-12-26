@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="67e2888121">
+<meta name="ver" content="c25bb132ea">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-67e2888121').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-c25bb132ea').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -448,6 +448,7 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .olh{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.olh b{font-size:20px}.olh span{color:var(--dim)}.olb{padding:12px 14px;border-radius:12px;background:var(--up)}.olb ul{display:grid;gap:8px;margin-top:8px}.olb li{display:grid;font-size:14px}.olb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}.olb em{font-style:normal;color:var(--neg)}
 .oll{display:grid}.oll li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.oll li>span{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.oll i{display:grid;font-style:normal;text-align:center;min-width:0;line-height:1.35}.oll em{font-style:normal;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oll b{font-size:17px}.oll small{color:var(--dim);font-size:12px}
 .olf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hd+.lob{padding-top:14px}
 .pp{display:inline-flex;gap:3px;vertical-align:-1px}.pp i{width:9px;height:13px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff5c;background:#1a212c40}.pp .ok{background:linear-gradient(#fffdf7 72%,#d9492a 0);box-shadow:0 1px 2px #14192380}
 .seat.on .pp i:not(.ok){box-shadow:inset 0 0 0 1px #1c243466;background:none}
 .sub .pp+.n{margin-left:8px}@media(max-width:999px){.sub .pp:has(+.n){gap:2px}.sub .pp:has(+.n) i{width:6px;height:11px}.sub .pp+.n{margin-left:5px}}
@@ -515,7 +516,7 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .eg{--w:22px;padding-block:4px}.eg>*+*{margin-top:8px}.eg td{padding:6px 5px;font-size:18px}.eg td:first-child{width:30px}.eg td.sm{font:600 14px/1.4 var(--num);-webkit-text-stroke:0}.eg td span:not(.tl){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:13px;-webkit-text-stroke:0}.eg tr:first-child{border:0}.eg td:last-child{font-size:21px}
 [data-chart] svg:focus:not(:focus-visible){outline:0}[data-chart] .nu{font:600 14px/1 var(--num);font-variant-numeric:tabular-nums;font-size-adjust:ch-width .509}
 .fcd{display:grid;gap:12px}.fcd .h{gap:12px}.fcd .h span{text-align:end}.fcd .fct i{flex:1}
-.fck th,.fck td{padding:4px 3px}.fck th{font-size:13px;color:var(--dim)}.fck th:not(:first-child),.fck td:not(:first-child){text-align:center;width:92px}.fck td{border:0}.fck td:first-child{gap:10px;min-height:52px;white-space:nowrap;padding-left:0}
+.fck th,.fck td{padding:4px 3px}.fck th{white-space:nowrap;letter-spacing:-.02em;font-size:13px;color:var(--dim)}.fck th:not(:first-child),.fck td:not(:first-child){text-align:center;width:92px}.fck td{border:0}.fck td:first-child{gap:10px;min-height:52px;white-space:nowrap;padding-left:0}
 #dlg .fck button{width:100%;min-height:44px;padding:4px 2px;font:600 19px/1 var(--num);white-space:nowrap}#dlg .fck button small{font:400 13px/1 "PingFang SC",sans-serif}#dlg .fck button:disabled{opacity:.35}
 .fcr{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;gap:8px}.fcr>span{font-size:14px;color:var(--dim)}.fcr button{padding-inline:12px}
 .fcf{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.fcf p{min-height:58px;display:flex;align-items:center;gap:4px}.fcf p small{flex:1;color:var(--dim);line-height:19px}.fcf p .n{font-size:36px;line-height:1.1}.fcf .row{margin-top:6px;flex-wrap:nowrap}.fcf .go{flex:1}
@@ -824,15 +825,16 @@ function gameIO(b,io,names,g){
     else if(q.type=='chombo'){q.p=io.p(r?.p,2);const l=opt(r?.ri0,v=>list(v,2));if(l)q.ri0=l}
     else{q.d=[...Array(n)].map((_,i)=>hun(r?.d[i]));const t=opt(r?.to,v=>({k:u(v?.k),honba:u(v?.honba),sticks:u(v?.sticks)}));if(t)q.to=t}
     return q});
+  const e=io.end((g?.ns?1:0)|(g?.nt?2:0));if(e&1)o.ns=true;if(e&2)o.nt=true;
   return{p:P,g:o}}
 function gameOut(s){
   const a=[...s].map(c=>A64.indexOf(c)),b=a.slice(2);if(a.includes(-1)||a.length<9||a[0]*64+a[1]!=sum12(b))throw Error('链接不完整');let i=0;
   const bit=()=>{if(i>=b.length*6)throw Error('链接不完整');const x=b[Math.floor(i/6)]>>(5-i%6)&1;i++;return x},p=(_,n)=>{let x=0;while(n--)x=x*2+bit();return x},u=()=>{let x=0,m=1,k;do{k=bit();x+=p(0,4)*m;m*=16}while(k&&m<2**60);return x};
-  const o=gameIO(b,{p,u});delete o.g.v;return o}
+  const end=()=>b.length*6-i>2&&bit()?p(0,2):0,o=gameIO(b,{p,u,end});delete o.g.v;return o}
 const tidy=x=>Array.isArray(x)?x.map(tidy):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,tidy(x[k])]).filter(([,v])=>v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))):x;
 function gameIn(names,g){
   try{const b=[],p=(v,n)=>{if(!(Number.isInteger(v)&&v>=0&&v<2**n))throw 0;for(let i=n-1;i>=0;i--)b.push(Math.floor(v/2**i)%2);return v},u=v=>{if(!(Number.isSafeInteger(v)&&v>=0))throw 0;let x=v;do{const q=x%16;x=Math.floor(x/16);p(x?1:0,1);p(q,4)}while(x);return v};
-    gameIO(b,{p,u},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
+    gameIO(b,{p,u,end:v=>v?(p(1,1),p(v,2)):0},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
     const h=sum12(a),s=[h>>6,h&63,...a].map(x=>A64[x]).join(''),o=gameOut(s),{status,ri,...q}=g;
     return JSON.stringify(tidy(o))==JSON.stringify(tidy({p:names,g:{...q,seats:q.seats.map((_,i)=>i)}}))?s:null}catch{return null}}
 const QRV=[,[7,19],[10,34],[15,55],[20,80],[26,108],[18,68,68],[20,78,78],[24,97,97],[30,116,116],[18,68,68,69,69],[20,81,81,81,81],[24,92,92,93,93],[26,107,107,107,107],[30,115,115,115,116],[22,87,87,87,87,87,88]];
@@ -1635,9 +1637,9 @@ function fcDraw(){
   d.innerHTML=`<div class="fcd"><div class="h"><h2>数符</h2><span class="dim sm">${[w?`${esc(nm(lg().seats[w.p]))} ${ts?'自摸':'荣和'}`:'',ts?'':'刚荣和凑成的刻子算碰'].filter(Boolean).join('，')}</span></div>
   <div class="wrap fct">${chip('fc','o,0','门清',o===false,lk!=null&&o||forced?'disabled':'')}${chip('fc','o,1','有副露',o===true,lk===false?'disabled':'')}${w?'':`<i></i>${chip('fc','ts,0','荣和',!ts)}${chip('fc','ts,1','自摸',ts)}`}</div>
   <table class="ks fck"><thead><tr><th>有几组，点几下</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${FKP.map((t,i)=>`<tr><td>${t}</td>${cell(i*2)}${cell(i*2+1)}</tr>`).join('')}</tbody></table>
-  <div class="fcr"><span>雀头</span><div class="wrap">${chip('fc','pr,2','役牌 +2',pr==2)}${chip('fc','pr,4','又是场风又是自风 +4',pr==4)}</div></div>
+  <div class="fcr"><span>雀头</span><div class="wrap">${chip('fc','pr,2','役牌 +2',pr==2)}${chip('fc','pr,4','场风兼自风 +4',pr==4)}</div></div>
   <div class="fcr"><span>听牌</span><div class="wrap">${chip('fc','wt,1','嵌张、边张、单骑 +2',!!wt)}</div></div>
-  <div class="fcf"><p>${R.ask?'先选门清还是有副露':`<small>${bad?bad+'。':''}${R.l.map(([t,x])=>`${t} ${x}`).join(' + ')}${R.l.length>1?` = ${R.n}`:''}</small><b class="n">${R.f}</b>符`}</p><div class="row">${w?`<button class="go" data-a="fcg" ${R.ask||bad?'disabled':''}>${R.ask?'用这个符数':`用 ${R.f}符`}</button>`:''}<button data-a="fc" data-v="z,0" ${N+pr+(wt?1:0)?'':'disabled'}>清零</button><button data-a="dx">${w?'取消':'关闭'}</button></div></div></div>`;
+  <div class="fcf"><p>${R.ask?'先选门清还是有副露':`<small>${bad?bad+'。':''}${R.l.map(([t,x],i)=>`${i?'+\u00a0':''}${t}\u00a0${x}`).join(' ')}${R.l.length>1?` =\u00a0${R.n}`:''}</small><b class="n">${R.f}</b>符`}</p><div class="row">${w?`<button class="go" data-a="fcg" ${R.ask||bad?'disabled':''}>${R.ask?'用这个符数':`用 ${R.f}符`}</button>`:''}<button data-a="fc" data-v="z,0" ${N+pr+(wt?1:0)?'':'disabled'}>清零</button><button data-a="dx">${w?'取消':'关闭'}</button></div></div></div>`;
   if(at)d.querySelector(`[data-v="${at}"]`)?.focus()}
 const CA={
   fco:v=>{const w=v?null:curW(),ts=w?S.hand.type=='tsumo':fc&&!fc.w?fc.ts:false;if(!v&&!w)return;

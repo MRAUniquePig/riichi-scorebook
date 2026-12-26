@@ -236,16 +236,18 @@ function gameIO(b,io,names,g){
     else if(q.type=='chombo'){q.p=io.p(r?.p,2);const l=opt(r?.ri0,v=>list(v,2));if(l)q.ri0=l}
     else{q.d=[...Array(n)].map((_,i)=>hun(r?.d[i]));const t=opt(r?.to,v=>({k:u(v?.k),honba:u(v?.honba),sticks:u(v?.sticks)}));if(t)q.to=t}
     return q});
+  // 最后可能还有两个标记：不知道座位、不知道时刻（贴进来的旧账）。没有就什么都不写，以前的链接也没有
+  const e=io.end((g?.ns?1:0)|(g?.nt?2:0));if(e&1)o.ns=true;if(e&2)o.nt=true;
   return{p:P,g:o}}
 function gameOut(s){
   const a=[...s].map(c=>A64.indexOf(c)),b=a.slice(2);if(a.includes(-1)||a.length<9||a[0]*64+a[1]!=sum12(b))throw Error('链接不完整');let i=0;
   const bit=()=>{if(i>=b.length*6)throw Error('链接不完整');const x=b[Math.floor(i/6)]>>(5-i%6)&1;i++;return x},p=(_,n)=>{let x=0;while(n--)x=x*2+bit();return x},u=()=>{let x=0,m=1,k;do{k=bit();x+=p(0,4)*m;m*=16}while(k&&m<2**60);return x};
-  const o=gameIO(b,{p,u});delete o.g.v;return o}
+  const end=()=>b.length*6-i>2&&bit()?p(0,2):0,o=gameIO(b,{p,u,end});delete o.g.v;return o}
 // 不在乎先后、空的和没有的算一样，用来核对写进去的和读出来的
 const tidy=x=>Array.isArray(x)?x.map(tidy):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,tidy(x[k])]).filter(([,v])=>v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))):x;
 function gameIn(names,g){
   try{const b=[],p=(v,n)=>{if(!(Number.isInteger(v)&&v>=0&&v<2**n))throw 0;for(let i=n-1;i>=0;i--)b.push(Math.floor(v/2**i)%2);return v},u=v=>{if(!(Number.isSafeInteger(v)&&v>=0))throw 0;let x=v;do{const q=x%16;x=Math.floor(x/16);p(x?1:0,1);p(q,4)}while(x);return v};
-    gameIO(b,{p,u},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
+    gameIO(b,{p,u,end:v=>v?(p(1,1),p(v,2)):0},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
     const h=sum12(a),s=[h>>6,h&63,...a].map(x=>A64[x]).join(''),o=gameOut(s),{status,ri,...q}=g;
     return JSON.stringify(tidy(o))==JSON.stringify(tidy({p:names,g:{...q,seats:q.seats.map((_,i)=>i)}}))?s:null}catch{return null}}
 /* 二维码：字节模式、L 级纠错、版本 1–15（最长 520 字节，够放一场的链接）。返回 0/1 方阵，太长返回 null */
