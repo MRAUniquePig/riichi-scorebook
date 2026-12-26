@@ -1,7 +1,7 @@
 /* ---------- 渲染与事件 ---------- */
 // 换页重画之前先记下上一页滚到哪了
 let rv0,ry0=0;
-function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view(),root=document.documentElement,y0=scrollY,hold=v==rv0?[band,app].map(e=>[e,e.offsetHeight]):[];if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
+function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view(),y0=scrollY,hold=v==rv0?[band,app].map(e=>[e,e.offsetHeight]):[];if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
   for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku|words)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&(v.startsWith('rules-')||v=='old'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}
@@ -13,10 +13,10 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
   let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='words'?vWords():v=='old'?vOld():v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
   catch(e){dOff=true;[b,m]=lost('这里打不开','战绩都还在，没有改动。先下载一份备份，再刷新试试','rules-b','去备份');setTimeout(()=>{throw e})}
   document.body.classList.toggle('bare',!m&&!err); // Safari 不会随内容重算 :has(:empty)，由这里说
-  // 卡片是查询容器，内容一换，Safari 头一遍排版当它们是空的，页面变矮，滚动位置就被截短。先按原来的高度撑着，画完再放开。走势图是后画的，也别让浏览器拿它去补滚动位置
-  for(const[e,y]of hold)e.style.minHeight=y+'px';if(hold[0])root.style.overflowAnchor='none';
+  // 卡片是查询容器，内容一换，Safari 头一遍排版当它们是空的，页面变矮，滚动位置就被截短。先按原来的高度撑着，画完再放开（浏览器自己的滚动补偿在样式里关了，走势图是后画的，它会补错）
+  for(const[e,y]of hold)e.style.minHeight=y+'px';
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();
-  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>root.style.overflowAnchor='')}
+  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
   // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
   if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   dSave();fx?.();awake(!!g&&!S.form);hSync()}
