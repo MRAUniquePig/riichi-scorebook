@@ -64,6 +64,8 @@ const view=()=>(location.hash.slice(1)||'play');
 // 打不开、找不到的页面：说清楚原因，给一个回去的按钮
 const lost=(h,p,v,t)=>[`<div class="hd lost"><div><h2>${h}</h2><p>${p}</p></div><div class="fan" aria-hidden="true">${BK+BK+BK}</div></div>`,`<section class="card"><button class="go" data-a="go" data-v="${v}">${t}</button></section>`];
 
+// 上一笔还在路上：等它存完再做，最多四秒
+const idle=async()=>{for(let i=0;busy&&i<100;i++)await new Promise(r=>setTimeout(r,40))};
 async function save(path,data,msg){
   if(!db){toast(NET?'还没连上记分服务，请稍等':'还没连上共享数据，请确认已登录 claude.ai');return false}
   if(busy){toast('上一步还在保存，请稍等');return false}busy=true;

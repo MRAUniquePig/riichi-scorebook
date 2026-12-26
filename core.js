@@ -182,16 +182,16 @@ function drawNeed(g,st,ri,p,aim,ok){
   const but=A.filter(j=>j!=p&&!(k=='aim'&&j==aim)&&!(k=='alone'&&lone==n-1)&&all(T=>T.length==n-1&&!T.includes(j)));
   return k||but.length?{k,but}:null;
 }
-function stats(gs){ // gs: 按时间升序的已完成对局
+function stats(gs){ // gs: 按时间升序的已完成对局。opp 里 g、gp 是对方放铳给我的次数和点数，l、lp 反过来
   const P=Object.create(null),get=id=>P[id]??={id,n:0,pt:0,r:[0,0,0,0],rs:0,hi:-1e9,lo:1e9,bust:0,ranks:[],cum:[0],opp:Object.create(null),seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),yk:Object.create(null),hands:0,win:0,ts:0,deal:0,ri:0,riw:0,wp:0,dp:0,draws:0,ten:0,ykm:0,best:0};
   for(const g of gs){const s=settle(g.final,g.rule);
     g.seats.forEach((id,i)=>{const p=get(id),q=p.seat[i];p.m=g.mode;p.n++;p.pt=r01(p.pt+s.pt[i]);p.cum.push(p.pt);p.r[s.rank[i]-1]++;p.rs+=s.rank[i];p.ranks.push(s.rank[i]);p.hi=Math.max(p.hi,g.final[i]);p.lo=Math.min(p.lo,g.final[i]);if(g.final[i]<0)p.bust++;
       q.n++;q.rs+=s.rank[i];q.pt+=s.pt[i];
-      g.seats.forEach((q,j)=>{if(j!=i){const o=p.opp[q]??={n:0,up:0,d:0};o.n++;if(s.rank[i]<s.rank[j])o.up++;o.d+=s.pt[i]-s.pt[j]}})});
+      g.seats.forEach((q,j)=>{if(j!=i){const o=p.opp[q]??={n:0,up:0,d:0,g:0,gp:0,l:0,lp:0};o.n++;if(s.rank[i]<s.rank[j])o.up++;o.d+=s.pt[i]-s.pt[j]}})});
     for(const{r,wins}of replay(g).h){if(r.type=='adj'||r.type=='chombo')continue;
       g.seats.forEach((id,i)=>{const p=get(id),x=(r.riichi||[]).includes(i);p.hands++;if(x){p.ri++;if(wins.some(w=>w.p==i))p.riw++}if(r.type=='draw'){p.draws++;if((r.tenpai||[]).includes(i))p.ten++}});
       for(const w of wins){const p=get(g.seats[w.p]);p.win++;p.wp+=w.pts;p.best=Math.max(p.best,w.pts);if(r.type=='tsumo')p.ts++;if(w.han>=13)p.ykm++;for(const y of w.w.yaku||[])p.yk[y]=(p.yk[y]||0)+1}
-      if(r.type=='ron'){const p=get(g.seats[r.loser]);p.deal++;p.dp+=wins.reduce((a,w)=>a+w.lost,0)}}}
+      if(r.type=='ron'){const f=g.seats[r.loser],p=get(f);p.deal++;p.dp+=wins.reduce((a,w)=>a+w.lost,0);for(const w of wins){const i=g.seats[w.p],a=get(i).opp[f],b=p.opp[i];a.g++;a.gp+=w.lost;b.l++;b.lp+=w.lost}}}}
   return Object.values(P);
 }
 /* 之最：每项记下数值、雀士和对局 */

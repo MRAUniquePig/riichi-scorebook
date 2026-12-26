@@ -35,8 +35,9 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 .eg{background:var(--up);border-radius:14px;padding:14px}main .card>.go{width:100%}
 /* 单场：手机上几个小操作排成一条 */
 @media(max-width:999px){.acts{padding-inline:0}.acts>span{width:100%;justify-content:space-around;background:var(--bg);border-radius:14px;padding:2px 6px;gap:0}.acts>span>.tx{padding-inline:8px;font-size:15px}.acts>span:has(>.ln){background:none}}
-/* 雀士页：宽屏上两列各排各的，手机上还是打法、攻守、走势的顺序 */
-@media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
+/* 雀士页：宽屏上两列各排各的，手机上还是打法、攻守、走势的顺序；常和的役手机上只列八个 */
+@media(max-width:999px){.pc .yk li:nth-child(n+9){display:none}}
+@media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:first-child>:nth-child(4){order:6}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
 .one{max-width:640px;width:100%;margin-inline:auto}
 /* 平板上的数字键盘：居中一块，不铺满整屏 */
 @media(min-width:700px){.pad{inset-inline:calc(50% - 328px);padding-inline:20px}.is-form.pdo #fm{inset-inline:calc(50% - 328px);border-radius:24px 24px 0 0;padding:14px 24px 6px;box-shadow:0 -1px 0 var(--line),0 -14px 30px light-dark(#1a212c24,#0008)}}

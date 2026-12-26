@@ -13,7 +13,7 @@ os.makedirs('dist/t',exist_ok=True);open('dist/index.html','w').write(h)
 shutil.copy('server.mjs','dist/')
 i=h.index('</script>',h.index('<script id="core">'))+9
 open('dist/t/index.html','w').write(h[:i]+r('test/mock.html')+f'<script src="seed.js?{time.time()}"></script>'+h[i:])
-for f in('test/seed.js','test/sweep.html'):shutil.copy(f,'dist/t/')
+for f in('test/seed.js','test/sweep.html'):open('dist/t/'+f[5:],'w').write(r(f).replace('@@KAI@@',r('web/fonts.txt').strip()))
 js=[m for m in re.findall(r'<script(?: id="core")?>(.*?)</script>',h,re.S)];open('dist/check.js','w').write('\n'.join(js));subprocess.run(['node','--check','dist/check.js'],check=True)
 subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test/yaku.js'],check=True);print(len(h.encode()),'字节')
 # GitHub Pages 版：多了图标、离线和演示数据

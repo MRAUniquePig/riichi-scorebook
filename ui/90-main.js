@@ -83,13 +83,13 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
   sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0){setTimeout(()=>$('.winds')?.getBoundingClientRect().top<0&&scrollTo({top:0,behavior:noMove()?'auto':'smooth'}));return swapIn=v}const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
-  // 一次写几个人：顿号、逗号隔开；用空格隔开的要有三段以上、多半是汉字假名才拆，免得拆开英文名。名单里有的直接坐下
+  // 一次写几个人：顿号、逗号隔开；用空格隔开的要有三段以上、多半是汉字假名才拆，免得拆开英文名。名单里有的直接上桌
   addp:async()=>{const l=names(S.nw),play=view()=='play'&&!S.form,on=id=>S.seats.slice(0,S.mode).includes(id),room=()=>[...Array(S.mode)].some((_,i)=>!S.seats[i]);let hit=0,out=0,dup='';
     if(!l.length)return toast('先写名字');if(l.some(n=>n.length>16))return toast('名字最多 16 个字');
     for(const n of l){let p=players.find(p=>p.name==n);if(p&&(!play||on(p.id))){dup=p;continue}
       if(p?.off)await A.off(p.id);else if(!p){p={id:uid(),name:n};if(!await save('players/'+p.id,{name:n,ts:Date.now()+hit}))return;if(!players.some(q=>q.id==p.id))players.push(p)}
       hit++;if(room()||play&&l.length==1)A.sit(p.id);else if(play)out++}
-    if(!hit)return toast(l.length>1?play?'这几位都已经坐下了':'这些名字都已经有了':play&&dup&&on(dup.id)?dup.name+' 已经坐下了':'已经有这个名字了');S.nw='';if(out)toast(`坐满了，另外 ${out} 个人在下面的名单里`)},
+    if(!hit)return toast(l.length>1?play?'这几位都已经上桌了':'这些名字都已经有了':play&&dup&&on(dup.id)?dup.name+' 已经上桌了':'已经有这个名字了');S.nw='';if(out)toast(`坐满了，另外 ${out} 个人在下面的名单里`)},
   shuf:()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=[...s];for(let i=s.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}S.seats=s;flip=o},
   // 同样几位还有一桌没打完：多半是想接着打，先问一句
   start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
@@ -137,10 +137,10 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
     if(!x&&S.hand)delete S.hand.sent;
     if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
-  undo:async v=>{const g=lg(),n=g?.rounds?.length;if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
+  undo:async v=>{const w=busy;await idle();const g=lg(),n=g?.rounds?.length||0;if(n<+v)return w||toast('这一局已经撤销了');if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...((l.type=='chombo'?l.ri0:l.riichi)||[])]}});
     if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l,s:g.seats+''}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`,['redo','恢复',''],8000)}},
-  redo:async()=>{const g=lg(),q=g&&un(g);if(!q)return;hush=true;const x=await save('games/'+g.id,()=>{const c=lg();return!c||un(c)!=q?null:{...strip(c),rounds:[...(c.rounds||[]),q.r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.filter(o=>o!=q));S.hand=null;syncRi()}},
+  redo:async()=>{await idle();const g=lg(),q=g&&un(g);if(!q)return;hush=true;const x=await save('games/'+g.id,()=>{const c=lg();return!c||un(c)!=q?null:{...strip(c),rounds:[...(c.rounds||[]),q.r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.filter(o=>o!=q));S.hand=null;syncRi()}},
   finish:()=>{const g=lg();if(g.task)return tkFin();const sc=endSc(g);S.form={kind:'finish',id:g.id,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:sc.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};scrollTo(0,0)},
   quick:()=>{const n=S.mode;S.form={kind:'new',mode:n,len:S.len,rule:rule(n),seats:[...Array(n)].map((_,i)=>S.seats[i]||''),sc:Array(n).fill(''),date:'',note:''};scrollTo(0,0)},
   edit:v=>{const g=games.find(g=>g.id==v);S.form={kind:'edit',id:v,sig:sig(g),wh:whole(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:g.final.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};location.hash='play'},

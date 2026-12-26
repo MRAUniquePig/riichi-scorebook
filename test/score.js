@@ -65,7 +65,8 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd=[];const x=m=>Math.floor(Math.random()*m);
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];
  const r={type:t,w:t=='tsumo'?[ws[0]]:ws,loser:l,p:l,riichi:ri,tenpai:ri,nagashi:x(5)?[]:[l]};rd.push(r);st=apply(st,r,n,ru).st;a.equal(st.sc.reduce((a,b)=>a+b)+st.sticks*1000,ru.start*n)}
- const f=[...st.sc];f[settle(f,ru).order[0]]+=st.sticks*1000;const pt=settle(f,ru).pt.reduce((a,b)=>a+b);a(Math.abs(pt)<.31,pt+'');stats([{mode:n,rule:ru,seats:['a','b','c','d'].slice(0,n),final:f,rounds:rd}])}
+ const f=[...st.sc];f[settle(f,ru).order[0]]+=st.sticks*1000;const pt=settle(f,ru).pt.reduce((a,b)=>a+b);a(Math.abs(pt)<.31,pt+'');
+  const S=stats([{mode:n,rule:ru,seats:['a','b','c','d'].slice(0,n),final:f,rounds:rd}]),su=(p,k)=>Object.values(p.opp).reduce((a,o)=>a+o[k],0);for(const p of S){eq(su(p,'lp'),p.dp);eq(su(p,'g'),p.win-p.ts);for(const q of S)if(q!=p){eq(p.opp[q.id].gp,q.opp[p.id].lp);eq(p.opp[q.id].g,q.opp[p.id].l)}}}
 
 eq(yakuHan({yaku:['立直','平和','断幺九'],dora:1}),4);eq(yakuHan({yaku:['立直','平和','断幺九'],dora:4}),6);eq(yakuHan({yaku:['混一色','中'],open:true}),3);eq(yakuHan({yaku:['清一色','断幺九'],open:false,dora:3}),8);
 eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','字一色']}),26);eq(yakuHan({yaku:['立直'],dora:20}),13);eq(yakuHan({dora:3}),0);eq(yakuHan({yaku:['断幺九'],dora:9}),8);
