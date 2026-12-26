@@ -1,5 +1,5 @@
 /* ---------- 放到主屏幕：战绩存在浏览器里，放到主屏幕才不容易被清掉 ---------- */
-const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(!/Android/.test(UA)&&navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
   // 认得出名字的几个 App；另外 iPhone 上不带 Safari 字样的、安卓上带 wv 的，也都是 App 里的网页
   INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram|; wv\)/i.test(UA)||IOS&&!navigator.standalone&&!/Safari\//.test(UA); // 从主屏幕打开的也不带 Safari 字样，那不算
 const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;

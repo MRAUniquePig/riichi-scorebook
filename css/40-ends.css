@@ -95,3 +95,5 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .set>*+*{margin-top:14px}.set>h2+p{margin-top:4px}.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.sts span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim);margin-bottom:6px;--w:20px}.sts select{width:100%}.set .fr>select{max-width:13em}.set #fm{min-height:3.2em;font-size:15px}.set #fm .nb{display:inline-block}#setby{background:var(--up);border-radius:14px;padding:12px 14px}#setby p{font-size:15px;margin-bottom:8px}
 .set .two small{display:block;font-size:13px;font-weight:400;line-height:1.3;opacity:.92}
 .mgq{flex:1 1 100%;font-size:15px}
+/* 1024 宽的窗口再去掉滚动条：成绩表、大点数各收一点 */
+@media(min-width:1000px) and (max-width:1060px){.day thead th:first-child{width:112px}.end .hero .t{font-size:90px}}

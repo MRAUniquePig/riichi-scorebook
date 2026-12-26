@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="19d372250b">
+<meta name="ver" content="8016390d4f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
@@ -17,7 +17,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-19d372250b').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-8016390d4f').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -426,6 +426,7 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .set>*+*{margin-top:14px}.set>h2+p{margin-top:4px}.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.sts span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim);margin-bottom:6px;--w:20px}.sts select{width:100%}.set .fr>select{max-width:13em}.set #fm{min-height:3.2em;font-size:15px}.set #fm .nb{display:inline-block}#setby{background:var(--up);border-radius:14px;padding:12px 14px}#setby p{font-size:15px;margin-bottom:8px}
 .set .two small{display:block;font-size:13px;font-weight:400;line-height:1.3;opacity:.92}
 .mgq{flex:1 1 100%;font-size:15px}
+@media(min-width:1000px) and (max-width:1060px){.day thead th:first-child{width:112px}.end .hero .t{font-size:90px}}
 .pp{display:inline-flex;gap:3px;vertical-align:-1px}.pp i{width:9px;height:13px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff5c;background:#1a212c40}.pp .ok{background:linear-gradient(#fffdf7 72%,#d9492a 0);box-shadow:0 1px 2px #14192380}
 .seat.on .pp i:not(.ok){box-shadow:inset 0 0 0 1px #1c243466;background:none}
 .sub .pp+.n{margin-left:8px}@media(max-width:999px){.sub .pp:has(+.n){gap:2px}.sub .pp:has(+.n) i{width:6px;height:11px}.sub .pp+.n{margin-left:5px}}
@@ -937,7 +938,7 @@ function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return[
   return[`<div class="hd"><div><h2>朋友发来 ${gs.length} 场</h2><p>${d.length<2?d[0]:d[0].split(' ')[0]+'到'+d.at(-1).split(' ')[0]}</p></div><div class="fan" aria-hidden="true">${T('P')+T('F')+T('C')}</div></div>`,
     `<div class="acts">${no?`<button class="go" data-a="keep">${no<gs.length?`存进另外 ${no} 场`:'存进我的战绩本'}</button>`:'<a class="ln" href="#log">这几场都在我的战绩本里</a>'}${gs.some(g=>!g.task)?'<button data-a="shotgs">生成战绩图</button>':''}<span>${x('<a class="ln" href="#play">自己也记一本</a></span>')}</div><section class="card">${x(sheet(gs))}<p class="dim sm">点一张牌，看那一场的走势和逐局经过。</p></section>`]}
 const keepGuest=async id=>{const gs=id?guest.gs.filter(g=>g.id==id):guest.gs,p=guest.pl.filter(p=>gs.some(g=>g.seats.includes(p.id))),m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:gs.map(g=>({...g,seats:g.seats.map(s=>m[p.findIndex(q=>q.id==s)].id)}))}),'已存进战绩本')&&!INAPP)location.hash=gs.length>1?'log':'g-'+gs[0].id};
-const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(!/Android/.test(UA)&&navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
   INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram|; wv\)/i.test(UA)||IOS&&!navigator.standalone&&!/Safari\//.test(UA);
 const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 let canAdd=null;
@@ -1788,7 +1789,8 @@ const rows=()=>done().flatMap(g=>{if(g.task){const q=tkR(g);return g.seats.map((
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump'].includes(a))render();
   if(a=='addp'&&!S.nw&&[...Array(S.mode)].some((_,i)=>!S.seats[i]))$('#nw')?.focus()});
 document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.target.files?.[0];if(!f)return;if(f.size>5e7){e.target.value='';return toast('这个文件太大，不是战绩本的备份')}const t=await f.text().catch(()=>'');e.target.value='';await restore(t);render()});
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')A.addp().then(render);else if(/^sc\d$/.test(t.id))($('#sc'+(+t.id[2]+1))||$('#fsave'))?.focus()});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))$('#nw')?.blur()});
+  else if(/^sc\d$/.test(t.id))($('#sc'+(+t.id[2]+1))||$('#fsave'))?.focus()});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.dataset.i,v=t.value;if(!k)return;
   if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date')S.form.date=v;else if(k=='note')S.form.note=v;
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
