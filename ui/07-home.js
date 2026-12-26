@@ -9,7 +9,7 @@ addEventListener('beforeinstallprompt',e=>{if(!LS)return;e.preventDefault();canA
 addEventListener('appinstalled',()=>{canAdd=null;if(players&&games)soft()});
 const tipOff=()=>{try{return!!localStorage.getItem(LK+'~tip')}catch{return true}};
 const SHR='<svg class="shr" viewBox="0 0 20 24" role="img" aria-label="分享"><path d="M6 9H3v13h14V9h-3M10 15V2M5.8 6 10 1.8 14.2 6"/></svg>';
-const HOW=()=>IOS?`<ol class="hst"><li>在 Safari 里点分享 ${SHR}，新系统先点“…”</li><li>往下找到“添加到主屏幕”</li></ol>`:'';
+const HOW=()=>IOS?`<ol class="hst"><li><span>在 Safari 里点分享 ${SHR}，<nobr>新系统先点“…”</nobr></span></li><li><span>往下找到“添加到主屏幕”</span></li></ol>`:'';
 // 开局页的提示。微信里打开的先请他换到浏览器；iPhone 说步骤；能直接安装的给按钮。x 是按钮
 function homeTip(){
   if(!LS||DEMO||homed())return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;

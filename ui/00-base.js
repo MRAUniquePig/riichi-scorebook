@@ -45,6 +45,7 @@ function netDb(){
 let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:''};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
+const demoLn=()=>LS&&!DEMO?'<p><a class="ln" href="?demo#rank">先看看记了一个月是什么样</a></p>':'';
 const pl=id=>players?.find(p=>p.id==id)||guest?.pl?.find(p=>p.id==id),nm=id=>pl(id)?.name||'已删除',preOf=(n,r)=>PRE[n].findIndex(p=>RK.every(k=>String(p[k]||'')==String(r[k]||''))),
   // 换成雀魂规则之前保存的设置没有 goal，不再沿用
   rule=n=>{const c=conf['r'+n],r=okRule(c,n)&&c.goal!=null?{...c}:defRule(n);return{...r,name:PRE[n][preOf(n,r)]?.name||'自定义'}};
@@ -53,7 +54,7 @@ const okGame=g=>(g.mode==3||g.mode==4)&&Array.isArray(g.seats)&&g.seats.length==
 const good=g=>{try{return okGame(g)}catch{return false}};
 const kind=g=>g.task?'任务麻将':(g.mode==4?'四麻':'三麻')+(g.len=='east'?'东风':'半庄');
 // 第二个参数是提示条上的按钮：[操作, 文字, 参数]
-let tt;const toast=(m,act,ms)=>{$('#toast').innerHTML=`<span>${esc(m)}</span>${act?`<button data-a="${act[0]}" data-v="${esc(act[2])}">${act[1]}</button>`:''}`;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',ms||(act?7000:3600))};
+let tt,tAt=0;const toast=(m,act,ms)=>{tAt=Date.now();$('#toast').innerHTML=`<span>${esc(m)}</span>${act?`<button data-a="${act[0]}" data-v="${esc(act[2])}">${act[1]}</button>`:''}`;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',ms||(act?7000:3600))};
 const chip=(a,v,t,on,x='')=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" ${x}>${t}</button>`;
 const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
 const seg=(...b)=>`<div class="seg">${b.join('')}</div>`;

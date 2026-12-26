@@ -190,18 +190,61 @@ function bests(gs){
   return{...R,ym:ym.reverse()};
 }
 
-/* 二维码：字节模式、L 级纠错、版本 1–5（最长 106 字节，够放一个链接）。返回 0/1 方阵 */
+/* 把一场压成一小段字，放进链接和二维码。按位写，一场十来局大约 200 个字。
+   役种、番、符、规则都按表里的位置存，所以 YK、HAN、FU、AB、PRE、TASK 只能往后加，不能改动已有的顺序（test/score.js 里有一条旧链接守着）。
+   写完马上读一遍，和原来的不一样就返回 null，由调用的地方改用别的写法 */
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',RTY=['ron','tsumo','draw','abort','chombo','adj'];
+const sum12=a=>a.reduce((h,x)=>(h*31+x+7)%4096,a.length%4096);
+// io：写和读走同一段描述，不会一边改了另一边忘了。写的时候 v 是要存的值，读的时候返回读到的值
+function gameIO(b,io,names,g){
+  const u=v=>io.u(v),B=v=>io.p(v?1:0,1),z=v=>{const x=u(v<0?-v*2-1:v*2);return x%2?-(x+1)/2:x/2},
+   str=v=>{const n=u(v?.length),l=[];for(let i=0;i<n;i++){const c=v?.charCodeAt(i),w=B(c>127);l.push(io.p(c,w?16:7))}return String.fromCharCode(...l)},
+   list=(v,w)=>{const n=io.p(v?.length,3);return[...Array(n)].map((_,i)=>io.p(v?.[i],w))},opt=(v,f)=>B(v!=null&&v!==''&&v!==false&&v!==0&&!(Array.isArray(v)&&!v.length))?f(v):undefined,
+   at=(T,v,w)=>{const m=2**w-1,i=T.indexOf(v),k=io.p(i<0?m:i,w);return k==m?u(v):T[k]},hun=v=>z(v/100)*100,sm=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
+  const o={v:io.p(0,3)};if(o.v)throw Error('新版本的链接');const n=o.mode=io.p(g?.mode-3,1)+3,P=[...Array(n)].map((_,i)=>str(names?.[i]));
+  o.id=str(g?.id);o.len=B(g?.len=='east')?'east':'south';o.ts=u(g?.ts);o.note=opt(g?.note,str)||'';
+  const ri=g?PRE[n].findIndex(p=>RK.concat('name').every(k=>sm(p[k],g.rule[k]))):0,rk=io.p(ri<0?7:ri,3),r=g?.rule;
+  o.rule=rk<7?{...PRE[n][rk],uma:[...PRE[n][rk].uma]}:{name:str(r?.name||''),start:hun(r?.start),ret:hun(r?.ret),uma:[...Array(n)].map((_,i)=>z(Math.round(r?.uma[i]*10))/10),tie:B(r?.tie=='split')?'split':'seat',kiri:!!B(r?.kiri),dbl:!!B(r?.dbl),...(B(r?.goal!=null)?{goal:hun(r?.goal)}:{})};
+  o.seats=[...Array(n).keys()];o.final=[...Array(n)].map((_,i)=>hun(g?.final[i]));const tk=opt(g?.task,v=>list(v?.map(t=>TASK.indexOf(t)),3));if(tk)o.task=tk.map(i=>TASK[i]);
+  const c=u(g?.rounds.length);if(c>200)throw Error('局数不对');
+  o.rounds=[...Array(c)].map((_,i)=>{const r=g?.rounds[i],q={type:RTY[io.p(RTY.indexOf(r?.type),3)]};q.riichi=opt(r?.riichi,v=>list(v,2))||[];q.note=opt(r?.note,str)||'';
+    const W=w=>{const x={p:io.p(w?.p,2),han:at(HAN.map(h=>h[0]),w?.han,4),fu:at(FU,w?.fu,4)};const yk=opt(w?.yaku,v=>{const l=io.p(v?.length,4);return[...Array(l)].map((_,i)=>YK[io.p(YK.findIndex(y=>y[0]==v?.[i]),6)][0])});if(yk)x.yaku=yk;
+      const d=opt(w?.dora,u);if(d)x.dora=d;if(B(w?.open))x.open=true;if(B(w?.pao!=null))x.pao=io.p(w?.pao,2);const t=opt(w?.tk,v=>list(v?.map?.(t=>TASK.indexOf(t)),3));if(t)x.tk=t.map(i=>TASK[i]);return x};
+    if(q.type=='ron'){q.w=[...Array(io.p(r?.w.length,2))].map((_,i)=>W(r?.w[i]));q.loser=io.p(r?.loser,2)}
+    else if(q.type=='tsumo')q.w=[W(r?.w[0])];
+    else if(q.type=='draw'){q.tenpai=list(r?.tenpai||[],2);q.nagashi=opt(r?.nagashi,v=>list(v,2))||[]}
+    else if(q.type=='abort'){const k=AB[4],w=opt(r?.why,v=>{const i=io.p(k.indexOf(v)<0?7:k.indexOf(v),3);return i==7?str(v):k[i]});if(w)q.why=w}
+    else if(q.type=='chombo'){q.p=io.p(r?.p,2);const l=opt(r?.ri0,v=>list(v,2));if(l)q.ri0=l}
+    else{q.d=[...Array(n)].map((_,i)=>hun(r?.d[i]));const t=opt(r?.to,v=>({k:u(v?.k),honba:u(v?.honba),sticks:u(v?.sticks)}));if(t)q.to=t}
+    return q});
+  return{p:P,g:o}}
+function gameOut(s){
+  const a=[...s].map(c=>A64.indexOf(c)),b=a.slice(2);if(a.includes(-1)||a.length<9||a[0]*64+a[1]!=sum12(b))throw Error('链接不完整');let i=0;
+  const bit=()=>{if(i>=b.length*6)throw Error('链接不完整');const x=b[Math.floor(i/6)]>>(5-i%6)&1;i++;return x},p=(_,n)=>{let x=0;while(n--)x=x*2+bit();return x},u=()=>{let x=0,m=1,k;do{k=bit();x+=p(0,4)*m;m*=16}while(k&&m<2**60);return x};
+  const o=gameIO(b,{p,u});delete o.g.v;return o}
+// 不在乎先后、空的和没有的算一样，用来核对写进去的和读出来的
+const tidy=x=>Array.isArray(x)?x.map(tidy):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,tidy(x[k])]).filter(([,v])=>v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))):x;
+function gameIn(names,g){
+  try{const b=[],p=(v,n)=>{if(!(Number.isInteger(v)&&v>=0&&v<2**n))throw 0;for(let i=n-1;i>=0;i--)b.push(Math.floor(v/2**i)%2);return v},u=v=>{if(!(Number.isSafeInteger(v)&&v>=0))throw 0;let x=v;do{const q=x%16;x=Math.floor(x/16);p(x?1:0,1);p(q,4)}while(x);return v};
+    gameIO(b,{p,u},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
+    const h=sum12(a),s=[h>>6,h&63,...a].map(x=>A64[x]).join(''),o=gameOut(s),{status,ri,...q}=g;
+    return JSON.stringify(tidy(o))==JSON.stringify(tidy({p:names,g:{...q,seats:q.seats.map((_,i)=>i)}}))?s:null}catch{return null}}
+/* 二维码：字节模式、L 级纠错、版本 1–15（最长 520 字节，够放一场的链接）。返回 0/1 方阵，太长返回 null */
+const QRV=[,[7,19],[10,34],[15,55],[20,80],[26,108],[18,68,68],[20,78,78],[24,97,97],[30,116,116],[18,68,68,69,69],[20,81,81,81,81],[24,92,92,93,93],[26,107,107,107,107],[30,115,115,115,116],[22,87,87,87,87,87,88]]; // [每块纠错字数, 各块数据字数…]
+const QRA=[,,[18],[22],[26],[30],[34],[22,38],[24,42],[26,46],[28,50],[30,54],[32,58],[34,62],[26,46,66],[26,48,70]]; // 校正图形的位置，另外都有 6
 function qrCode(s){
-  const b=[...new TextEncoder().encode(s)],CAP=[0,19,34,55,80,108],ECC=[0,7,10,15,20,26];let v=1;while(v<6&&b.length+2>CAP[v])v++;if(v>5)return null;
-  const nib=[4,b.length>>4,b.length&15,...b.flatMap(x=>[x>>4,x&15]),0],cw=[];for(let i=0;i<nib.length;i+=2)cw.push(nib[i]<<4|nib[i+1]);for(let p=0xEC;cw.length<CAP[v];p^=0xFD)cw.push(p);
+  const b=[...new TextEncoder().encode(s)],cap=v=>QRV[v].slice(1).reduce((x,y)=>x+y),big=v=>v>9?2:1;let v=1;while(v<16&&b.length+1+big(v)>cap(v))v++;if(v>15)return null;
+  const [E,...D]=QRV[v],N=cap(v),L=b.length,nib=[4,...(v>9?[L>>12,L>>8&15]:[]),L>>4&15,L&15,...b.flatMap(x=>[x>>4,x&15]),0],cw=[];for(let i=0;i<nib.length;i+=2)cw.push(nib[i]<<4|(nib[i+1]||0));for(let p=0xEC;cw.length<N;p^=0xFD)cw.push(p);
   const mul=(a,c)=>{let r=0;for(;c;c>>=1){if(c&1)r^=a;a=a<<1^(a>>7)*0x11D}return r};
-  let g=[1];for(let i=0,r=1;i<ECC[v];i++,r=mul(r,2))g=[...g,0].map((x,j)=>x^(j?mul(g[j-1],r):0));
-  const rem=[...cw,...Array(ECC[v]).fill(0)];for(let i=0;i<cw.length;i++){const f=rem[i];if(f)g.forEach((c,j)=>rem[i+j]^=mul(c,f))}
-  const bits=[...cw,...rem.slice(cw.length)].flatMap(x=>[7,6,5,4,3,2,1,0].map(i=>x>>i&1)),n=17+4*v,M=[...Array(n)].map(()=>Array(n).fill(0)),F=M.map(r=>r.slice());
+  let g=[1];for(let i=0,r=1;i<E;i++,r=mul(r,2))g=[...g,0].map((x,j)=>x^(j?mul(g[j-1],r):0));
+  let o=0;const bl=D.map(k=>{const d=cw.slice(o,o+=k),rem=[...d,...Array(E).fill(0)];for(let i=0;i<k;i++){const f=rem[i];if(f)g.forEach((c,j)=>rem[i+j]^=mul(c,f))}return[d,rem.slice(k)]}),out=[];
+  for(let i=0;i<Math.max(...D);i++)for(const[d]of bl)if(i<d.length)out.push(d[i]);for(let i=0;i<E;i++)for(const[,e]of bl)out.push(e[i]);
+  const bits=out.flatMap(x=>[7,6,5,4,3,2,1,0].map(i=>x>>i&1)),n=17+4*v,M=[...Array(n)].map(()=>Array(n).fill(0)),F=M.map(r=>r.slice());
   const set=(x,y,d)=>{if(x>=0&&y>=0&&x<n&&y<n){M[y][x]=d?1:0;F[y][x]=1}};
   for(let i=0;i<n;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
   for(const[cx,cy]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<5;y++)for(let x=-4;x<5;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!=2&&d!=4)}
-  if(v>1)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(n-7+x,n-7+y,Math.max(Math.abs(x),Math.abs(y))!=1);
+  const al=[6,...(QRA[v]||[])],Z=al.at(-1);if(v>1)for(const cy of al)for(const cx of al)if(!(cx==6&&cy==6||cx==6&&cy==Z||cx==Z&&cy==6))for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!=1);
+  if(v>6){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>11)*0x1F25;const f=v<<12|r;for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3),d=f>>i&1;set(a,c,d);set(c,a,d)}}
   const fmt=m=>{const d=8|m;let r=d;for(let i=0;i<10;i++)r=r<<1^(r>>9)*0x537;const f=(d<<10|r)^0x5412,k=i=>f>>i&1;for(let i=0;i<6;i++)set(8,i,k(i));set(8,7,k(6));set(8,8,k(7));set(7,8,k(8));for(let i=9;i<15;i++)set(14-i,8,k(i));for(let i=0;i<8;i++)set(n-1-i,8,k(i));for(let i=8;i<15;i++)set(8,n-15+i,k(i));set(8,n-8,1)};
   fmt(0);let p=0;for(let r=n-1;r>0;r-=2){if(r==6)r=5;for(let t=0;t<n;t++)for(let j=0;j<2;j++){const x=r-j,y=(r+1)&2?t:n-1-t;if(!F[y][x])M[y][x]=bits[p++]||0}}
   const MK=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];

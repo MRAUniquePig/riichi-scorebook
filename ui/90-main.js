@@ -124,7 +124,7 @@ const A={...dexA,...EA,...HA,...TA,
   gap:()=>{const o=fVals();if(!(o.gap>0))return;o.raw[settle(o.raw,S.form.rule).order[0]]+=o.gap;S.form.sc=o.raw.map(x=>x/100)},
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||uid(),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};location.hash='g-'+id}},
-  fm:v=>S.fm=+v,sort:v=>S.sort=v,more:()=>S.more+=10,
+  fm:v=>S.fm=+v,fall:()=>{S.ft='all';S.fl=''},sort:v=>S.sort=v,more:()=>S.more+=10,
   ask:v=>S.del=v,delg:async v=>{if(await save('games/'+v,null,'已删除')){games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:async v=>{if(!/^http/.test(location.protocol))return toast('这一页是从文件打开的，朋友打不开它的链接，请改发战绩图');const g=GG(v),url=await pack(strip2(g)),t=`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`;if(isTouch()&&navigator.share)try{return await navigator.share({title:'日麻战绩本',text:t,url})}catch(e){if(e?.name=='AbortError')return}if(await copy(url))toast('链接已复制，朋友打开就能看这一场')},
@@ -160,7 +160,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
-let nvt;addEventListener('hashchange',()=>{S.del='';if(!/^rules/.test(view())){S.rd={};S.imp=''}clearTimeout(nvt);document.body.classList.add('nv');nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
+let nvt;addEventListener('hashchange',()=>{S.del='';if(!/^rules/.test(view())){S.rd={};S.imp=''}clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});

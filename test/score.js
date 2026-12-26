@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -47,6 +47,16 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 // 手动调整连场况一起改：打到一半才开始记
 {const o=ap({type:'adj',d:[6200,-6300,-3000,2100],to:{k:5,honba:1,sticks:1}});eq(o.st,{k:5,honba:1,sticks:1,sc:[31200,18700,22000,27100]});eq(ap({type:'adj',d:[100,-100,0,0]},{...s0,k:3,honba:2,sticks:1}).st,{k:3,honba:2,sticks:1,sc:[25100,24900,25000,25000]});
  const g={mode:4,len:'south',rule:defRule(4),seats:['a','b','c','d'],rounds:[{type:'adj',d:[7000,-3000,-2000,-2000],to:{k:7,honba:0,sticks:0}}]};eq(fin(g,replay(g)),'');g.rounds.push({type:'ron',w:[W(0,1)],loser:1,riichi:[]});eq(fin(g,replay(g)),'end')}
+// 短链接：各种局写进去再读出来要一模一样；截断、改字要认出来；装不下的返回空。最后一条是发出去过的链接，永远要能打开
+{const X=n=>Math.floor(Math.random()*n),pick=l=>l[X(l.length)],sub=(n,k)=>[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,k),nn=['小林','A','🀄老周','Mia-长一点的名字','é'];
+ const rw=(p,n)=>({p,han:pick(HAN)[0],fu:pick(FU),...(X(2)?{yaku:sub(YK.length,1+X(6)).map(i=>YK[i][0])}:{}),...(X(3)?{}:{dora:1+X(9)}),...(X(3)?{}:{open:true}),...(X(9)?{}:{pao:(p+1)%n}),...(X(9)?{}:{tk:sub(5,1+X(3)).map(i=>TASK[i])})});
+ for(let q=0;q<600;q++){const n=q%3?4:3,ru=pick([...PRE[n],{name:'自定义',start:30000,ret:30000,uma:n==4?[12.5,2.5,-5,-10]:[10,0,-10],tie:'split',kiri:true,dbl:false},{...PRE[n][0],goal:0}]),d=()=>{const v=[...Array(n)].map(()=>(X(400)-200)*100);return v};
+  const rd=[...Array(X(20))].map(()=>{const b={riichi:sub(n,X(n+1)),note:X(5)?'':'备注🀄 x'},p=X(n);return pick([{type:'ron',...b,w:sub(n,1+X(n-1)).map(i=>rw(i,n)),loser:X(n)},{type:'tsumo',...b,w:[rw(p,n)]},{type:'draw',...b,tenpai:sub(n,X(n+1)),nagashi:X(4)?[]:[p]},{type:'abort',...b,...(X(2)?{why:pick([...AB[4],'别的'])}:{})},{type:'chombo',...b,riichi:[],p,...(X(2)?{ri0:[0,2]}:{})},{type:'adj',...b,riichi:[],d:d(),...(X(2)?{to:{k:X(8),honba:X(5),sticks:X(5)}}:{})}])});
+  const g={id:pick(['xmb4k2a9q1z7f','g_1-A']),mode:n,len:pick(['south','east']),rule:ru,seats:['a','b','c','d'].slice(0,n),rounds:rd,ts:1.7e12+X(1e11),note:X(2)?'':'下次再战',final:d(),...(n==4&&!X(4)?{task:TASK}:{})},p=sub(5,n).map(i=>nn[i]),s=gameIn(p,g);a(s,JSON.stringify(g));const o=gameOut(s);eq(o.p,p);eq(o.g.final,g.final);eq(o.g.rounds.length,rd.length);eq(o.g.rule.uma,ru.uma);
+  if(q<40)for(let i=0;i<s.length;i+=7){a.throws(()=>gameOut(s.slice(0,i)));a.throws(()=>gameOut(s.slice(0,i)+(s[i]=='A'?'B':'A')+s.slice(i+1)))}
+  eq(gameIn(p,{...g,extra:1}),null);eq(gameIn(p,{...g,final:g.final.map(x=>x+50)}),null)}
+ const o=gameOut('UJEVcD7PLiyx_VPIWAAao0DTWlha8NrEaNZkwnLiYvRuzIQ5HV7-9kIW-HSMeHiwSTOhKI8MAgjFAESEQqAAhiQjEpoKLwAE85RdilUV_Wrhc_TBQASBCpiI8G0QZw');eq(o.p,['小林','阿哲','老周','Mia']);eq([o.g.id,o.g.rounds.length,o.g.rule.name,o.g.final],["xmb4k2a9q1z7f",9,"雀魂段位场",[25100,6900,50000,18000]]);
+ for(let n=1;n<=520;n+=9){const m=qrCode('x'.repeat(n));eq(m.length,17+4*((m.length-17)/4));a(m.length<=77)}eq(qrCode('x'.repeat(521)),null)}
 // 随机守恒
 for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd=[];const x=m=>Math.floor(Math.random()*m);
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];
