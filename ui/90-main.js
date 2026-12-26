@@ -1,7 +1,7 @@
 /* ---------- 渲染与事件 ---------- */
 // 换页重画之前先记下上一页滚到哪了
 let rv0,ry0=0;
-function render(){dirty=must=false;const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
+function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
   for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&v.startsWith('rules-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}

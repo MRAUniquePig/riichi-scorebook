@@ -8,8 +8,20 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="bcf2b84fa3">
+<meta name="ver" content="deca262381">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+#sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#sp img{border-radius:16px}#sp small{font-size:14px;font-weight:400;color:#c3cde0}#sp .sl{visibility:hidden}
+@media(prefers-color-scheme:dark){#sp{background:#22314f}}
+</style>
+</head>
+<body>
+<div id="sp"><img src="data:image/webp;base64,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" alt="" width="72" height="72"><span>日麻战绩本</span><small id="spt">正在打开</small><small class="sl">网有点慢，再等一下。打开一次以后，断网也能用</small></div>
+<script>
+// 装过离线的，打开很快，不用这一层；网慢的等 8 秒再说一句
+(function(){var p=document.getElementById('sp'),n=navigator.serviceWorker;if(n&&n.controller)return p.parentNode.removeChild(p);setTimeout(function(){p.querySelector('.sl').style.visibility='visible'},8000)})();
+</script>
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
 // 头一回打开不等大图：tiles.css 里只有机身、按键、风牌和数字，其余牌面、底纹和书法字在 more.css，页面先出来，随后补上。
@@ -17,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-bcf2b84fa3').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-deca262381').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -568,10 +580,8 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 (function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
 document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
 // 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
-addEventListener('error',function(e){var p=document.getElementById('wait');if(p&&e.message)p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
+addEventListener('error',function(e){var p=document.getElementById('spt')||document.getElementById('wait');if(!p||!e.message)return;var q=document.querySelector('#sp .sl');if(q)q.style.display='none';p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
 </script>
-</head>
-<body>
 <header><div class="in"><div class="bar"><h1><a href="#play">日麻战绩本</a></h1><nav aria-label="主导航"><a href="#play"><span class="tl"><i class="tE"></i></span>对局</a><a href="#rank"><span class="tl"><i class="t1m"></i></span>排行</a><a href="#log"><span class="tl"><i class="tC"></i></span>记录</a><a href="#rules"><span class="tl"><i class="t1p"></i></span>设置</a></nav><button id="inv" data-a="inv" data-on>邀请朋友</button></div><div id="band"></div></div></header>
 <div class="sheet"><main id="app" class="in"><p class="dim" id="wait">正在读取战绩…</p></main></div>
 <div id="toast" role="status"></div>
@@ -1645,7 +1655,7 @@ async function poster(title,sub,rows,name){
   return out(p,p.foot(y),title,name)}
 const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${span().t}，${filt().length} 场${fewT(l)}`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
 let rv0,ry0=0;
-function render(){dirty=must=false;const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
+function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
   for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&v.startsWith('rules-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}

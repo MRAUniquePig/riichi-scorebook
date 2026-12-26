@@ -14,7 +14,7 @@
 (function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
 document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
 // 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
-addEventListener('error',function(e){var p=document.getElementById('wait');if(p&&e.message)p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
+addEventListener('error',function(e){var p=document.getElementById('spt')||document.getElementById('wait');if(!p||!e.message)return;var q=document.querySelector('#sp .sl');if(q)q.style.display='none';p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
 </script>
 </head>
 <body>

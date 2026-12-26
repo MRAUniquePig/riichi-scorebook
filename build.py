@@ -23,6 +23,8 @@ KEEP='1m 1p E S W N C'.split()
 def late(l):m=re.match(r'\.t(\d[mps]|[A-Z])\{',l);return m and m[1] not in KEEP or l.startswith((':root{--felt','@font-face{font-family:"Ma Shan Zheng"'))
 L=tiles.split('\n');core='\n'.join(l for l in L if not late(l)).rstrip()+'\n:root{--felt:none;--paper:none}\n';more='\n'.join(filter(late,L))+'\n';assert core.count('{')+more.count('{')==tiles.count('{')+1 and len(more)>6e5,(len(core),len(more))
 tv=H(core.encode());mv=H(more.encode());site=os.environ.get('SITE','https://mrauniquepig.github.io/riichi-scorebook').rstrip('/');w=re.sub(r'<meta name="claude:search"[^>]*>\n','',h0).replace('@@HEAD@@',r('web/head.html').replace('@@TV@@',tv).replace('@@MV@@',mv).replace('@@SITE@@',site+'/' if site else ''))
+# 网慢时先看到名字和“正在打开”：样式和脚本都挪到这一小块后面，边下边等
+a=w.index('<link rel="stylesheet" href="tiles.css');b=r('web/splash.html').split('\n---\n');w=w[:a]+b[0]+'\n</head>\n<body>\n'+b[1]+'\n'+w[a:].replace('</head>\n<body>\n','',1);assert w.count('<body>')==w.count('</head>')==1
 ver=H(w.encode()+rb('web/demo.js')+rb('web/sw.js'));open(W+'index.html','w').write(w.replace('@@VER@@',ver))
 for f in('demo.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','cover.jpg','fonts-license.txt'):
     if os.path.exists('web/'+f):shutil.copy('web/'+f,W)
