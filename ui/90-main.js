@@ -22,7 +22,8 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
   // 头一回来：等大图到了再装离线，两边不抢网速
   Promise.resolve(moreOn(6e4)).then(()=>c.register('sw.js')).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});
-  if(had&&v)c.addEventListener('controllerchange',async()=>{if(!await caches.has('riichi-scorebook-'+v))toast('战绩本有新版本',['fresh','刷新',''],20000)})}
+  // 换上新的那一刻先通知页面，旧缓存过一会儿才清掉，所以多看几次。自己就是新版的，缓存一直在，不会误报
+  if(had&&v)c.addEventListener('controllerchange',async()=>{for(let i=0;i<10;i++){if(!await caches.has('riichi-scorebook-'+v))return toast('战绩本有新版本',['fresh','刷新',''],20000);await new Promise(r=>setTimeout(r,500))}})}
 // 记分时保持屏幕常亮（浏览器不支持就跳过）
 let wl=null;async function awake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState=='visible'){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
