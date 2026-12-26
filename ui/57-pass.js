@@ -7,7 +7,7 @@ const qrS=(m,t)=>{const n=m.length;return`<svg class="qr" viewBox="-3 -3 ${n+6} 
 const hasL=g=>{const o=games.find(q=>q.id==g.id),r=x=>JSON.stringify(tidy(bare(x).rounds));return!o?'':o.status!='live'?'done':r(o)==r(g)?'same':(o.rounds||[]).length>(g.rounds||[]).length?'more':''};
 // d 是不是在 o 后面接着记的：前面几局都一样
 const grown=(o,d)=>{const n=(o.rounds||[]).length,r=x=>JSON.stringify(tidy(bare(x).rounds.slice(0,n)));return(d.rounds||[]).length>=n&&r(o)==r(d)};
-function vTake(g){const k=hasL(g),n=(g.rounds||[]).length,own=games.some(q=>q.id==g.id);
+function vTake(g){const k=hasL(g),n=(g.rounds||[]).length-midG(g),own=games.some(q=>q.id==g.id);
   return[`<div class="hd"><div><h2>接着记这一桌</h2><p>${n?`已经记了 ${n} 局`:'刚开局'}</p></div></div><div class="lob">${liveCard(g,k=='done'?`<button class="key" data-a="go" data-v="g-${esc(g.id)}">打开这一场</button>`:k?`<button class="key" data-a="table" data-v="${esc(g.id)}">继续记分</button>`:'<button class="key" data-a="take">接着记</button>')}</div>`,
     `<section class="card">${k=='done'?'<p>这一场在这台手机上已经打完了。</p>':k=='same'?'<p>这一桌已经在这台手机上，不用再接。</p>':k=='more'?'<p>这台手机上记得比链接里多，接着记就行。</p>':`<p>${own?'这台手机上也有这一桌，会换成链接里这一份。':`点“接着记”，这一桌就到了这台手机上${n?'，前面几局都在':''}。`}</p><p class="dim sm">打完在成绩单上点“发链接”，发给原来记分的人，他打开就能存。</p>${INAPP?'<p class="dim sm">在这个 App 里记的可能留不住。先点右上角的“…”，用浏览器打开这一页，再接着记。</p>':''}`}</section>`]}
 const PA={

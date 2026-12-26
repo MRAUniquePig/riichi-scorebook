@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="3fe5f14a97">
+<meta name="ver" content="8fec63b409">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-3fe5f14a97').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-8fec63b409').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -492,7 +492,7 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .yl{display:grid;gap:12px}.yl li{display:grid;gap:3px;align-content:start}.yl .xh{margin:9px 0 5px}
 .yh{display:flex;align-items:baseline;gap:4px 10px}.yh h3{font:400 24px/1.35 var(--kai);-webkit-text-stroke:var(--fat)}.yh>.sm{flex:1}.yn{flex:none;font-size:14px;color:var(--dim)}.yn .n{font-size:24px;line-height:1;color:var(--ink);margin-left:7px}.yn .zh{display:inline-block;font-style:normal;vertical-align:2px}
 .yw{display:flex;flex-wrap:wrap;gap:0 14px}.yl p{color:var(--dim)}.yl p :is(a,b){color:var(--ink);font-weight:400}.yw .ln,.h .ln{padding-block:10px;margin-block:-10px}
-.yl .no .tl{opacity:.5}.yl .no :is(h3,.sm){color:var(--dim)}
+.yl .no .tl{opacity:.72}.yl .no :is(h3,.sm){color:var(--dim)}
 .yl .at{box-shadow:0 0 0 2px var(--sel)}
 .ys.fp .tl:not(.bk){animation:flip .5s both cubic-bezier(.2,.8,.3,1)}
 @media(min-width:1000px){.yl{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}.ys{--w:28px;gap:4px}}
@@ -558,6 +558,9 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 @media(min-width:346px) and (max-width:389px),(max-height:500px) and (min-width:560px) and (max-width:720px){.yr:not(.yy){gap:5px}header .pan .yr:not(.yy) button:not(.yb0){padding-inline:9px;font-size:14px}header .pan .yr:not(.yy) .yb0{padding-inline:12px;white-space:nowrap}main>.fin{gap:4px;padding-inline:0;justify-content:space-between}main>.fin>button{padding-inline:12px;font-size:15px}main>.fin>.tx{padding-inline:6px}}
 @media(max-width:335px){.opt .seg button{padding-inline:7px;font-size:15px;white-space:nowrap}.ks :is(th,td){white-space:nowrap;padding-inline:4px}.ks td:first-child{gap:8px}.ks .xh{--w:17px}.hero.hero h2{font-size:26px}.card th{white-space:nowrap;letter-spacing:-.02em}.nm2{overflow-wrap:anywhere}}
 @media(max-height:500px) and (min-width:560px) and (max-width:655px){.yr.yr{flex-wrap:wrap}header .pan .yr.yr.yr .yb0{flex:1 0 100%}.lost.lost h2,.hd.hd h2{font-size:30px}}
+.ws{margin:10px 0 0;font-size:15px;line-height:1.6}.ws dt{font-weight:600;font-size:17px;padding-top:12px;border-top:1px solid var(--line)}.ws dt:first-child{border:0;padding-top:0}.ws dd{margin:0;padding:2px 0 12px;color:var(--md2,var(--ink))}.mo[href]{min-height:44px;padding-top:0;text-decoration:none}.ws dd .ln{white-space:nowrap}
+.wx{display:flex;align-items:center;gap:6px;margin-top:8px;--w:26px;--h:26px}.wx .xh{margin:0;width:auto}.wx .xh+.xh{margin-left:10px}.wx .bn{width:96px;height:9px}.wa{width:16px;height:2px;background:var(--dim);position:relative;margin:0 5px}.wa::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border:solid var(--dim);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.cr2{display:flex;justify-content:space-between;align-items:center;margin-bottom:0}.cr2 .crumb:last-child a{margin-right:-6px}
 main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
 main>p,main>.row,.acts{padding-inline:8px}
@@ -1220,7 +1223,7 @@ function vPlay(){
   <div class="opt"><h2>${first?'先写下'+(n==4?'四':'三')+'家的名字':L.length?'再开一桌':'开一桌'}</h2><div class="row">${seg(chip('mode',4,'四麻',n==4&&!S.task),chip('mode',3,'三麻',n==3),chip('mode','t','任务',S.task,'aria-label="任务麻将"'))}${S.task?'':seg(chip('len','south','半庄',S.len=='south'),chip('len','east','东风',S.len=='east'))}</div></div>
   <div class="winds ${swapIn?'sub':''} ${L.length?'mini':''}" style="--n:${n}">${w}</div>${S.task&&!swapIn?`<p class="prs">${full?`<b>${esc(nm(s[0]))}、${esc(nm(s[2]))}</b><i>对</i><b>${esc(nm(s[1]))}、${esc(nm(s[3]))}</b>`:'坐对面的两个人一队，先把五个役各和过一次的队赢'}</p>`:''}
   ${first?`<div class="new1">${add}<button class="key" data-a="addp">上桌</button></div>`:swapIn?`<p class="subq" role="status"><span>换谁下来？<b>${esc(nm(swapIn))}</b> 坐谁的位子</span><button data-a="sit" data-v="">不换了</button></p>`:S.two?.k==n+[S.task,...s].join()&&L.some(g=>g.id==S.two.id)?`<p class="subq" role="status"><span>这几位有一桌还没打完</span></p><div class="cta c2"><button data-a="table" data-v="${esc(S.two.id)}">去那一桌</button><button data-a="start" data-v="1">另开一桌</button></div>`:`<div class="cta ${S.task?'c2':''}"><button class="${L.length?'alt':'key'}" data-a="start" ${full?'':'disabled'}>开始记分</button><button data-a="shuf" ${full?'':'disabled'}>抓风换座</button>${S.task?'':'<button data-a="quick">只录结果</button>'}</div>`}</section></div>`,
-  (lo?'':tip)+(first?`<section class="card"><h2>怎么记</h2><ol class="how"><li>${T('1m')}<p><b>写名字，上桌</b>几个名字用顿号隔开，能一次坐满。想随机定座位，人齐了点“抓风换座”。</p></li><li>${T('2m')}<p><b>每局点一下结果</b>谁和、谁放铳、几番几符，点数、本场、供托自动算。</p></li><li>${T('3m')}<p><b>打完看顺位</b>${LS?'马点算好。战绩只存在这台设备的浏览器里，打完把战绩图或链接发给大家。':'马点算好，战绩图可以直接发到群里。'}</p></li></ol>${demoLn()}
+  (lo?'':tip)+(first?`<section class="card"><h2>怎么记</h2><ol class="how"><li>${T('1m')}<p><b>写名字，上桌</b>几个名字用顿号隔开，能一次坐满。想随机定座位，人齐了点“抓风换座”。</p></li><li>${T('2m')}<p><b>每局点一下结果</b>谁和、谁放铳、几番几符，点数、本场、供托自动算。</p></li><li>${T('3m')}<p><b>打完看顺位</b>${LS?'马点算好。战绩只存在这台设备的浏览器里，打完把战绩图或链接发给大家。':'马点算好，战绩图可以直接发到群里。'}</p></li></ol><p><a class="ln" href="#words">本场、供托、马点这些词是什么意思</a></p>${demoLn()}
   ${R.some(p=>!s.includes(p.id))?`<div class="chips">${R.filter(p=>!s.includes(p.id)).map(p=>chip('sit',p.id,`<span>${esc(p.name)}</span>`)).join('')}</div>`:''}</section>${S.task?tkBox():ruleBox(n)}`:
   `<div class="cols${gs.length?' r':''}">${gs.length?'<div>':''}<section class="card"><div class="h"><h2>谁来打</h2><span class="dim sm">${full?'点没上桌的人，可以换人':'按东、南、西、北的顺序点名字入座'}</span></div>
   <div class="chips ${fr&&!noMove()?'hush':''}">${R.map(p=>{const i=s.indexOf(p.id);return chip('sit',p.id,(i>=0?(fr?flipT('ESWN'[i]):wind(i)):'')+`<span>${esc(p.name)}${nt(p.id)?`<small>今天 ${nt(p.id)} 场</small>`:''}</span>`,i>=0||p.id==swapIn)}).join('')}</div>
@@ -1297,7 +1300,7 @@ function vLive(g){
   ${h.length?'':ud}${h.length>2||over?'':h.length?`<p class="dim sm">有人立直就点他的座位，再点一次取消${NET?'，所有手机同步':''}。</p>`:`<ol class="gd"><li><b>有人立直</b><span>点他的座位就放一根点棒，再点一次取消。</span></li><li><b>这一局打完</b><span>点上面四个键里的一个，照提示点人、点番数。</span></li><li><b>记错了</b><span>记完后这里会出现“修改”和“撤销”。</span></li></ol>${g.task?'':'<button class="mo" data-a="mid">已经打了几局？从现在的点数接着记</button>'}`}
   ${L?`<div class="last">${how(L.r,h.length==midG(g))}<p><small>${h.length==midG(g)?'开头':`上一局，${kn(L.b,n)}${L.b.honba?` ${L.b.honba} 本场`:''}`}</small>${line(g,L)}</p><button class="tx" data-a="edr" data-v="${h.length-1}">修改</button><button class="tx" data-a="undo" data-v="${h.length}">撤销</button></div>`:''}
   ${h.length?ud:''}${L?iam:''}
-  ${over?'':needs(g,st)}${big&&h.length>midG(g)?ch:''}`,big=innerWidth>999,ch=`<div data-chart="g" data-g="${esc(g.id)}"></div>`,
+  ${over?'':needs(g,st)+'<a class="mo" href="#yaku">查役种、番符表</a>'}${big&&h.length>midG(g)?ch:''}`,big=innerWidth>999,ch=`<div data-chart="g" data-g="${esc(g.id)}"></div>`,
     way=h.length&&!S.fx?`<h2>本场经过</h2>${big&&!S.hand||h.length==midG(g)?'':ch}${hist(g,h,true)}`:'',end=S.fx?'':`<div class="row fin">${S.del=='end'+g.id?'<button class="bad" data-a="finish">还没分出胜负，确认结束</button><button class="tx" data-a="ask" data-v="">取消</button>':'<button data-a="finish">结束对局</button>'}<button class="tx" data-a="setg">改座位和规则</button>${LS&&!DEMO?`<button class="tx" data-a="give" data-v="${esc(g.id)}">换手机记</button>`:''}${S.del==g.id?`<button class="bad" data-a="delg" data-v="${esc(g.id)}">确认作废</button><button class="tx" data-a="ask" data-v="">取消</button>`:`<button class="tx" data-a="ask" data-v="${esc(g.id)}" aria-label="作废这一场">${LS&&!DEMO?'作废':'作废这一场'}</button>`}</div>`;
   return[`<div class="live"><h1 class="vh">${kind(g)}记分</h1><div class="tb"><div class="mb"><button data-a="leave" aria-label="返回对局页">返回</button>${NET?`<button class="tx mid" data-a="inv">${kind(g)}<small data-on>${online>1?online+' 台在线':'邀请朋友'}</small></button>`:`<span class="mid">${kind(g)}</span>`}<button data-a="diff" aria-pressed="${diff}">点差</button><button data-a="rot" aria-label="把下一家转到牌桌下方">换视角</button>${S.hand||!L?'':`<button class="tx lq" data-a="undo" data-v="${h.length}">撤销上一局</button>`}${S.hand||!over?'':'<button class="go lq" data-a="finish">结算这一场</button>'}</div>${mat(g,st)}<div class="keys">${[['ron','荣和','有人放铳'],['tsumo','自摸','自己摸到'],['draw','流局',all4(g)&&!S.hand?'四家立直':'没人和牌'],['abort','其他','途中流局等']].map(([k,t,d])=>`<button class="key k-${k}" data-a="hand" data-v="${k}" aria-pressed="${S.hand?.type==k&&S.hand.at==null}">${t}<small>${d}</small></button>`).join('')}</div></div><div class="rt"><div class="pan">${S.hand?vHand(g,st):idle()}</div>${big?`<section class="pan">${way}${end}</section>`:''}</div></div>`,
   big?'':(way&&`<section class="card">${way}</section>`)+end];
@@ -1747,7 +1750,7 @@ function vYaku(v){
   if(f&&yGo)setTimeout(()=>$('#y'+at)?.scrollIntoView({block:'center'}),30);const fl=yGo;yGo=false;
   const d0=t=>dn(dkey(t)).split(' ')[0],got=b=>{const who=Object.entries(b.who).sort((a,c)=>c[1]-a[1]);
     return`${b.n>1?`<span>${who.slice(0,3).map(([i,c])=>`<b>${esc(nm(i))}</b> ${c} 次`).join('、')}${who.length>3?`，另有 ${who.length-3} 人`:''}</span>`:''}<a class="ln" href="#g-${esc(b.g)}">${b.n>1?'第一次：':''}${esc(nm(b.id))}，${d0(b.ts)} ${b.k}</a>`};
-  return[`<p class="crumb"><a href="#rank">排行</a></p><div class="hd yhd"><div><h2>役种图鉴</h2><p>${all?`大家一共和过 ${all} 种，还有 ${YK.length-all} 种扣着`:'记和牌时选上役种，和过的会在这里翻开'}</p></div><div class="yt">${YG.map(g=>{const q=g[2]&&YK.filter(g[2]);return`<a href="#yaku-${g[0]}" ${g[0]==tab?'aria-current="true"':''}>${g[1]}<small class="n">${q?q.filter(y=>B[y[0]]).length+' / '+q.length:'番符表'}</small></a>`}).join('')}</div></div>
+  return[`<div class="ct cr2"><p class="crumb">${upTo()}</p><p class="crumb"><a href="#words">日麻入门</a></p></div><div class="hd yhd"><div><h2>役种图鉴</h2><p>${all?`大家一共和过 ${all} 种，还有 ${YK.length-all} 种扣着`:'记和牌时选上役种，和过的会在这里翻开'}</p></div><div class="yt">${YG.map(g=>{const q=g[2]&&YK.filter(g[2]);return`<a href="#yaku-${g[0]}" ${g[0]==tab?'aria-current="true"':''}>${g[1]}<small class="n">${q?q.filter(y=>B[y[0]]).length+' / '+q.length:'番符表'}</small></a>`}).join('')}</div></div>
   ${l.length?`<div class="ys ${fl?'fp':''}" aria-hidden="true">${l.map(y=>B[y[0]]?sig1(y[0]):BK).join('')}</div>`:''}`,
   tab=='pt'?vPts():`<ol class="yl">${l.map(y=>{const b=B[y[0]],n=y[0];return`<li id="y${YK.indexOf(y)}" class="${b?'':'no'} ${y==f?'at':''}"><div class="yh"><h3>${n}</h3><span class="sm">${yHan(y)}</span>${b?`<span class="yn"><i class="zh">和</i><b class="n">${b.n}</b> 次</span>`:'<span class="yn">还没人和过</span>'}</div><p class="sm">${EXH[n][4]}</p>${xHand(n)}${b?`<p class="sm yw">${got(b)}</p>`:''}</li>`}).join('')}</ol><p class="dim sm">牌是例子，单独放的那张是和牌张，横放的是吃碰杠来的。这里算的是四麻、三麻所有打完的对局。</p>`]}
 let fc=null;
@@ -1825,7 +1828,7 @@ const liveOut=s=>{const o=gameOut(s.slice(2)),m=parseInt(s[1],16);if(!(m>=0))thr
 const qrS=(m,t)=>{const n=m.length;return`<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="${t}" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path fill="#1c2434" d="${m.map((r,y)=>r.map((c,x)=>c?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`};
 const hasL=g=>{const o=games.find(q=>q.id==g.id),r=x=>JSON.stringify(tidy(bare(x).rounds));return!o?'':o.status!='live'?'done':r(o)==r(g)?'same':(o.rounds||[]).length>(g.rounds||[]).length?'more':''};
 const grown=(o,d)=>{const n=(o.rounds||[]).length,r=x=>JSON.stringify(tidy(bare(x).rounds.slice(0,n)));return(d.rounds||[]).length>=n&&r(o)==r(d)};
-function vTake(g){const k=hasL(g),n=(g.rounds||[]).length,own=games.some(q=>q.id==g.id);
+function vTake(g){const k=hasL(g),n=(g.rounds||[]).length-midG(g),own=games.some(q=>q.id==g.id);
   return[`<div class="hd"><div><h2>接着记这一桌</h2><p>${n?`已经记了 ${n} 局`:'刚开局'}</p></div></div><div class="lob">${liveCard(g,k=='done'?`<button class="key" data-a="go" data-v="g-${esc(g.id)}">打开这一场</button>`:k?`<button class="key" data-a="table" data-v="${esc(g.id)}">继续记分</button>`:'<button class="key" data-a="take">接着记</button>')}</div>`,
     `<section class="card">${k=='done'?'<p>这一场在这台手机上已经打完了。</p>':k=='same'?'<p>这一桌已经在这台手机上，不用再接。</p>':k=='more'?'<p>这台手机上记得比链接里多，接着记就行。</p>':`<p>${own?'这台手机上也有这一桌，会换成链接里这一份。':`点“接着记”，这一桌就到了这台手机上${n?'，前面几局都在':''}。`}</p><p class="dim sm">打完在成绩单上点“发链接”，发给原来记分的人，他打开就能存。</p>${INAPP?'<p class="dim sm">在这个 App 里记的可能留不住。先点右上角的“…”，用浏览器打开这一页，再接着记。</p>':''}`}</section>`]}
 const PA={
@@ -1835,6 +1838,37 @@ const PA={
     $('#cpl').addEventListener('click',async e=>{const b=e.target;if(await copy(u))b.textContent='已复制'});d.showModal();hSync()},
   take:async()=>{const g=guest?.gs?.[0];if(g?.status!='live'||hasL(g))return;if(await keepGuest())A.table(g.id)},
   untake:async()=>{const t=took;if(t&&await save('games/'+t.id,t.x,'换回来了')){took=null;A.table(t.id)}}};
+function vWords(){
+  const n=mode(),R=rule(n),x=l=>`<span class="wx" aria-hidden="true">${l}</span>`,ar='<i class="wa"></i>',tl=(...l)=>l.map(T).join(''),W=[
+  ['牌桌上',[
+    ['立直','门清听牌时可以宣告，放一根 1,000 点的点棒，之后不能再换牌。',x('<i class="bn"></i>')],
+    ['门清','没有吃、碰、明杠。暗杠不影响。'],
+    ['副露','吃、碰、明杠了别人打的牌，也叫鸣牌。之后不能立直，有的役会少 1 番，有的就没有了。',x(`<span class="xh s">${mldT({k:'s',t:11})}</span><span class="xh s">${mldT({k:'k',t:33})}</span>`)],
+    ['听牌','再来一张就能和。'],
+    ['役','和牌至少要有一个役，每个役有自己的番数。宝牌不算役，只有宝牌不能和。 <a class="ln" href="#yaku">役种图鉴</a>'],
+    ['宝牌','每张加 1 番。翻开的那张是指示牌，它的下一张才是宝牌。翻开三万，四万就是宝牌。',x(tl('3m')+ar+tl('4m'))],
+    ['里宝牌','指示牌底下压着的那张，也这样指。立直的人和了才翻开看。'],
+    ['赤宝牌','红色的五，每张加 1 番。',x(tl('0m','0p','0s'))],
+    ['荣和、放铳','和别人打出来的牌叫荣和，打出那张的人放铳，点数由他一个人付。'],
+    ['自摸','自己摸到和的牌，其他几家一起付。'],
+    ['振听','听的牌里有一张自己打过，就不能荣和，只能自摸。能和的没和，这一巡里也一样。立直以后没和，整局都是。']]],
+  ['算分',[
+    ['番和符','主要看番，番数加 1，点数大约翻倍。符是零头，5 番以上就不看了。 <a class="ln" href="#yaku-pt">番符点数表</a>'],
+    ['庄家','坐东的那家，别的几家叫子家。庄家和了多拿一半，别人自摸时也多付一倍。'],
+    ['连庄','庄家和牌，或者流局时庄家听牌，下一局还是他坐庄。'],
+    ['本场',`连庄或者流局一次加 1，和牌的人每本场多收 ${(n-1)*100} 点。子家和了就归零。`],
+    ['供托','立直放出去的点棒留在桌上，下一个和牌的人全拿走。'],
+    ['流局',`牌摸完了没人和。没听牌的几家合起来付 ${nf((n-1)*1000)} 点，听牌的几家平分。全听牌、全没听就不付。`]]],
+  ['终局',[
+    ['素点',`终局点数减去返点，再除以 1,000。现在${n==4?'四麻':'三麻'}的返点是 ${nf(R.ret)}。`],
+    ['马点',`按名次加减的分，现在是 ${nbs(R.uma.map(umS).join('、'))}。`],
+    ['得分','素点加马点。排行里的总得分，就是每一场加起来。'],
+    ['被飞','点数低于 0，这一场马上结束。'],
+    ...(R.goal?[['延长',`打完没有人到 ${nf(R.goal)} 点，就接着打，谁先到谁赢。`]]:[])]]];
+  return[`<p class="crumb">${upTo()}<a href="#yaku">役种图鉴</a></p><div class="hd"><div><h2>日麻入门</h2><p>记分时常碰到的词，一句话说清</p></div></div>`,
+    `<div class="cols">${W.map(([h,l],i)=>`${i==1?'<div>':''}<section class="card"><h2>${h}</h2><dl class="ws">${l.map(([t,d,e])=>`<dt>${t}</dt><dd>${d}${e||''}</dd>`).join('')}</dl></section>${i==2?'</div>':''}`).join('')}</div>`]}
+const umS=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const upTo=()=>lg()?'<a href="#play">回牌桌</a>':'<a href="#rank">排行</a>';
 const RQ=(n,k)=>$('#'+k+n)?.value??'',RN=x=>{const s=nz(x).replace(/[,\s]/g,'');return s?Number(s):NaN};
 const ruleRaw=n=>Object.fromEntries(RK.map(k=>[k,k=='uma'?[...Array(n)].map((_,i)=>RQ(n+'_'+i,k)):RQ(n,k)])),ruleOf=d=>({start:RN(d.start),ret:RN(d.ret),uma:(Array.isArray(d.uma)?d.uma:String(d.uma).split(' ')).map(RN),goal:String(d.goal??'').trim()?RN(d.goal):0,tie:d.tie,kiri:!!d.kiri,dbl:!!d.dbl,...Object.fromEntries(['nofly','nocnt','noab'].filter(k=>d[k]).map(k=>[k,true]))}),ruleIn=n=>ruleOf(ruleRaw(n));
 function ruleBad(n,r){
@@ -1864,7 +1898,7 @@ function vRules(v){const used=new Map(),big=innerWidth>999,tab=RT.some(t=>t[0]==
   <button class="go" data-a="saverule" data-v="${n}">保存${n==4?'四麻':'三麻'}规则</button></section>`};
   return[`<div class="hd yhd"><div><h2>设置</h2><p>${{rules:'已有的对局保留当时的规则',"rules-p":`${players.length} 位雀士`,"rules-b":LS?'战绩只存在这台设备的浏览器里':'把战绩存成文件或表格'}[tab]}</p></div>${tab=='rules'&&!big?seg(chip('go','rules-4','四麻',S.rm==4),chip('go','rules-3','三麻',S.rm==3)):''}<div class="yt y3">${RT.map(([h,t])=>`<a href="#${h}" ${h==tab?'aria-current="true"':''}>${t}</a>`).join('')}</div></div>`,
   tab=='rules'?`<div class="cols">${big?R(4)+R(3):R(S.rm)}
-  <section class="card"><h2>雀魂规则</h2><dl class="jr">${JR.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="dim sm">雀魂里没有错和。这里的“错和”“手动调整”是给线下用的。</p></section>${tkBox()}</div>`:tab=='rules-p'?`<section class="card one"><h2>雀士</h2><div class="row"><input id="nw" data-c="nw" class="grow" maxlength="60" placeholder="新雀士的名字" aria-label="新雀士的名字" value="${esc(S.nw)}"><button data-a="addp">添加</button></div>
+  <section class="card"><h2>雀魂规则</h2><dl class="jr">${JR.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="dim sm">雀魂里没有错和。这里的“错和”“手动调整”是给线下用的。<a class="ln" href="#words">这些词是什么意思</a></p></section>${tkBox()}</div>`:tab=='rules-p'?`<section class="card one"><h2>雀士</h2><div class="row"><input id="nw" data-c="nw" class="grow" maxlength="60" placeholder="新雀士的名字" aria-label="新雀士的名字" value="${esc(S.nw)}"><button data-a="addp">添加</button></div>
   <ul class="pl">${players.map(p=>`<li>${S.mg?.a==p.id?`<p class="mgq">已经有 <b>${esc(nm(S.mg.b))}</b> 了。是同一个人的话，把 ${esc(p.name)} 的 ${used.get(p.id)||0} 场都算到他名下。</p><button class="go" data-a="mgo">合并</button><button data-a="mgx">不合并</button>`:S.rn==p.id?`<input id="rn" class="grow" maxlength="16" value="${esc(p.name)}" aria-label="新名字"><button class="go" data-a="rnsave" data-v="${esc(p.id)}">保存</button><button data-a="rn" data-v="">取消</button>`:`<span class="grow">${esc(p.name)}${p.off?'<span class="dim">（已停用）</span>':''}<small>${used.has(p.id)?used.get(p.id)+' 场':'还没打过'}</small></span><button class="tx" data-a="rn" data-v="${esc(p.id)}">改名</button>${used.has(p.id)?`<button class="tx" data-a="off" data-v="${esc(p.id)}">${p.off?'启用':'停用'}</button>`:`<button class="tx bad" data-a="delp" data-v="${esc(p.id)}">删除</button>`}`}</li>`).join('')||'<li class="dim">还没有雀士。</li>'}</ul></section>`:`<div class="cols"><section class="card"><h2>备份</h2>${LS?INAPP?'<p>这个 App 里打开的网页，战绩可能留不住，也存不了文件。把备份复制下来，带到浏览器里接着记。</p>':'<p>战绩存在这台设备的这个浏览器里，不会上传。清除浏览器数据、换手机都会丢，记得隔一阵下载一份。</p>':''}${LS&&INAPP?`<div class="row"><button class="go" data-a="json">复制完整备份</button></div><ol class="hst"><li><span>点上面的“复制完整备份”</span></li><li><span>点右上角的“…”，选择用浏览器打开</span></li><li><span>到那边“设置”的“备份”，点开“用复制粘贴”，贴进去再点“导入”</span></li></ol>`:LS||NET?`<div class="row"><button class="go" data-a="bk">下载备份</button><label class="btn">从备份恢复<input id="bkf" type="file" accept=".json,application/json"></label></div>${LS&&!DEMO&&done().length?`<p class="dim sm">${bkGet().t?`上次备份：${dn(day(bkGet().t))}${bkLeft()?`，之后又打了 ${bkLeft()} 场`:'，已经是最新的'}。`:'还没有备份过。'}</p>`:''}`:''}<div class="row"><button data-a="csv">复制成表格</button><span class="dim sm grow">所有对局，可以直接贴进 Excel 或 Numbers。</span></div><div class="row"><button data-a="go" data-v="old">贴进以前的战绩</button><span class="dim sm grow">原来记在表格、备忘录里的，一次存进来。</span></div>
   <details ${!(LS||NET)||S.imp?'open':''}><summary>${LS&&INAPP?'把别处复制的备份贴进来':LS||NET?'不方便存文件？用复制粘贴':'复制粘贴备份'}</summary>${LS&&INAPP?'':'<div class="row"><button data-a="json">复制完整备份</button></div>'}<label class="f">导入备份<textarea id="imp" rows="3" placeholder="把“复制完整备份”得到的内容贴在这里" data-c="imp">${esc(S.imp)}</textarea></label><div class="row"><button data-a="imp">导入</button><span class="dim sm grow">只补上缺少的雀士和对局，不会改动已有的。</span></div></details>${bad?`<p class="neg sm">有 ${bad} 场对局的内容不完整，没有显示，也没有删除。</p>`:''}</section>${LS&&!INAPP?`<section class="card"><h2>放到主屏幕</h2>${homed()?'<p>现在就是从主屏幕打开的，断网也能记。</p>':canAdd?'<p>像 App 一样打开，断网也能记。</p><button class="go" data-a="addhome">安装</button>':`<p>像 App 一样打开，断网也能记。</p>${IOS?HOW()+'<p class="dim sm">Safari 可能清掉一周没打开过的网站数据，放到主屏幕后就不会。主屏幕上是一本新的，先在这里“下载备份”，再到那边“从备份恢复”。</p>':'<ul class="hs"><li><b>iPhone</b>用 Safari 打开，点“分享”，再点“添加到主屏幕”。主屏幕上是一本新的，战绩用备份带过去。</li><li><b>安卓、电脑</b>Chrome 或 Edge 的菜单里点“安装”或“添加到主屏幕”。</li></ul>'}`}</section>`:''}</div>`]}
 const old0=()=>({t:'',d:day(Date.now()-CUT),len:'south',r4:'',r3:''});
@@ -2055,14 +2089,14 @@ addEventListener('popstate',e=>{const n=e.state?.d,o=hd;if(n==null||!players||!g
 let rv0,ry0=0;
 function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
-  for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&(v.startsWith('rules-')||v=='old'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  for(const a of document.querySelectorAll('nav a')){const h=a.hash.slice(1),on=h==v||(h=='rank'&&/^(p-|yaku|words)/.test(v))||(h=='log'&&v.startsWith('g-'))||(h=='rules'&&(v.startsWith('rules-')||v=='old'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(!players||!games){band.innerHTML='';app.innerHTML=`<p class="${err?'card':'dim'}">${esc(err||'正在读取战绩…')}</p>`;return}
   if(auto&&v=='play'){auto=false;if(dBack())return render();const l=lives();if(!S.live&&!S.form&&l.length==1&&Date.now()-l[0].ts<6*36e5){S.live=l[0].id;syncRi();return render()}}
   const fx=fxTick(g);
   const gd=v.startsWith('g-')&&games.find(x=>x.id==v.slice(2)&&x.status=='done');
   document.body.className=v!='play'?'':S.form?'is-form':g?S.hand?'is-live is-hand':'is-live':'';
   const f=document.activeElement,key=f&&f!=document.body?(f.id?'#'+CSS.escape(f.id):f.dataset.a?`[data-a="${f.dataset.a}"]`+(f.dataset.v==null?':not([data-v])':`[data-v="${CSS.escape(f.dataset.v)}"]`):''):'',ms=$('#met')?.scrollLeft;
-  let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='old'?vOld():v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
+  let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='words'?vWords():v=='old'?vOld():v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
   catch(e){dOff=true;[b,m]=lost('这里打不开','战绩都还在，没有改动。先下载一份备份，再刷新试试','rules-b','去备份');setTimeout(()=>{throw e})}
   document.body.classList.toggle('bare',!m&&!err);
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();
