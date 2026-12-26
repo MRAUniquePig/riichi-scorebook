@@ -292,18 +292,18 @@ const oldCell=s=>{s=oldTh(s.replace(/^\s*"|"\s*$/g,'').replace(/^'/,'').trim());
 const oldCsv=l=>{const o=[];let c='',q=false;for(const x of l)if(x=='"')q=!q;else if(x==','&&!q){o.push(c);c=''}else c+=x;return[...o,c].map(oldCell)};
 function oldRows(text,now){
   const T=String(text).normalize('NFKC').replace(/[−–—▲△]\s*/g,'-').replace(/\r\n?/g,'\n'),tab=T.includes('\t'),L=T.split('\n'),out=[];
-  // 用逗号隔开的表：至少有一行是三个以上不带数字的格子
-  const csv=!tab&&L.some(l=>!/(^|[\s,:])[+-]?\d{2,}/.test(l)&&l.split(',').filter(c=>c.trim()&&!/\s/.test(c.trim())).length>2);
   const known=x=>oldNum(x)==null&&!oldHm(x)&&!oldDay(x,now)&&!OLD_LAB.test(x)&&!OLD_SUM.test(x)&&!/^(-+|\/|无|没来|休)$/.test(x);
   const words=l=>oldTh(l.replace(/[()[\]"]/g,' ')).split(/[\s,、;|]+/).flatMap(w=>w.includes('/')&&!oldDay(w,now)?w.split('/'):[w]).flatMap(w=>{
     w=w.replace(/[:=]$/,'').replace(/^([+-]?\d+(\.\d+)?)(点|分|pts?)$/i,'$1');if(!w||oldNum(w)!=null||oldHm(w)||oldDay(w,now))return w?[w]:[];
-    const m=/^(.*?[^\d.+-])([:=]?)([+-]?\d+(?:\.\d+)?)(点|分|pts?)?$/i.exec(w);return m&&(m[2]||/^[+-]|\.|\d{3}/.test(m[3]))?[m[1].replace(/[:=]$/,''),m[3]]:[w]}).filter(w=>w&&!/^(第?[1-4一二三四]位|[东南西北]家|起家)$/.test(w));
+    const c=/^(.+?)[:=]([+-]?\d+(?:\.\d+)?)(点|分|pts?)?$/i.exec(w)||/^(.*?[^\d.+-])([+-]?\d+(?:\.\d+)?)(点|分|pts?)?$/i.exec(w)||/^(.*\D\d{1,2})([+-]\d+(?:\.\d+)?)$/.exec(w);return c&&(w[c[1].length]==':'||w[c[1].length]=='='||/^[+-]|\.|\d{3}/.test(c[2]))?[c[1],c[2]]:[w]}).filter(w=>w&&!/^(第?[1-4一二三四]位|[东南西北]家|起家)$/.test(w));
+  // 用逗号隔开的表：至少有一行是三个以上、不带数的格子
+  const csv=!tab&&L.some(l=>{const c=l.split(',').map(x=>x.trim()).filter(Boolean);return c.length>2&&c.every(x=>{const w=words(x);return w.length==1&&oldNum(w[0])==null})});
   let head=null,own=null,cur=null,day=null;
-  const flush=()=>{if(cur){const n=cur.type=='三麻'?3:4;if(cur.names.length!=n)cur.err=`这一场只有 ${cur.names.length} 家`;delete cur.type;delete cur.k;out.push(cur);cur=null}};
+  const flush=()=>{if(cur){const n=cur.type=='三麻'?3:4;if(cur.names.length!=n)cur.err=`这一场有 ${cur.names.length} 家`;else if(cur.names.some(x=>!x)||cur.v.includes(null))cur.err='有的名字或点数空着';else if(new Set(cur.names).size<n)cur.err='同一个人写了两次';delete cur.type;delete cur.k;out.push(cur);cur=null}};
   L.forEach((l,i)=>{
     if(!l.trim())return;const row={n:i+1,s:l.trim()},P=tab?l.split('\t').map(oldCell):csv&&l.includes(',')?oldCsv(l):null;
     if(P&&P.includes('雀士')&&P.includes('点数')){own=Object.fromEntries(P.map((c,j)=>[c,j]));return}
-    if(own&&P&&P.length>own.点数){const g=k=>P[own[k]]||'',k=g('时间')+g('类型');if(g('类型')=='任务麻将')return;if(cur?.k!=k)flush();const[a,b]=g('时间').split(/\s+/);cur||={...row,k,type:g('类型'),names:[],v:[],w:[],day:oldDay(a,now),hm:oldHm(b||''),len:g('局数')=='东风'?'east':'south'};cur.names.push(g('雀士'));cur.v.push(oldNum(g('点数')));cur.w.push('东南西北'.indexOf(g('座位')));return}
+    if(own&&P&&P.length>own.点数){const g=k=>P[own[k]]||'',k=g('时间')+g('类型');if(g('类型')=='任务麻将')return;if(cur?.k!=k)flush();const[a,b]=g('时间').split(/\s+/);cur||={...row,k,type:g('类型'),names:[],v:[],w:[],day:oldDay(a,now),hm:oldHm(b||''),len:g('局数')=='东风'?'east':'south'};cur.names.push(g('雀士'));cur.v.push(oldNum(g('点数')));cur.w.push('东南西北'.indexOf(g('座位')||'?'));if(cur.names.length==(cur.type=='三麻'?3:4))flush();return}
     let q=words(l);if(!q.length||OLD_SUM.test(q[0]))return;const cells=P&&P.filter(Boolean).flatMap(c=>{const w=c.split(/\s+/);return w.length>1&&w.every(x=>oldDay(x,now)||oldHm(x)||!x.replace(OLD_WK,''))?w:[c]});
     // 日期和时刻只在开头找。12.1 这种也可能是得分，数刚好多出一个时才当日期
     const D=x=>oldDay(x,now),nums=q.filter(x=>oldNum(x)!=null).length,amb=x=>/^\d{1,2}\.\d{1,2}$/.test(x),hi=(cells||q).findIndex(x=>oldHm(x)),hx=hi<0?null:oldHm((cells||q)[hi]);if(hx)row.hm=hx;

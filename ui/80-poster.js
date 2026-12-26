@@ -49,7 +49,7 @@ function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW
 /* 单场：一位的牌和点数最大，往下是各家怎么算的、点数怎么走的、关键的一局 */
 async function pGame(g){
   const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),h=g.rounds?.length>1?replay(g).h:null,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'东南西北一二三四局本场'),{x}=p;let y=112;
-  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmn(g.ts)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
+  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmng(g)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
   p.tile(1,PX+6,y+66,238,-5);const X=390,mw=PW-X-PX;
   p.t(N(w),X,y+126,'b',74,{mw});p.t(nf(g.final[w]),X-6,y+306,'n',206,{mw});const a=p.t(sg(s.pt[w]),X,y+388,'n',66);p.t(P[w],X+a+26,y+384,'t',27,{f:PC.d,mw:mw-a-26,min:20});
   y+=442;for(const i of o.slice(1)){p.line(y);p.tile(s.rank[i],PX,y+24,64);const c=PW-PX-176,pw=p.t(nf(g.final[i]),c,y+84,'n',64,{al:'r',f:g.final[i]<0?PC.n:PC.w});p.t(sg(s.pt[i]),PW-PX,y+82,'n',50,{al:'r',f:PC.d});const m=c-pw-34-(PX+96);p.t(N(i),PX+96,y+64,'b',42,{mw:m});p.t(P[i],PX+96,y+104,'t',25,{f:PC.f,mw:m,min:20});y+=134}
@@ -64,7 +64,7 @@ async function pGame(g){
 /* 任务麻将：赢的那队和比分最大，往下是五个任务谁先过的、四家点数 */
 async function pTask(g){
   const R=replay(g),e=tkEnd(g,R),W=e&&e.s>=0?e.s:-1,s=W<0?0:W,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'胜平手过关比荣摸东西南北一二三四局先和五役'),{x}=p,M=PW/2;let y=112;
-  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmn(g.ts)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
+  const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmng(g)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
   // 象牙小牌：过了的写荣或摸，没过的留一个空位
   const tl=(X,Y,w,c,f)=>{if(!c){x.strokeStyle='#ffffff3d';x.lineWidth=2.5;x.setLineDash([7,7]);x.beginPath();x.roundRect(X,Y,w,w*1.4,w*.14);x.stroke();x.setLineDash([]);return}p.tile(-1,X,Y,w);x.textAlign='left';const q=w*.66,k=p.wid(c,'s',q);p.t(c,X+(w-k)/2,Y+w*.9,'s',q,{f})};
   if(W<0)tl(PX+6,y+62,190,'平','#2b2e32');else p.tile(1,PX+6,y+62,190,-5);
@@ -84,10 +84,10 @@ async function pDay(k,gs){
   const x1=PW-PX-190,cw=Math.min(74,(x1-PX-250)/per),x0=x1-per*cw,t=Math.min(52,cw-8),rh=t*1.34+16;
   for(const[id,q]of l.slice(1)){p.line(y);const H=Math.max(112,rows*rh+36),m=y+H/2;p.t(nm(id),PX,m+15,'b',42,{mw:x0-PX-24});p.t(sg(q.pt),PW-PX,m+22,'n',62,{al:'r',f:q.pt<0?PC.n:PC.w});
     q.r.forEach((r,i)=>{const X=x0+(i%per)*cw,Y=m-(rows*rh)/2+Math.floor(i/per)*rh+5;if(r)p.tile(r,X,Y,t);else{p.x.fillStyle='#ffffff14';p.x.beginPath();p.x.roundRect(X,Y,t,t*1.34,t*.14);p.x.fill()}});y+=H}
-  const B=bests(gs),f=[],G=id=>gs.find(g=>g.id==id);
-  if(B.hand){const g=G(B.hand.g),b=keyR(g).big;f.push([B.hand.w.han>=13?'役满':'最大和牌',nm(B.hand.id),nf(B.hand.v),`${hm(g.ts)} 那场 ${b.k}，${[hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')}`,'b'])}
-  if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${hm(G(B.back.g).ts)} 那场一度落后，还是拿下了一位`,'b']);
-  if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${hm(G(B.lo.g).ts)} 那场的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${hm(G(B.hi.g).ts)} 那场的终局点数`,'b']);
+  const B=bests(gs),f=[],G=id=>gs.find(g=>g.id==id),at=id=>{const g=G(id);return hmg(g)+(g.nt?'':' 那场')};
+  if(B.hand){const g=G(B.hand.g),b=keyR(g).big;f.push([B.hand.w.han>=13?'役满':'最大和牌',nm(B.hand.id),nf(B.hand.v),`${hmg(g)}${g.nt?'':' 那场'} ${b.k}，${[hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')}`,'b'])}
+  if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${at(B.back.g)}一度落后，还是拿下了一位`,'b']);
+  if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${at(B.lo.g)}的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${at(B.hi.g)}的终局点数`,'b']);
   y=p.qr(p.facts(y,f),...gs);return out(p,p.foot(y),dn(k),'战绩-'+k)}
 /* 个人：名次章和总得分最大，往下是顺位、累计得分、几项比率、称号、最大和牌、常和的役 */
 async function pMe(id){

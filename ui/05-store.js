@@ -59,6 +59,8 @@ async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.leng
 const twK=g=>g.mode+(g.task?'t':'')+g.seats.map((s,i)=>nm(s)+'\t'+g.final[i]).sort().join('\n'),dupOf=(g,ok)=>Array.isArray(g.final)?games.find(q=>q.status=='done'&&(!ok||ok.has(q.id))&&Math.abs(q.ts-g.ts)<(g.task?36e5:432e5)&&twK(q)==twK(g)):null,
   kept=g=>games.find(q=>q.id==g.id&&q.status=='done')||dupOf(g,new Set(games.map(q=>q.id).filter(i=>!guest?.gs?.some(x=>x.id==i))));
 const isGu=g=>!!guest?.gs?.includes(g),GG=id=>{const u=guest?.gs?.find(g=>g.id==id);return u&&view().startsWith('s-')?u:games.find(g=>g.id==id)||u}; // 正在看别人发来的，就先认链接里那一份
+// 贴进来的旧账多半只写了日期（nt）：不显示编出来的时刻，写是那天的第几场
+const nth=g=>(isGu(g)?guest.gs:done()).filter(q=>dkey(q.ts)==dkey(g.ts)&&(q.ts<g.ts||q.id==g.id)).length,hmg=g=>g.nt?`第 ${nth(g)} 场`:hm(g.ts),hmng=g=>g.nt?hmg(g):hmn(g.ts);
 function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
   if(!guest.gs)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
   const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(class="ln" )?(href="#|data-v=")g-([\w-]+)"/g,(m,ln,a,id)=>{const i=gs.findIndex(g=>g.id==id);return ln||i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');

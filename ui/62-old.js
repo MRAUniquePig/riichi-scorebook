@@ -27,7 +27,7 @@ const vOld=()=>[`<p class="crumb"><a href="#rules-b">备份</a></p><div class="h
   `<section class="card one"><label class="f">把内容贴在这里<textarea id="oldt" data-c="old" rows="7" spellcheck="false" autocapitalize="off">${esc((S.old||old0()).t)}</textarea></label><div id="oldp" aria-live="polite">${oldP()}</div></section>`];
 let oldU=null; // 刚贴进来的这一批，可以整批撤销
 const OA={oldgo:async()=>{const{gs}=oldRead();if(!gs.length)return;const m=[...new Set(gs.flatMap(g=>g.names.map(nameIn)))].map((name,i)=>({id:uid()+'p'+i,name,ts:Date.now()+i})),b=uid(),had=new Set(players.map(p=>p.id));
-    const l=gs.map((g,i)=>({id:b+'g'+i,mode:g.mode,len:g.len,rule:g.rule,seats:g.names.map(x=>m.find(p=>p.name==nameIn(x)).id),rounds:[],final:g.final,ts:g.ts,status:'done',note:'',...(g.seat?{}:{ns:true})}));
+    const l=gs.map((g,i)=>({id:b+'g'+i,mode:g.mode,len:g.len,rule:g.rule,seats:g.names.map(x=>m.find(p=>p.name==nameIn(x)).id),rounds:[],final:g.final,ts:g.ts,status:'done',note:'',...(g.seat?{}:{ns:true}),...(g.hm?{}:{nt:true})}));
     if(!await restore(JSON.stringify({players:m,games:l})))return;const c=l.filter(g=>games.some(q=>q.id==g.id));if(!c.length)return toast('这些场次本来就有了');
     oldU={g:c.map(g=>g.id),p:players.filter(p=>!had.has(p.id)).map(p=>p.id)};S.old=null;toast(`存进了 ${c.length} 场${c.length<l.length?`，另外 ${l.length-c.length} 场本来就有`:''}`,['unold','撤销',''],20000);location.hash='log'},
   unold:async()=>{const u=oldU;if(!u)return;oldU=null;const run=async()=>{for(const id of u.g)if(games.some(g=>g.id==id)){await db.doc('games/'+id).delete();games=games.filter(g=>g.id!=id)}for(const id of u.p)if(!games.some(g=>g.seats.includes(id))&&players.some(p=>p.id==id)){await db.doc('players/'+id).delete();players=players.filter(p=>p.id!=id)}};
