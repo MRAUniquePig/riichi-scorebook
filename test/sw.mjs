@@ -3,11 +3,11 @@
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import assert from 'node:assert/strict';
 const dir = process.argv[2] || 'docs', O = 'https://x.github.io', B = O + '/riichi/';
 const store = new Map(), key = q => new URL(typeof q == 'string' ? q : q.url, B).href;
-class Cache { constructor() { this.m = new Map() } async match(q) { return this.m.get(key(q))?.clone() } async put(q, r) { this.m.set(key(q), r) } async addAll(l) { for (const f of l) { const r = await net(new URL(f, B).href); if (!r.ok) throw new Error('装不上 ' + f); this.m.set(key(f), r) } } }
+class Cache { constructor() { this.m = new Map() } async match(q) { return this.m.get(key(q))?.clone() } async put(q, r) { this.m.set(key(q), r) } async addAll(l) { for (const f of l) { if (f.cache != 'reload') throw new Error('装新版时要绕过浏览器缓存'); const r = await net(f.url); if (!r.ok) throw new Error('装不上 ' + f.url); this.m.set(key(f), r) } } }
 const caches = { async open(n) { if (!store.has(n)) store.set(n, new Cache()); return store.get(n) }, async keys() { return [...store.keys()] }, async delete(n) { return store.delete(n) }, async match(q) { for (const c of store.values()) { const r = await c.match(q); if (r) return r } } };
 let online = true, tag = '', hits = [];
 const net = async q => { const u = new URL(key(q)); hits.push(u.href); if (!online) throw new TypeError('断网'); if (u.origin != O) return new Response('字体'); const f = path.join(dir, u.pathname.slice('/riichi/'.length) || 'index.html'); return fs.existsSync(f) ? new Response(fs.readFileSync(f).toString('latin1') + tag) : new Response('', { status: 404 }) };
-const load = src => { const on = {}, self = { addEventListener: (k, f) => on[k] = f, skipWaiting: async () => {}, clients: { claim: async () => {} } }; vm.runInNewContext(src, { self, caches, fetch: net, location: new URL(B + 'sw.js'), URL, Promise, setTimeout, console }); return on };
+const load = src => { const on = {}, self = { addEventListener: (k, f) => on[k] = f, skipWaiting: async () => {}, clients: { claim: async () => {} } }; vm.runInNewContext(src, { self, caches, fetch: net, location: new URL(B + 'sw.js'), URL, Request, Promise, setTimeout, console }); return on };
 const wait = async (f, e = {}) => { let p; f({ ...e, waitUntil: x => p = x, respondWith: x => p = x }); return p };
 const get = (on, u, mode = 'no-cors', method = 'GET') => wait(on.fetch, { request: { url: new URL(u, B).href, mode, method } });
 
@@ -20,8 +20,8 @@ let on = load(src); await wait(on.install); await wait(on.activate); assert.equa
 tag = '<!--新-->'; assert.match(await (await get(on, './?demo', 'navigate')).text(), /<!--新-->$/);
 hits = []; assert.equal((await get(on, css)).status, 200); assert.equal(hits.length, 0, '贴图不该再下载');
 assert(hits.every(u => u.startsWith(O)), '页面不应连别的网站：' + hits.find(u => !u.startsWith(O)));
-// 断网：页面、贴图（含字体）、演示都还在，页面用的是上次存下的最新一份
-online = false; assert.match(await (await get(on, './', 'navigate')).text(), /<!--新-->$/); assert.match(await (await get(on, './?demo', 'navigate')).text(), /日麻|æ/);
+// 断网：页面、贴图（含字体）、演示都还在，页面和贴图是同一套
+online = false; assert.doesNotMatch(await (await get(on, './', 'navigate')).text(), /<!--新-->$/); assert.match(await (await get(on, './?demo', 'navigate')).text(), /日麻|æ/);
 for (const f of [css, more, 'demo.js', 'manifest.webmanifest', 'icon-192.png']) assert.equal((await get(on, f)).status, 200, f);
 // 提交类请求不拦
 assert.equal(await get(on, './', 'cors', 'POST'), undefined);

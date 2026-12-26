@@ -1,7 +1,7 @@
 // 服务端测试：用临时目录和随机端口，不碰真实数据
 import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert';import http from 'node:http';
 const SRC=new URL('../dist/server.mjs',import.meta.url).pathname,dir=fs.mkdtempSync(path.join(os.tmpdir(),'rs-'));
-const boot=(args=[])=>new Promise((ok,no)=>{const c=spawn('node',[SRC,...args],{env:{...process.env,PORT:'0',DATA_DIR:dir}});let o='';c.stdout.on('data',b=>{o+=b;const m=o.match(/http:\/\/localhost:\d+\/t\/[\w-]+\//);if(m&&o.includes('数据保存'))ok({c,u:m[0],o})});c.stderr.on('data',b=>o+=b);c.on('exit',()=>no(new Error(o)))});
+const boot=(args=[],env={})=>new Promise((ok,no)=>{const c=spawn('node',[SRC,...args],{env:{...process.env,PORT:'0',DATA_DIR:dir,...env}});let o='';c.stdout.on('data',b=>{o+=b;const m=o.match(/http:\/\/localhost:\d+\/t\/[\w-]+\//);if(m&&o.includes('数据保存'))ok({c,u:m[0],o})});c.stderr.on('data',b=>o+=b);c.on('exit',()=>no(new Error(o)))});
 const stop=s=>new Promise(r=>{s.c.on('exit',r);s.c.kill('SIGTERM')});
 let S=await boot();
 const post=(k,b,h={})=>fetch(S.u+'api/doc/'+k,{method:'POST',headers:{'content-type':'application/json',...h},body:typeof b=='string'?b:JSON.stringify(b)}).then(async r=>({s:r.status,...await r.json()}));
@@ -25,6 +25,12 @@ try{
   assert.deepEqual(two.map(x=>x.s).sort(),[200,409]);const lose=two.find(x=>x.s==409),win=two.find(x=>x.s==200);assert.equal(lose.d.rounds.length,1);assert.equal(lose.v,win.v);
   // 30 台同时抢：正好一个成功
   const many=await Promise.all([...Array(30)].map((_,n)=>post('games/g1',{op:'set',base:win.v,data:{...G,rounds:[{type:'abort'},{type:'abort',n}]}})));assert.equal(many.filter(x=>x.s==200).length,1);
+  // 回应丢了重发：编号一样就算同一次，哪怕中间别人已经撤销；编号不同照样拒绝
+  {const a=await post('games/r1',{op:'set',base:0,data:G,rid:'x1'}),one={...G,rounds:[{type:'abort'}]},b=await post('games/r1',{op:'set',base:a.v,data:one,rid:'x2'});await post('games/r1',{op:'set',base:b.v,data:G,rid:'x3'});
+   const c=await post('games/r1',{op:'set',base:a.v,data:one,rid:'x2'});assert.equal(c.s,200);assert.equal(c.v,b.v);assert.equal((await post('games/r1',{op:'set',base:a.v,data:one,rid:'x4'})).s,409);
+   await until(()=>A.ev.filter(e=>e[0]=='doc'&&e[1].k=='games/r1').length>2);assert.equal(A.ev.filter(e=>e[0]=='doc'&&e[1].k=='games/r1').at(-1)[1].d.rounds.length,0);
+   const last=A.ev.filter(e=>e[0]=='doc'&&e[1].k=='games/r1').at(-1)[1].v,d=await post('games/r1',{op:'delete',base:last,rid:'x5'});assert.equal(d.s,200);assert.equal((await post('games/r1',{op:'delete',base:last,rid:'x5'})).s,200);
+   await until(()=>A.ev.some(e=>e[0]=='doc'&&e[1].k=='games/r1'&&!e[1].d));const g=A.ev.find(e=>e[0]=='doc'&&e[1].k=='games/r1'&&!e[1].d)[1];assert.ok(g.v>last);const e=await post('games/r1',{op:'set',base:0,data:G,rid:'x6'});assert.ok(e.v>g.v);await post('games/r1',{op:'delete',base:e.v})}
   // 立直标记的局部更新不会丢掉已记的局
   let v=many.find(x=>x.s==200).v,q=await post('games/g1',{op:'update',base:v,data:{ri:[2]}});assert.equal(q.s,200);
   await until(()=>A.ev.some(e=>e[0]=='doc'&&e[1].v==q.v&&e[1].d.ri[0]==2&&e[1].d.rounds.length==2));
@@ -57,7 +63,9 @@ try{
   // 同一个文件夹开了两份服务，轮流记也不会互相盖掉；拿着旧版本的改动照样被拒绝
   {const S2=await boot(),a=await post('games/m1',{op:'set',base:0,data:G}),b=await on(S2,'games/m2',{op:'set',base:0,data:G});assert.equal(b.s,200);
    const c=await post('games/m1',{op:'set',base:a.v,data:{...G,rounds:[{type:'abort'}]}});assert.equal(c.s,200);const st=await on(S2,'games/m1',{op:'set',base:a.v,data:G});assert.equal(st.s,409);assert.equal(st.d.rounds.length,1);
-   assert.ok(disk()['games/m1'].d.rounds.length==1&&disk()['games/m2']);await stop(S2)}
+   assert.ok(disk()['games/m1'].d.rounds.length==1&&disk()['games/m2']);
+   // 两份同时猛写，一条都不能少
+   const l=(await Promise.all([...Array(60)].map((_,i)=>on(i%2?S2:S,'games/n'+i,{op:'set',base:0,data:G})))).filter(x=>x.s!=200);assert.equal(l.length,0);const z=disk();assert.ok([...Array(60).keys()].every(i=>z['games/n'+i]),'两份服务互相盖掉了');assert.ok(!fs.existsSync(path.join(dir,'write.lock')));await stop(S2)}
   // 开着的时候把备份复制回来：读进来接着写，不会被内存里的旧内容盖掉
   {const x=disk();x['games/back']={v:5,d:{...G,note:'从备份回来的'}};fs.writeFileSync(F,JSON.stringify({docs:x}));assert.equal((await post('players/n',{op:'set',base:0,data:{name:'新'}})).s,200);assert.equal(disk()['games/back'].d.note,'从备份回来的');assert.ok((await all())['games/back'])}
   // 写到一半被强行关掉：说过存上的都在，文件是完整的，剩下的半个临时文件不碍事
@@ -68,6 +76,10 @@ try{
   let C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.equal(C.ev.find(e=>e[0]=='all')[1]['games/g1'].d.rounds.length,2);C.close();await stop(S);
   S=await boot(['--new-link']);assert.notEqual(new URL(S.u).pathname,new URL(old).pathname);assert.equal((await fetch(new URL(new URL(old).pathname,S.u))).status,404);
   C=listen();await until(()=>C.ev.some(e=>e[0]=='all'));assert.ok(C.ev.find(e=>e[0]=='all')[1]['games/g1']);C.close();await stop(S);
+  // 填了 PUBLIC_URL：转发时没带原来的网址，也认得是自己人；别的网站还是不行
+  S=await boot([],{PUBLIC_URL:'https://mj.example.com/'});assert.equal((await post('players/pu',{op:'set',base:0,data:{name:'远'}},{origin:'https://mj.example.com'})).s,200);assert.equal((await post('players/pv',{op:'set',base:0,data:{name:'远'}},{origin:'https://evil.example'})).s,403);
+  // 端口被占用、没启动成的 --new-link 不能把正在用的链接换掉
+  {const k=fs.readFileSync(path.join(dir,'link-key.txt'),'utf8');await assert.rejects(boot(['--new-link'],{PORT:new URL(S.u).port}),/已经被占用/);assert.equal(fs.readFileSync(path.join(dir,'link-key.txt'),'utf8'),k);await stop(S)}
   // 数据文件坏了要拒绝启动，不能覆盖
   for(const t of['{坏','','{}','{"docs":[]}','{"docs":{"games/a":{"v":1}}}']){fs.writeFileSync(F,t);await assert.rejects(boot(),e=>/战绩文件读不出来/.test(e.message)&&e.message.includes(path.join(dir,'backup')));assert.equal(fs.readFileSync(F,'utf8'),t)}
   console.log('server ok');

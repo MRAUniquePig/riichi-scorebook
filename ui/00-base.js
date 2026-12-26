@@ -19,25 +19,27 @@ const T=c=>`<span class="tl"><i class="t${c}"></i></span>`,wind=i=>T('ESWN'[i]),
 // 在 claude.ai 里用它的数据库；由 server.mjs 打开时（地址是 /t/钥匙/）用下面这一套，不需要账号
 const NET=!window.claude&&/^\/t\/[\w-]+\/$/.test(location.pathname);let online=0;
 function netDb(){
-  const D=Object.create(null),subs=[],J=x=>JSON.parse(JSON.stringify(x));let es,seen=0,ready=false,down=0,dead=false;
+  const D=Object.create(null),subs=[],J=x=>JSON.parse(JSON.stringify(x));let es,seen=0,ready=false,down=0,dead=false,nap=0;const gone=new Map(); // gone：删掉时的版本号，迟到的回应不能把它变回来
   const fire=c=>{if(ready)for(const[k,f]of subs)if(!c||k==c)f({docs:Object.keys(D).filter(x=>x.startsWith(k+'/')).sort().map(x=>({id:x.slice(k.length+1),data:()=>J(D[x].d)})),metadata:{fromCache:false}})};
   const up=()=>{clearTimeout(down);down=0;if(err){err='';soft()}},lost=()=>{down||=setTimeout(()=>{err='和记分服务断开了，正在重新连接。请确认网络正常，开着服务的电脑没有休眠。';soft()},4000)};
   const open=()=>{es?.close();seen=Date.now();es=new EventSource('api/live');const on=(n,f)=>es.addEventListener(n,e=>{seen=Date.now();f(JSON.parse(e.data))});
     on('all',a=>{for(const k in D)delete D[k];Object.assign(D,a);ready=true;up();fire()});
-    on('doc',({k,v,d})=>{if(d){if((D[k]?.v||0)>=v)return;D[k]={v,d}}else delete D[k];fire(k.split('/')[0])});
+    on('doc',({k,v,d})=>{if((D[k]?.v||0)>=v&&v||gone.get(k)>v)return;if(d)D[k]={v,d};else{delete D[k];if(v)gone.set(k,v)}fire(k.split('/')[0])});
     on('ping',n=>{online=n;for(const e of document.querySelectorAll('[data-on]'))e.textContent=n>1?n+' 台在线':'邀请朋友'});
     const me=es;es.onerror=()=>{lost();if(me.readyState==2)setTimeout(async()=>{if(es!=me)return;
       if((await fetch('api/links').catch(()=>null))?.status==404){dead=true;clearTimeout(down);err='这个链接已经换了，请找记分的朋友要一次新链接。';return soft()}open()},3000)}};
   const stale=n=>{if(!dead&&document.visibilityState=='visible'&&Date.now()-seen>n){lost();open()}};
-  setInterval(()=>stale(40000),10000);document.addEventListener('visibilitychange',()=>stale(20000));addEventListener('online',()=>stale(0));
-  // 网络不稳时回应可能丢了，其实已经存上。带着同一个 base 重发不会存两遍：已经存过就会得到 409，内容又正好一样，算成功
-  const send=async(p,op,data)=>{const base=D[p]?.v||0,c=p.split('/')[0],want=op=='delete'?null:op=='set'?J(data):{...D[p]?.d,...J(data)},put=(v,d)=>{if(d)D[p]={v,d};else delete D[p];fire(c)};
+  setInterval(()=>stale(40000),10000);
+  // 同一个浏览器对一个网址最多连六条，每条推送占一条。藏在后面的标签页过半分钟就先断开，回到前台再连，不然第七个标签页打不开
+  document.addEventListener('visibilitychange',()=>{clearTimeout(nap);if(document.visibilityState=='hidden')nap=setTimeout(()=>{es?.close();es=null;clearTimeout(down);down=0},30000);else if(es)stale(20000);else if(!dead)open()});addEventListener('online',()=>stale(0));
+  // 网络不稳时回应可能丢了，其实已经存上。每次写入带一个编号 rid，重发时服务端认得出是同一次，不会存两遍。服务端重启过就靠内容比：得到 409，内容又正好一样，也算成功
+  const send=async(p,op,data)=>{const base=D[p]?.v||0,rid=uid()+uid(),c=p.split('/')[0],want=op=='delete'?null:op=='set'?J(data):{...D[p]?.d,...J(data)},put=(v,d)=>{if(d)D[p]={v,d};else delete D[p];fire(c)};
     for(let k=0;;k++){let r,x;
-      try{r=await fetch('api/doc/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,base,data}),signal:AbortSignal.timeout?.(8000)});x=await r.json().catch(()=>({}))}
+      try{r=await fetch('api/doc/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,base,data,rid}),signal:AbortSignal.timeout?.(8000)});x=await r.json().catch(()=>({}))}
       catch{if(k>1)throw{code:'offline'};await new Promise(z=>setTimeout(z,400*(k+1)));continue}
       if(r.status==409){if(!x.d||(D[p]?.v||0)<x.v)put(x.v,x.d);if(k&&same(x.d,want))return;throw{code:'conflict'}}
       if(!r.ok)throw{code:r.status==507?'quota_exceeded':r.status==404?'gone':r.status==400||r.status==413?'bad':'server'};
-      if((D[p]?.v||0)==base)put(x.v,want);return}};
+      if((D[p]?.v||0)==base&&!(gone.get(p)>=x.v))put(x.v,want);return}};
   open();return{doc:p=>({set:d=>send(p,'set',d),update:d=>send(p,'update',d),delete:()=>send(p,'delete')}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(ready)fire(c)}})}
 }
 
@@ -70,21 +72,21 @@ async function save(path,data,msg){
   try{await rq;for(let k=0;;k++){const x=typeof data=='function'?data():data;if(x===null&&data)throw{code:'conflict'};const was=whole(cur());
       try{x?await db.doc(path).set(JSON.parse(JSON.stringify(x))):await db.doc(path).delete()}
       catch(e){if(!(x&&gid&&whole(cur())==whole(x))){if(e?.code!='conflict'||typeof data!='function'||k>3)throw e;continue}} // 报错但其实已经存上，算成功
-      if(x&&gid&&whole(cur())==was)put({...x,id:gid}); // 推送先到的话，本地已经是最新的，不能再用自己这份盖回去
+      if(x&&gid&&!NET&&!LS&&whole(cur())==was)put({...x,id:gid}); // 联机版和网页版存的时候已经换成新的了。不能只看内容没变就盖上去：别人可能刚撤销过，内容正好和原来一样
       if($('#toast')?.textContent=='正在保存…')$('#toast').textContent='';if(msg)toast(msg);return x||true}}
   catch(e){if(e?.code=='ri')syncRi();else if(e?.code=='conflict'&&gid){endHand();S.form=null}toast(why(e));return false}
-  finally{busy=false;clearTimeout(slow)}
+  finally{busy=false;clearTimeout(slow);later()}
 }
 const why=e=>({invalid_argument:'没有保存：你只有查看权限，请让拥有者邀请你为编辑者',quota_exceeded:'没有保存：存储空间已满',conflict:OT+'刚改过，已换成最新的，请看一下再记',ri:'立直刚有变化，请核对后再点一次',gone:'没有保存：链接已经换了，请再要一次新链接',offline:'网络不通，没有保存。连上后再点一次',bad:'没有保存：内容不对，请刷新后再试'})[e?.code]||(LS?'没有保存，请刷新后再试':'没有保存，请检查网络后重试');
 // 立直标记存在对局里，所有手机同步。连着点几下也按顺序存；这一局已经被记掉就作罢，不能算到下一局
-let rq=Promise.resolve(),rw=0;
+let rq=Promise.resolve(),rw=0,later=()=>{};
 const syncRi=()=>{const g=lg();if(g&&!rw&&S.hand?.at==null)S.ri=[...(g.ri||[])]};
 function mark(i,on=!S.ri.includes(i)){
   if(on==S.ri.includes(i))return;S.ri=tog(S.ri,i);if(S.hand?.at!=null)return;const id=S.live,n=(lg()?.rounds||[]).length,cur=()=>games.find(g=>g.id==id&&g.status=='live');rw++;
   rq=rq.then(async()=>{for(let k=0;k<4;k++){const g=cur();if(!g||!db)return;if((g.rounds||[]).length!=n){if(on)toast('这一局刚刚记完了，立直没有加上');return}
     const l=g.ri||[],ri=on?[...new Set([...l,i])]:l.filter(x=>x!=i),was=whole(g);
-    try{await db.doc('games/'+id).update({ri});const c=cur();if(c&&whole(c)==was)put({...c,ri});return}catch(e){if(e?.code!='conflict')return toast(why(e))}}}).finally(()=>{rw--;syncRi();soft()})}
+    try{await db.doc('games/'+id).update({ri});const c=cur();if(c&&!NET&&!LS&&whole(c)==was)put({...c,ri});return}catch(e){if(e?.code!='conflict')return toast(why(e))}}}).finally(()=>{rw--;syncRi();soft()})}
 const strip=({id,...g})=>g;
 // 对局内容的指纹，用来发现别人改过。键名先排序，数据库可能不保留原来的顺序
-const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x,sig=g=>JSON.stringify(canon([g.status,g.rounds,g.final,g.seats])),same=(a,b)=>JSON.stringify(canon(a??null))==JSON.stringify(canon(b??null)),whole=g=>g?JSON.stringify(canon(strip(g))):'';
+const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x,sig=g=>JSON.stringify(canon([g.status,g.rounds,g.final,g.seats,g.rule,g.len])),same=(a,b)=>JSON.stringify(canon(a??null))==JSON.stringify(canon(b??null)),whole=g=>g?JSON.stringify(canon(strip(g))):'';
 const put=x=>{games=[...games.filter(g=>g.id!=x.id),x]};

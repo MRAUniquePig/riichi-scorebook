@@ -196,7 +196,7 @@ function stats(gs){ // gs: 按时间升序的已完成对局
 }
 /* 之最：每项记下数值、雀士和对局 */
 function bests(gs){
-  const R={},ym=[],run={},up=(k,v,x)=>{if(v>0&&(!R[k]||v>R[k].v))R[k]={v,...x}};
+  const R={},ym=[],run=Object.create(null),up=(k,v,x)=>{if(v>0&&(!R[k]||v>R[k].v))R[k]={v,...x}};
   for(const g of gs){const s=settle(g.final,g.rule),h=replay(g).h,w1=s.order[0];
     g.seats.forEach((id,i)=>{const x={id,g:g.id},q=run[id]??={w:0,a:0};up('hi',g.final[i],x);if(!R.lo||g.final[i]<R.lo.v)R.lo={v:g.final[i],...x};q.w=s.rank[i]==1?q.w+1:0;q.a=s.rank[i]<g.mode?q.a+1:0;up('w',q.w,x);up('a',q.a,x)});
     const rw=h.length&&settle(h.at(-1).st.sc,g.rule).order[0]==w1; // 终局点数手动改过、换了一位的，不算逆转

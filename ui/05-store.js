@@ -35,7 +35,7 @@ async function bkSave(){if(LS&&INAPP)return toast('这个 App 里存不了文件
 // 外面来的对局（链接、备份）先过这一关：套得太深、数字大得离谱、同一个人坐两家的不要，文字的类型不对就当没写。认不得的字段留着，以后的版本多记的东西才不会丢
 const wild=(x,n=9)=>typeof x=='number'?Math.abs(x)>1e13:!!x&&typeof x=='object'&&(!n||Object.values(x).some(y=>wild(y,n-1))),txt=(x,n)=>typeof x=='string'?x.slice(0,n):'',nameIn=x=>txt(x,200).replace(/\s+/g,' ').trim().slice(0,40);
 function fit(g){if(!g||typeof g!='object'||wild(g)||!good(g)||new Set(g.seats).size<g.mode||(g.rounds||[]).length>200)return null;const r=g.rule;
-  return{...g,len:g.len=='east'?'east':'south',status:g.status=='live'?'live':'done',note:txt(g.note,400),rule:{...r,name:txt(r.name,60)||'自定义',tie:r.tie=='split'?'split':'seat',kiri:!!r.kiri,dbl:!!r.dbl},rounds:(g.rounds||[]).map(q=>({...q,note:txt(q.note,400)}))}}
+  return{...g,len:g.len=='east'?'east':'south',status:g.status=='live'?'live':'done',note:txt(g.note,400),...(g.ri?{ri:Array.isArray(g.ri)?[...new Set(g.ri)].filter(i=>Number.isInteger(i)&&i>=0&&i<g.mode):[]}:{}),rule:{...r,name:txt(r.name,60)||'自定义',tie:r.tie=='split'?'split':'seat',kiri:!!r.kiri,dbl:!!r.dbl},rounds:(g.rounds||[]).map(q=>({...q,note:txt(q.note,400)}))}}
 
 /* 把一场做成链接：内容压缩后放在网址的 # 后面，不经过任何服务器。对方打开就能看，也能存进自己的本子。
    开头一个字是写法：c 是 core.js 里的短写法，z 是压缩过的 JSON，j 是没压缩的。以前发出去的 z、j 一直要能打开 */

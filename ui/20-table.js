@@ -116,7 +116,7 @@ const ABT={四家立直:'第四家的立直牌没人荣和，就流局。',九�
 function vHand(g,st){
   const h=S.hand,n=g.mode,r=round(),bad=typeof r=='string',N=i=>esc(nm(g.seats[i])),win=h.type=='ron'||h.type=='tsumo',cur=Math.min(h.cur||0,h.w.length-1),w=win?h.w[cur]:null;
   const other=['abort','chombo','adj'].includes(h.type);if(S.dft&&S.dft.han<5&&!fuOk(S.dft.han,S.dft.fu,h.type=='tsumo'))S.dft=null;
-  const head=win?(w?(h.type=='ron'?(h.loser==null?r:`${h.w.map(x=>N(x.p)).join('、')} 荣和，${N(h.loser)} 放铳`):`${N(w.p)} 自摸`):r):h.type=='draw'?(h.nm?'点流局满贯的人':'点听牌的人'):h.type=='adj'?h.mid?'从现在的点数接着记':'手动调整点数':bad?esc(r):{abort:h.why||'途中流局',chombo:`${h.p!=null?N(h.p):''} 错和`}[h.type];
+  const head=win?(w?(h.type=='ron'?(h.loser==null?r:`${h.w.map(x=>N(x.p)).join('、')} 荣和，${N(h.loser)} 放铳`):`${N(w.p)} 自摸`):r):h.type=='draw'?(h.nm?'点流局满贯的人':'点听牌的人'):h.type=='adj'?h.mid?'从现在的点数接着记':'手动调整点数':bad?esc(r):{abort:esc(h.why||'途中流局'),chombo:`${h.p!=null?N(h.p):''} 错和`}[h.type];
   let b=h.at!=null?`<div class="wrap" role="group" aria-label="这一局的结果">${[['ron','荣和'],['tsumo','自摸'],['draw','流局'],['abort','其他']].map(([k,t])=>chip('ht',k,t,k=='abort'?other:h.type==k)).join('')}</div>`:'';
   if(other)b+=`<div class="wrap">${[['abort','途中流局'],['chombo','错和'],['adj','手动调整']].map(([k,t])=>chip('ht',k,t,h.type==k)).join('')}</div>`;
   if(win){

@@ -27,8 +27,9 @@ const MAX_BODY = 64 * 1024, MAX_DOCS = 20000, MAX_CLIENTS = 200, KEEP_BACKUPS = 
 /* ---------- 数据 ---------- */
 fs.mkdirSync(BAK, {recursive: true, mode: 0o700});
 const newKey = () => [...crypto.randomBytes(14)].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-if (process.argv.includes('--new-link') || !fs.existsSync(KEYF)) fs.writeFileSync(KEYF, newKey() + '\n', {mode: 0o600});
-const KEY = fs.readFileSync(KEYF, 'utf8').trim(), ROOT = `/t/${KEY}/`;
+let NEWK = ''; // 新钥匙等真正启动以后才写进文件：端口被占用、没启动成的话，旧链接还能用
+if (process.argv.includes('--new-link') || !fs.existsSync(KEYF)) NEWK = newKey();
+const KEY = NEWK || fs.readFileSync(KEYF, 'utf8').trim(), ROOT = `/t/${KEY}/`;
 if (!/^[\w-]{8,64}$/.test(KEY)) throw new Error(`${KEYF} 里的钥匙格式不对，删掉它再启动会生成新的`);
 
 // docs: { 'games/xxx': {v: 版本号, d: 内容} }。文件损坏时直接报错退出，绝不拿空数据盖掉它
@@ -58,6 +59,24 @@ function persist(next) {
   try { fs.writeFileSync(fd, JSON.stringify({docs: next})); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmp, FILE); mark = stamp();
 }
+
+// 同一个文件夹开了两份服务时，读和写要排队，不然会互相盖掉。锁里写着是谁：那一份已经不在了，或者 5 秒没动静，就接手
+const LOCK = path.join(DATA, 'write.lock'), ME = process.pid + '@' + os.hostname(), nap = new Int32Array(new SharedArrayBuffer(4));
+const idle = () => { try {
+  const [pid, host] = fs.readFileSync(LOCK, 'utf8').split('@'), old = Date.now() - fs.statSync(LOCK).mtimeMs;
+  if (old > 5000) return true; if (host !== os.hostname()) return false;
+  try { process.kill(+pid, 0); return false; } catch (e) { return e.code === 'ESRCH'; }
+} catch { return false; } };
+function locked(f) {
+  for (let i = 0; ; i++) try { fs.writeFileSync(LOCK, ME, {flag: 'wx', mode: 0o600}); break; } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    if (idle()) try { fs.unlinkSync(LOCK); } catch {} else if (i > 1200) throw new Error('另一份服务一直占着数据文件'); else Atomics.wait(nap, 0, 0, 5);
+  }
+  try { return f(); } finally { try { fs.unlinkSync(LOCK); } catch {} }
+}
+// 最近写成的两千次：手机没收到回应会重发，编号对得上就直接回“存好了”
+const past = new Map();
+let lastV = 0; const nextV = c => lastV = Math.max(Date.now(), lastV + 1, (c?.v ?? 0) + 1);
 
 /* ---------- 内容检查 ---------- */
 const str = (x, n) => typeof x === 'string' && x.length <= n, num = x => typeof x === 'number' && Number.isFinite(x);
@@ -116,6 +135,32 @@ const links = () => PUBLIC ? [PUBLIC + ROOT] : lan().map(a => `http://${a}:${por
 const json = (res, code, x) => res.writeHead(code, {...HEAD, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}).end(JSON.stringify(x));
 const body = req => new Promise((ok, no) => { let n = 0; const b = []; req.on('data', c => { n += c.length; if (n <= MAX_BODY) b.push(c); else if (n > 64 * MAX_BODY) req.destroy(); else { b.length = 0; no(Object.assign(new Error('too large'), {code: 413})); } }); req.on('end', () => ok(Buffer.concat(b).toString('utf8'))); req.on('error', no); });
 
+// 返回 [状态码, 内容]。全程不等待别的事，读文件、比版本、写文件一口气做完
+function write(kind, id, k, op, base, data, rid) {
+  sync(); const cur = docs[k];
+  if (rid && past.has(rid)) return [200, {v: past.get(rid)}];
+  if ((base ?? 0) !== (cur?.v ?? 0)) return [409, {error: 'conflict', v: cur?.v ?? 0, d: cur?.d ?? null}];
+  const v = nextV(cur), next = Object.assign(Object.create(null), docs);
+  const ok = out => { if (rid) { past.set(rid, out); if (past.size > 2000) past.delete(past.keys().next().value); } return [200, {v: out}]; };
+  if (op === 'delete') {
+    if (!cur) return ok(0);
+    // 另一台手机刚让他坐下开了一桌：不能删，不然那一场里没有名字
+    if (kind === 'players' && Object.keys(docs).some(q => q.startsWith('games/') && docs[q].d.seats?.includes?.(id))) return [409, {error: 'conflict', v: cur.v, d: cur.d}];
+    if (fs.existsSync(GONE) && fs.statSync(GONE).size > MAX_GONE) fs.renameSync(GONE, GONE.replace('.jsonl', '.old.jsonl'));
+    fs.appendFileSync(GONE, JSON.stringify({at: new Date().toISOString(), k, d: cur.d}) + '\n', {mode: 0o600}); // 删掉的留底，可以找回
+    delete next[k]; persist(next); docs = next; cast('doc', {k, v, d: null}); // v 告诉手机是哪一刻删的，更早的内容不能再回来
+    return ok(0);
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return [400, {error: 'invalid'}];
+  if (op === 'update' && !cur) return [409, {error: 'conflict', v: 0, d: null}];
+  const d = op === 'update' ? {...cur.d, ...data} : data;
+  if (!SHAPE[kind](d, id)) return [400, {error: 'invalid'}];
+  if (!cur && Object.keys(docs).length >= MAX_DOCS) return [507, {error: 'full'}];
+  next[k] = {v, d}; persist(next); docs = next; cast('doc', {k, v, d});
+  return ok(v);
+}
+const PUB = (() => { try { return new URL(PUBLIC).host; } catch { return ''; } })();
+
 const server = http.createServer(async (req, res) => {
   try {
     const p = req.url.split('?')[0];
@@ -133,30 +178,15 @@ const server = http.createServer(async (req, res) => {
     }
     const m = r.match(/^api\/doc\/(players|games|settings)\/([\w-]{1,64})$/);
     if (!m || req.method !== 'POST') return json(res, 404, {error: 'not_found'});
-    if (req.headers.origin && req.headers.origin.replace(/^https?:\/\//, '') !== (req.headers['x-forwarded-host'] || req.headers.host)) return json(res, 403, {error: 'origin'});
+    const from = req.headers.origin?.replace(/^https?:\/\//, ''); // 转发服务不一定带上原来的网址，填了 PUBLIC_URL 就也认它
+    if (from && from !== (req.headers['x-forwarded-host'] || req.headers.host) && from !== PUB) return json(res, 403, {error: 'origin'});
     if (!/^application\/json\b/.test(req.headers['content-type'] || '')) return json(res, 415, {error: 'type'});
 
-    // {op:'set'|'update'|'delete', base:改动所依据的版本, data}。版本对不上说明别人先改了，拒绝并给出最新内容
-    const {op, base, data} = JSON.parse(await body(req)) ?? {}, k = m[1] + '/' + m[2]; sync(); const cur = docs[k];
+    // {op:'set'|'update'|'delete', base:改动所依据的版本, data, rid:这次写入的编号}。版本对不上说明别人先改了，拒绝并给出最新内容
+    const {op, base, data, rid} = JSON.parse(await body(req)) ?? {}, k = m[1] + '/' + m[2];
     if (!['set', 'update', 'delete'].includes(op)) return json(res, 400, {error: 'invalid'});
-    if ((base ?? 0) !== (cur?.v ?? 0)) return json(res, 409, {error: 'conflict', v: cur?.v ?? 0, d: cur?.d ?? null});
-    const v = Math.max(Date.now(), (cur?.v ?? 0) + 1), next = Object.assign(Object.create(null), docs);
-    if (op === 'delete') {
-      if (!cur) return json(res, 200, {v: 0});
-      // 另一台手机刚让他坐下开了一桌：不能删，不然那一场里没有名字
-      if (m[1] === 'players' && Object.keys(docs).some(q => q.startsWith('games/') && docs[q].d.seats?.includes?.(m[2]))) return json(res, 409, {error: 'conflict', v: cur.v, d: cur.d});
-      if (fs.existsSync(GONE) && fs.statSync(GONE).size > MAX_GONE) fs.renameSync(GONE, GONE.replace('.jsonl', '.old.jsonl'));
-      fs.appendFileSync(GONE, JSON.stringify({at: new Date().toISOString(), k, d: cur.d}) + '\n', {mode: 0o600}); // 删掉的留底，可以找回
-      delete next[k]; persist(next); docs = next; cast('doc', {k, v: 0, d: null});
-      return json(res, 200, {v: 0});
-    }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return json(res, 400, {error: 'invalid'});
-    if (op === 'update' && !cur) return json(res, 409, {error: 'conflict', v: 0, d: null});
-    const d = op === 'update' ? {...cur.d, ...data} : data;
-    if (!SHAPE[m[1]](d, m[2])) return json(res, 400, {error: 'invalid'});
-    if (!cur && Object.keys(docs).length >= MAX_DOCS) return json(res, 507, {error: 'full'});
-    next[k] = {v, d}; persist(next); docs = next; cast('doc', {k, v, d});
-    return json(res, 200, {v});
+    const [code, out] = locked(() => write(m[1], m[2], k, op, base, data, str(rid, 60) && rid ? k + ' ' + rid : ''));
+    return json(res, code, out);
   } catch (e) {
     if (res.headersSent || res.destroyed) return void res.destroy();
     const code = e.code === 413 ? 413 : e instanceof SyntaxError ? 400 : ['ENOSPC', 'EDQUOT'].includes(e.code) ? 507 : 500;
@@ -170,6 +200,7 @@ server.on('error', async e => {
   console.error(e.code === 'EADDRINUSE' ? `端口 ${PORT} 已经被占用，可能战绩本已经开着了。也可以换个端口：PORT=8788 node server.mjs` : e.message); process.exit(1);
 });
 server.listen(PORT, () => {
+  if (NEWK) fs.writeFileSync(KEYF, NEWK + '\n', {mode: 0o600});
   const local = `http://localhost:${port()}${ROOT}`, l = links();
   console.log(`\n  日麻战绩本已启动\n\n  这台电脑：${local}\n${l.map(u => '  朋友手机：' + u).join('\n') || '  没有连上网络，朋友暂时打不开'}\n\n  ${PUBLIC ? '' : '朋友要和这台电脑连同一个 Wi-Fi。'}页面里点“邀请朋友”有二维码。\n  关掉这个窗口就会停止，数据保存在 ${DATA}\n`);
   if (process.argv.includes('--open') && process.platform === 'darwin') execFile('open', [local], () => {});
