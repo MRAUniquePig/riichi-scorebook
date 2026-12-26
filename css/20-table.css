@@ -213,3 +213,4 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 
 .hist .hit{animation:hit 1.8s ease-out}@keyframes hit{0%,45%{background:var(--tint);box-shadow:0 0 0 8px var(--tint)}}
 @media(max-width:340px){header .pan .foot .go small{white-space:normal;line-height:1.25;text-wrap:balance}}
+.yh button,.aka small{white-space:nowrap}.aka small{display:block;font-size:11.5px;line-height:1.2;color:var(--dim)}

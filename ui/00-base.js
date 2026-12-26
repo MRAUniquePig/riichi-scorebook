@@ -44,7 +44,7 @@ function netDb(){
 }
 
 /* ---------- 状态 ---------- */
-let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:'',fx:'',fix:'',mg:null};
+let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:'',fx:'',fix:'',mg:null,two:null};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
 const demoLn=()=>LS&&!DEMO?'<p><a class="ln" href="?demo#rank">先看看记了一个月是什么样</a></p>':'';

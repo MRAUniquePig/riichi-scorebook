@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="0c69f81893">
+<meta name="ver" content="7df650e730">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
@@ -17,7 +17,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-0c69f81893').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-7df650e730').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -399,6 +399,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 
 .hist .hit{animation:hit 1.8s ease-out}@keyframes hit{0%,45%{background:var(--tint);box-shadow:0 0 0 8px var(--tint)}}
 @media(max-width:340px){header .pan .foot .go small{white-space:normal;line-height:1.25;text-wrap:balance}}
+.yh button,.aka small{white-space:nowrap}.aka small{display:block;font-size:11.5px;line-height:1.2;color:var(--dim)}
 /* 能翻面的牌：.ft 里正面在下，牌背叠在上面，平时不显示 */
 .ft{position:relative;display:block;flex:none;width:var(--w,30px)}.ft>.bk{position:absolute;inset:0 0 auto;opacity:0}
 @keyframes ft-b{0%{opacity:1;transform:perspective(700px)}99%{opacity:1;transform:perspective(700px) rotateX(-90deg)}to{opacity:0;transform:perspective(700px) rotateX(-90deg)}}
@@ -415,7 +416,7 @@ header .winds .no{font-weight:400;font-size:15px;color:var(--md);opacity:1}.wind
 .fl .ft>.bk{animation:ft-b .13s both ease-in}.fl .ft>.tl:not(.bk){animation:ft-f .24s .13s both cubic-bezier(.2,.8,.3,1)}
 .winds.mini{--w:54px;max-width:420px;margin-block:16px 14px}.mini button>span:nth-child(2){font-size:16px}
 .winds.sub button{background:#ffffff1c;border-radius:14px}
-.subq{display:flex;align-items:center;justify-content:center;gap:16px;min-height:62px;max-width:440px;margin:auto;font-size:17px;color:var(--md)}.subq b{color:#fff}.subq button{flex:none;white-space:nowrap}
+.subq{display:flex;align-items:center;justify-content:center;gap:16px;min-height:62px;max-width:440px;margin:auto;font-size:17px;color:var(--md)}.subq:has(+.cta){min-height:0;margin-bottom:12px;font-size:16px;color:#fff}.subq b{color:#fff}.subq button{flex:none;white-space:nowrap}
 .cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;max-width:440px;margin:auto}.cta.c2 button:last-child{grid-column:1/-1}.cta .key,.cta .alt{grid-column:1/-1;min-height:70px;font-size:28px;letter-spacing:.06em}header .cta .alt{font-size:18px;font-weight:600;min-height:52px;background:#ffffff2e;letter-spacing:0}
 .new1{display:flex;gap:12px;max-width:440px;margin:auto}.new1 input{min-height:56px;font-size:18px;box-shadow:none;border-radius:13px;padding-inline:18px}.new1{align-items:start}.new1 .key{flex:none}
 .how{display:grid;gap:18px;--w:36px}.how li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.how b{display:block}.how p{color:var(--dim)}.how b{color:var(--ink)}
@@ -1002,7 +1003,7 @@ function netDb(){
 }
 
 /* ---------- 状态 ---------- */
-let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:'',fx:'',fix:'',mg:null};
+let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:'',fx:'',fix:'',mg:null,two:null};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
 const demoLn=()=>LS&&!DEMO?'<p><a class="ln" href="?demo#rank">先看看记了一个月是什么样</a></p>':'';
@@ -1158,7 +1159,7 @@ const roster=()=>{const c=Object.create(null);for(const g of done().slice(-40))f
 // 最近一起打过的几组人，不算已经坐着的这一组
 const crews=n=>{const k=a=>[...a].sort().join(),now=k(S.seats.slice(0,n)),o=new Map();for(const g of done().reverse()){const q=k(g.seats);if(g.mode==n&&q!=now&&!o.has(q)&&g.seats.every(p=>pl(p)&&!pl(p).off))o.set(q,g);if(o.size>2)break}return[...o.values()]};
 // 正在打的一桌：左边是牌桌上那块机芯，右边四家点数
-const liveCard=g=>{const{st}=replay(g),n=g.mode,D=st.k%n,top=Math.max(...st.sc);const R=g.task&&replay(g);return`<section class="lvc pnl"><p class="lvh"><b>正在打</b><span>${kind(g)}${R?` ${R.tk[0].length} 比 ${R.tk[1].length}`:''}，${hm(g.ts)} 开始</span></p>${conT(g,st)}<ul>${g.seats.map((p,i)=>`<li><span><i role="img" aria-label="${WIND[(i-D+n)%n]}家">${wind((i-D+n)%n)}</i><em>${esc(nm(p))}</em></span><b class="n ${st.sc[i]<0?'neg':st.sc[i]==top?'tp1':''}">${nf(st.sc[i])}</b></li>`).join('')}</ul><button class="key" data-a="resume" data-v="${esc(g.id)}">继续记分</button></section>`};
+const liveCard=g=>{const{st}=replay(g),n=g.mode,D=st.k%n,top=Math.max(...st.sc);const R=g.task&&replay(g);return`<section class="lvc pnl"><p class="lvh"><b>正在打</b><span>${kind(g)}${R?` ${R.tk[0].length} 比 ${R.tk[1].length}`:''}，${dkey(g.ts)==dkey(Date.now())?'':dn(dkey(g.ts)).split(' ')[0]+' '}${hm(g.ts)} 开始</span></p>${conT(g,st)}<ul>${g.seats.map((p,i)=>`<li><span><i role="img" aria-label="${WIND[(i-D+n)%n]}家">${wind((i-D+n)%n)}</i><em>${esc(nm(p))}</em></span><b class="n ${st.sc[i]<0?'neg':st.sc[i]==top?'tp1':''}">${nf(st.sc[i])}</b></li>`).join('')}</ul><button class="key" data-a="resume" data-v="${esc(g.id)}">继续记分</button></section>`};
 // 规则的几个要点，一眼看完
 const ruleBox=n=>{const r=rule(n);return`<section class="card"><div class="h"><h2>规则</h2><a class="ln sm" href="#rules-${n}">改规则</a></div><dl class="spec">${[['采用',r.name||'自定义'],['起始点数',nf(r.start)+(r.ret>r.start?`，${nf(r.ret)} 返`:'')],['马点',r.uma.map(x=>sg(x,x%1?1:0)).join(' ')],['一位必要点数',r.goal?nf(r.goal):'不限']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`};
 function vPlay(){
@@ -1168,8 +1169,8 @@ function vPlay(){
   const add=`<input class="grow" id="nw" data-c="nw" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="${first?WIND[e]+'家的名字':'新雀士的名字'}" aria-label="${first?WIND[e]+'家的名字':'新雀士的名字'}" value="${esc(S.nw)}">`;
   return[`<div class="lob ${L.length?'duo':''}">${L.length?`<div class="lvs">${L.map(liveCard).join('')}</div>`:''}<section class="${L.length?'pnl':''} ntb">
   <div class="opt"><h2>${first?'先写下'+(n==4?'四':'三')+'家的名字':L.length?'再开一桌':'开一桌'}</h2><div class="row">${seg(chip('mode',4,'四麻',n==4&&!S.task),chip('mode',3,'三麻',n==3),chip('mode','t','任务',S.task,'aria-label="任务麻将"'))}${S.task?'':seg(chip('len','south','半庄',S.len=='south'),chip('len','east','东风',S.len=='east'))}</div></div>
-  <div class="winds ${swapIn?'sub':''} ${L.length?'mini':''}" style="--n:${n}">${w}</div>${S.task&&!swapIn?`<p class="prs">${full?`<b>${esc(nm(s[0]))}、${esc(nm(s[2]))}</b><i>对</i><b>${esc(nm(s[1]))}、${esc(nm(s[3]))}</b>`:'坐对面的两个人一队'}</p>`:''}
-  ${first?`<div class="new1">${add}<button class="key" data-a="addp">坐下</button></div>`:swapIn?`<p class="subq" role="status"><span>换谁下来？<b>${esc(nm(swapIn))}</b> 坐谁的位子</span><button data-a="sit" data-v="">不换了</button></p>`:`<div class="cta ${S.task?'c2':''}"><button class="${L.length?'alt':'key'}" data-a="start" ${full?'':'disabled'}>开始记分</button><button data-a="shuf" ${full?'':'disabled'}>抓风换座</button>${S.task?'':'<button data-a="quick">只录结果</button>'}</div>`}</section></div>`,
+  <div class="winds ${swapIn?'sub':''} ${L.length?'mini':''}" style="--n:${n}">${w}</div>${S.task&&!swapIn?`<p class="prs">${full?`<b>${esc(nm(s[0]))}、${esc(nm(s[2]))}</b><i>对</i><b>${esc(nm(s[1]))}、${esc(nm(s[3]))}</b>`:'坐对面的两个人一队，先把五个役各和过一次的队赢'}</p>`:''}
+  ${first?`<div class="new1">${add}<button class="key" data-a="addp">坐下</button></div>`:swapIn?`<p class="subq" role="status"><span>换谁下来？<b>${esc(nm(swapIn))}</b> 坐谁的位子</span><button data-a="sit" data-v="">不换了</button></p>`:S.two?.k==n+[S.task,...s].join()&&L.some(g=>g.id==S.two.id)?`<p class="subq" role="status"><span>这几位有一桌还没打完</span></p><div class="cta c2"><button data-a="table" data-v="${esc(S.two.id)}">去那一桌</button><button data-a="start" data-v="1">另开一桌</button></div>`:`<div class="cta ${S.task?'c2':''}"><button class="${L.length?'alt':'key'}" data-a="start" ${full?'':'disabled'}>开始记分</button><button data-a="shuf" ${full?'':'disabled'}>抓风换座</button>${S.task?'':'<button data-a="quick">只录结果</button>'}</div>`}</section></div>`,
   homeTip()+(first?`<section class="card"><h2>怎么记</h2><ol class="how"><li>${T('1m')}<p><b>写名字，坐下</b>东家先坐庄。想随机定座位，人齐了点“抓风换座”。</p></li><li>${T('2m')}<p><b>每局点一下结果</b>谁和、谁放铳、几番几符，点数、本场、供托自动算。</p></li><li>${T('3m')}<p><b>打完看顺位</b>${LS?'马点算好。战绩只存在这台设备的浏览器里，打完把战绩图或链接发给大家。':'马点算好，战绩图可以直接发到群里。'}</p></li></ol>${demoLn()}
   ${R.some(p=>!s.includes(p.id))?`<div class="chips">${R.filter(p=>!s.includes(p.id)).map(p=>chip('sit',p.id,`<span>${esc(p.name)}</span>`)).join('')}</div>`:''}</section>${S.task?tkBox():ruleBox(n)}`:
   `<div class="cols${gs.length?' r':''}">${gs.length?'<div>':''}<section class="card"><div class="h"><h2>谁来打</h2><span class="dim sm">${full?'点没坐下的人，可以换人':'按东、南、西、北的顺序点名字入座'}</span></div>
@@ -1347,7 +1348,7 @@ function ptab(g,st,v,w,h){
 function yaku(w,g,st){const on=y=>(w.yaku||[]).includes(y),n=g.mode,D=st.k%n,rz=S.ri.includes(w.p)||on('立直')||on('两立直'),ic={白:T('P'),发:T('F'),中:T('C'),场风:wind(Math.floor(st.k/n)%4),自风:wind((w.p-st.k%n+n)%n)},G={},db=g.rule.dbl;
   // 役满和普通役分开两页，不会把役满误点成 1 番
   for(const y of YK)if(y[1]>12==!!S.hand.ym&&(on(y[0])||(!(w.open&&!y[2])&&yOk(y[0],w,S.hand,D)&&!(n==3&&y[0]=='三色同顺')&&(db||!(y[1]>13&&!y[2])))))(G[y[1]>13&&!db?13:w.open?y[2]:y[1]]??=[]).push(y[0]);
-  return`<div class="h yh"><div class="row">${chip('open','','有副露',w.open,S.ri.includes(w.p)?'disabled':'')}</div>${S.hand.ym?'':`<div class="row dora"><span class="aka">${T('0m')}宝牌</span><button data-a="dora" data-v="-1" aria-label="减一张宝牌" ${w.dora?'':'disabled'}>−</button><b class="n">${esc(w.dora||0)}</b><button data-a="dora" data-v="1" aria-label="加一张宝牌">+</button></div>`}</div>
+  return`<div class="h yh"><div class="row">${chip('open','','有副露',w.open,S.ri.includes(w.p)?'disabled':'')}</div>${S.hand.ym?'':`<div class="row dora"><span class="aka">${T('0m')}<span>宝牌${n==3?'<small>和拔北</small>':''}</span></span><button data-a="dora" data-v="-1" aria-label="减一张宝牌" ${w.dora?'':'disabled'}>−</button><b class="n">${esc(w.dora||0)}</b><button data-a="dora" data-v="1" aria-label="加一张宝牌">+</button></div>`}</div>
   <div class="yg">${Object.keys(G).map(k=>`<div><span>${k==13?'役满':k==26?'两倍':k+'番'}</span><div>${G[k].map(y=>chip('y',y,(ic[y]||'')+y,on(y),y=='一发'&&!rz&&!on(y)?'disabled':'')).join('')}</div></div>`).join('')}</div>
   ${w.open&&w.yaku?.some(y=>PAO.includes(y))?`<div class="ri pao" style="--n:${n-1}">包牌${g.seats.map((_,i)=>i==w.p?'':chip('pao',i,esc(nm(g.seats[i])),w.pao==i)).join('')}</div><p class="dim sm">有人喂出${on('大四喜')?'第四组风牌':'第三组三元牌'}让他碰或杠，就点那个人。自摸由他全付，荣和时他和放铳的人各付一半。</p>`:''}
   <div class="row"><button class="tx" data-a="ym">${S.hand.ym?'普通役种':'役满役种'}</button><button class="tx" data-a="yk">回到点数表</button></div>${S.hand.ym?'':`<p class="dim sm">${n==3?'拔北、赤宝、里宝都加在宝牌里':'赤宝、里宝都加在宝牌里'}。一发要先记立直。</p>`}`}
@@ -2037,7 +2038,9 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
   addp:async()=>{const n=S.nw.trim();if(!n)return toast('先写名字');if(players.some(p=>p.name==n))return toast('已经有这个名字了');const id=uid();if(await save('players/'+id,{name:n,ts:Date.now()})){S.nw='';if(!players.some(p=>p.id==id))players.push({id,name:n});if([...Array(S.mode)].some((_,i)=>!S.seats[i]))A.sit(id)}},
   shuf:()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=[...s];for(let i=s.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}S.seats=s;flip=o},
-  start:async()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const id=uid(),g={mode:S.mode,len:S.len,rule:rule(S.mode),...(S.task?{task:[...TASK],len:'south'}:{}),seats:s,rounds:[],ts:Date.now(),status:'live',note:''};if(await save('games/'+id,g)){if(!games.some(x=>x.id==id))return toast('这一场刚刚被别人作废了');S.live=mine=id;S.ri=[];S.hand=null;S.nd=null;scrollTo(0,0);twin()}},
+  // 同样几位还有一桌没打完：多半是想接着打，先问一句
+  start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
+    const id=uid(),g={mode:S.mode,len:S.len,rule:rule(S.mode),...(S.task?{task:[...TASK],len:'south'}:{}),seats:s,rounds:[],ts:Date.now(),status:'live',note:''};if(await save('games/'+id,g)){if(!games.some(x=>x.id==id))return toast('这一场刚刚被别人作废了');S.live=mine=id;S.ri=[];S.hand=null;S.nd=null;scrollTo(0,0);if(o)own=id;else twin()}},
   resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{if(S.fx)return endHand();S.live='';S.hand=null;S.ri=[]},
   diff:()=>{diff=!diff},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
@@ -2117,8 +2120,8 @@ let undone=[],mine='',hush=false;const UK=LK+'~un',un=g=>{const q=undone.at(-1);
   unTo=l=>{undone=l;if(!DEMO)try{l.length?localStorage.setItem(UK,JSON.stringify(l)):localStorage.removeItem(UK)}catch{}};
 if(!DEMO)try{const l=JSON.parse(localStorage.getItem(UK));if(Array.isArray(l))undone=l}catch{}
 // 两台手机同时开了同一桌：都换到先开的那一场，后开的那场由开它的手机删掉（已经记过局的不动）
-const twinOf=(a,f=()=>true)=>{const k=g=>g.mode+(g.task?'t':'')+[...g.seats].sort().join();return lives().filter(g=>g.id!=a.id&&f(g)&&k(g)==k(a)&&Math.abs(g.ts-a.ts)<18e4).sort((x,y)=>(y.rounds?.length>0)-(x.rounds?.length>0)||(x.id<y.id?-1:1))[0]};
-function twin(){const a=lg();if(!a||a.rounds?.length||S.hand||S.form)return;const o=twinOf(a,g=>g.id<a.id||g.rounds?.length>0);if(!o)return;
+let own='';const twinOf=(a,f,ms=18e4)=>{const k=g=>g.mode+(g.task?'t':'')+[...g.seats].sort().join();return lives().filter(g=>g.id!=a.id&&(!f||f(g))&&k(g)==k(a)&&(ms>1e9||Math.abs(g.ts-a.ts)<ms)).sort((x,y)=>(y.rounds?.length>0)-(x.rounds?.length>0)||(x.id<y.id?-1:1))[0]};
+function twin(){const a=lg();if(!a||a.rounds?.length||S.hand||S.form||own==a.id)return;const o=twinOf(a,g=>g.id<a.id||g.rounds?.length>0);if(!o)return;
   S.live=o.id;S.ri=[];syncRi();toast('有人同时开了这一桌，已合到同一场');if(mine==a.id){mine='';db.doc('games/'+a.id).delete().catch(()=>{})}}
 const rows=()=>done().flatMap(g=>{if(g.task){const q=tkR(g);return g.seats.map((p,i)=>({时间:day(g.ts)+' '+hm(g.ts),类型:'任务麻将',局数:'',座位:WIND[i],雀士:nm(p),点数:g.final[i],顺位:q.rank[i],得分:'',备注:g.note||''}))}const s=settle(g.final,g.rule);return s.order.map(i=>({时间:day(g.ts)+' '+hm(g.ts),类型:g.mode==4?'四麻':'三麻',局数:g.len=='east'?'东风':'半庄',座位:WIND[i],雀士:nm(g.seats[i]),点数:g.final[i],顺位:s.rank[i],得分:s.pt[i],备注:g.note||''}))});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump'].includes(a))render();
@@ -2134,7 +2137,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
-let nvt;addEventListener('hashchange',()=>{S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp='';clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
+let nvt;addEventListener('hashchange',()=>{S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp='';S.two=null;clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});
