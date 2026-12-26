@@ -13,7 +13,7 @@ const HOW=()=>IOS?`<ol class="hst"><li><span>在 Safari 里点分享 ${SHR}，<n
 // 开局页的提示。微信里打开的先请他换到浏览器；iPhone 说步骤；能直接安装的给按钮。x 是按钮
 function homeTip(){
   if(!LS||DEMO||homed())return'';const C=(h,p,x)=>`<section class="card ht"><img src="icon-192.png" alt="" width="52" height="52"><div><h2>${h}</h2><p>${p}</p></div>${x}</section>`;
-  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。','');
+  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。',done().length?'<div class="row"><button data-a="go" data-v="rules-b">把记过的带过去</button></div>':'');
   if(tipOff())return'';const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);
   if(!IOS)return'';

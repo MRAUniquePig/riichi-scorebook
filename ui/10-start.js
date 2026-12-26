@@ -23,7 +23,7 @@ function vPlay(){
   <div class="chips ${fr&&!noMove()?'hush':''}">${R.map(p=>{const i=s.indexOf(p.id);return chip('sit',p.id,(i>=0?(fr?flipT('ESWN'[i]):wind(i)):'')+`<span>${esc(p.name)}</span>`,i>=0||p.id==swapIn)}).join('')}</div>
   ${C.length?`<div class="crew"><h3>最近的牌搭子</h3>${C.map(g=>`<button data-a="crew" data-v="${esc(g.id)}"><span>${g.seats.map(p=>esc(nm(p))).join('、')}</span><small>${dkey(g.ts)==dkey(Date.now())?'今天':dn(dkey(g.ts)).split(' ')[0]}</small></button>`).join('')}</div>`:''}
   <div class="row">${add}<button data-a="addp">添加</button></div></section>${S.task?tkBox():ruleBox(n)}${gs.length?'</div>':''}
-  ${gs.length?`<section class="card"><div class="h"><h2>${last==dkey(Date.now())?'今天':'上次 '+dn(last)}</h2><button class="tx" data-a="shotday" data-v="${last}" ${gs.every(g=>g.task)?'hidden':''}>生成战绩图</button></div>${sheet(gs)}</section>`:''}</div>${bkLeft()>9?`<p class="bkr"><span>有 ${bkLeft()} 场还没有备份，换手机或清理浏览器会丢</span><button data-a="bk">下载备份</button></p>`:''}`)];
+  ${gs.length?`<section class="card"><div class="h"><h2>${last==dkey(Date.now())?'今天':'上次 '+dn(last)}</h2><button class="tx" data-a="shotday" data-v="${last}" ${gs.every(g=>g.task)?'hidden':''}>生成战绩图</button></div>${sheet(gs)}</section>`:''}</div>${bkLeft()>9&&!INAPP?`<p class="bkr"><span>有 ${bkLeft()} 场还没有备份，换手机或清理浏览器会丢</span><button data-a="bk">下载备份</button></p>`:''}`)];
 }
 function seatsOk(a,n){const s=a.slice(0,n);if(s.length<n||s.some(x=>!x)){toast('请先选好每一家');return null}if(new Set(s).size<n){toast('同一个人不能坐两个位置');return null}return s}
 // 抓风：四张风牌扣着洗，每人面前翻开一张，再按东南西北归位。o 是换座前的座位，画面已经是换好的样子，这里只是把过程补演一遍
