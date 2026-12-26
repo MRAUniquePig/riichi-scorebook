@@ -184,14 +184,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.target.files?.[0];if(!f)return;if(f.size>5e7){e.target.value='';return toast('这个文件太大，不是战绩本的备份')}const t=await f.text().catch(()=>'');e.target.value='';await restore(t);render()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')e.preventDefault(),e.repeat||A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))isTouch()?$('#nw')?.blur():$('[data-a=start]')?.focus()}); // 坐满了就收起键盘，露出“开始记分”
   else if(/^sc\d$/.test(t.id))($('#sc'+(+t.id[2]+1))||$('#fsave'))?.focus()});
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.dataset.i,v=t.value;if(!k)return;
+let daT;document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.dataset.i,v=t.value;if(!k)return;
   if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date'){S.form.date=v;$('#fpre')?.remove()}else if(k=='note')S.form.note=v;
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
   else if(k=='fs'){const f=S.form,j=v?f.seats.indexOf(v):-1,o=f.seats[i];f.seats=f.seats.map((x,q)=>q==i?v:q==j?o:x);if(j>=0&&j!=i)$('#fs'+j).value=o;fOut()} // 选到坐在别处的人，两个人对调
   else if(k=='setrv'){S.form.rv=v;setOut()}
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
-  else return S[k]=v,render();dSave()});
+  // 日期是一格一格填的，停手半秒再算，免得填到一半就换
+  else if(k=='da'||k=='db'){S[k]=v;clearTimeout(daT);daT=setTimeout(render,500);return}
+  else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}return S[k]=v,render()}dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
 // 改了规则没点保存就走开：提一句，点一下就存上。没填对的不提
 const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});

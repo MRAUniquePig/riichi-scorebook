@@ -59,3 +59,5 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 }
 /* 电脑上牌桌分两栏：提示条放到右边那栏底下，不压住四个键 */
 @media(min-width:1000px){.is-live:not(.is-hand):not(.is-form) #toast{left:calc(50% + min(25vw,300px));bottom:28px}}
+/* 排行里自己选日期 */
+.dr{flex-wrap:nowrap;gap:10px;margin-top:8px}header .dr input{padding-inline:12px}@media(max-width:345px){.dr{gap:6px}header .dr input{padding-inline:7px}}.dr span{flex:none;color:#c3cde0}header .dr input{flex:1 1 0;min-width:0;max-width:200px;-webkit-appearance:none;appearance:none;color-scheme:dark;background:#ffffff1f;color:#fff;border-color:transparent;font-size:16px;text-align:start}header .dr input::-webkit-date-and-time-value{text-align:start}

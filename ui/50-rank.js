@@ -3,12 +3,15 @@ const mode=()=>S.fm||S.mode;
 // 任务麻将不算得分和顺位，不进排行
 const filt=()=>done().filter(g=>!g.task&&g.mode==mode()&&(!S.fl||g.len==S.fl)&&inT(g));
 // 时间范围：起止和名字。t 是写在图片上的叫法，过几天再看也不会弄错是哪段时间
+// 自己选的起止：两头写反了也认，空着的那头不限
+function pickR(R,I){let a=S.da,b=S.db;if(a&&b&&a>b)[a,b]=[b,a];const p=s=>s.split('-').map(Number),at=(s,n)=>{const[y,m,d]=p(s);return +new Date(y,m-1,d+n)+CUT},f=(s,o)=>{const[y,m,d]=p(s),[Y,M]=o?p(o):[new Date().getFullYear()];return(y==Y?'':y+'年')+(y==Y&&m==M?'':m+'月')+d+'日'};
+  return R(a?at(a,0):-I,b?at(b,1):I,'选日期',a&&b?a==b?f(a):f(a)+'到'+f(b,a):a?f(a)+'以来':b?'到'+f(b)+'为止':'全部时间')}
 function span(k=S.ft){const d=dkey(Date.now()),[y,m]=d.split('-').map(Number),M=(a,b)=>+new Date(a,b,1)+CUT,R=(a,b,n,t)=>({a,b,n,t:t||n}),mt=(q=>`${q.getFullYear()}年${q.getMonth()+1}月`),I=1/0;
-  return{today:()=>R(+new Date(d+'T00:00')+CUT,I,'今天',dn(d).split(' ')[0]),month:()=>R(M(y,m-1),I,'本月',mt(new Date(y,m-1))),pmonth:()=>R(M(y,m-2),M(y,m-1),'上个月',mt(new Date(y,m-2))),year:()=>R(M(y,0),I,'今年',y+'年'),pyear:()=>R(M(y-1,0),M(y,0),'去年',y-1+'年')}[k]?.()||R(-I,I,'全部时间')}
-let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);if(SPN.k!=S.ft||SPN.m!=m)SPN={k:S.ft,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
+  return{pick:()=>pickR(R,I),today:()=>R(+new Date(d+'T00:00')+CUT,I,'今天',dn(d).split(' ')[0]),month:()=>R(M(y,m-1),I,'本月',mt(new Date(y,m-1))),pmonth:()=>R(M(y,m-2),M(y,m-1),'上个月',mt(new Date(y,m-2))),year:()=>R(M(y,0),I,'今年',y+'年'),pyear:()=>R(M(y-1,0),M(y,0),'去年',y-1+'年')}[k]?.()||R(-I,I,'全部时间')}
+let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.db;if(SPN.k!=k||SPN.m!=m)SPN={k,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
 // 上个月、去年打过才列出来
-const ftO=()=>['all','today','month','pmonth','year','pyear'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
-const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>`;
+const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
+const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}`;
 const r1=x=>sg(x),p1=x=>(100*x).toFixed(1)+'%',i0=x=>nf(Math.round(x)),dv=(a,b)=>b?a/b:null;
 // 名称、取值、格式、方向（1 越大越好）
 const MET={pt:['总得分',p=>p.pt,r1,1],avg:['场均得分',p=>p.pt/p.n,r1,1],rank:['平均顺位',p=>p.rs/p.n,x=>x.toFixed(2),-1],first:['一位率',p=>p.r[0]/p.n,p1,1],top2:['连对率',p=>(p.r[0]+p.r[1])/p.n,p1,1],last:['末位率',p=>p.r[p.m-1]/p.n,p1,-1],win:['和牌率',p=>dv(p.win,p.hands),p1,1],deal:['放铳率',p=>dv(p.deal,p.hands),p1,-1],ri:['立直率',p=>dv(p.ri,p.hands),p1,1],wp:['平均打点',p=>dv(p.wp,p.win),i0,1],dp:['平均铳点',p=>dv(p.dp,p.deal),i0,-1],n:['场数',p=>p.n,x=>x,1]};
