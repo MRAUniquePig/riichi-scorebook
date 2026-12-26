@@ -123,15 +123,15 @@ function vHand(g,st){
   if(other)b+=`<div class="wrap">${[['abort','途中流局'],['chombo','错和'],['adj','手动调整']].map(([k,t])=>chip('ht',k,t,h.type==k)).join('')}</div>`;
   if(win){
     if(h.w.length>1)b+=`<div class="wrap">${h.w.map((x,i)=>chip('cur',i,N(x.p)+(x.han?' 的番符':' 选番'),i==cur)).join('')}</div>`;
-    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60],fx=yk?fuFix(w):0,cnt=x=>`<button data-a="fco" ${x?'disabled':''}>数符</button>`;
+    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60],fx=yk?fuFix(w):0,cnt=x=>`<button data-a="fco" ${x?'disabled':''}>数符</button>`,pai=x=>`<button data-a="bpo" ${x?'disabled':''}>按牌算番</button>`;
     // 符数的位置固定不动，这一手不可能的置灰
     if(!yk)b+=ptab(g,st,v,w,h);
     else if(!h.ym){const off=!v.han||v.han>4,all=h.mf||(!off&&!fx&&!few.includes(v.fu)); // 这一行一直占着位置，选役时下面的列表才不会跳
       b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${cnt(off||fx)}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
-    const mf=yk||h.mf||(v.han&&v.han<5&&!cmf(h).includes(v.fu))?'':`<button data-a="mf">${h.type=='tsumo'?50:60}符以上</button>`;
+    const mf=yk||h.mf||(v.han&&v.han<5&&!cmf(h).includes(v.fu))?'':`<button data-a="mf">更多符</button>`;
     if(g.task&&w)b+=tkRow(g,w);
-    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span class="wd">自动加番</span></button>${cnt(1)}${mf}</div>`;
-    else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span ${w.yaku?.length?'':'class="wd"'}>${w.yaku?.length?'改役种':'自动加番'}</span></button>${cnt(w.han>4)}${mf}</div>`;
+    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b></button>${pai(1)}${cnt(1)}${mf}</div>`;
+    else b+=yk?yaku(w,g,st):`<div class="row yr ${w.yaku?.length?'yy':''}"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b>${w.yaku?.length?'<span>改役种</span>':''}</button>${pai()}${cnt(w.han>4)}${mf}</div>`;
     }
   if(h.type=='draw'){const T=[...new Set([...h.tenpai,...S.ri])];
     b+=`<div class="wrap">${h.nm?'':chip('tall',1,'全员听牌',T.length==n)+chip('tall','','全员未听',!T.length)}${chip('nm','','流局满贯',h.nm)}</div>`;

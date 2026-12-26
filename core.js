@@ -274,6 +274,47 @@ function qrCode(s){
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){dk+=M[y][x];if(x&&y&&M[y][x]==M[y-1][x]&&M[y][x]==M[y][x-1]&&M[y][x]==M[y-1][x-1])c+=3}return c+10*Math.floor(Math.abs(dk*20-n*n*10)/(n*n))};
   let best=0,lo=1/0;for(let m=0;m<8;m++){fmt(m);flip(m);const c=cost();if(c<lo){lo=c;best=m}flip(m)}fmt(best);flip(best);return M}
 
+/* ---------- 按牌算番 ----------
+   牌编号 0 到 33：万、筒、索各九种，再是东南西北白发中 */
+const TN=[...'mps'].flatMap(s=>[...'123456789'].map(d=>d+s)).concat([...'ESWNPFC']),isYao=t=>t>26||t%9==0||t%9==8;
+// 门内的牌（每种几张）拆成雀头、顺子、刻子的所有拆法
+function splitH(c){const out=[],go=(i,p,s,k)=>{while(i<34&&!c[i])i++;if(i==34){if(p>=0)out.push({p,s,k});return}
+    if(c[i]>2){c[i]-=3;go(i,p,s,[...k,i]);c[i]+=3}
+    if(p<0&&c[i]>1){c[i]-=2;go(i,i,s,k);c[i]+=2}
+    if(i<27&&i%9<7&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;go(i,p,[...s,i],k);c[i]++;c[i+1]++;c[i+2]++}};
+  go(0,-1,[],[]);return out}
+/* 这手牌是几番几符，取点数最高的算法。h 是门内的牌，不含和的那张 w；m 是吃碰杠：k 写 s 吃、k 碰、g 明杠、a 暗杠，t 是（最小的）那张；
+   ts 自摸，rw 场风，sw 自风（0 到 3），ex 是牌面上看不出的役（立直、海底之类），dora 宝牌几张，n 几人。
+   凑不成和牌的形返回 null，凑成了但没有役返回 {no:1} */
+function handY({h,w,m=[],ts,rw=0,sw=0,ex=[],dora=0,n=4},rule){
+  if(h.length+m.length*3!=13)return null;
+  const c=Array(34).fill(0);for(const t of h)c[t]++;const c13=[...c];c[w]++;const all=[...c];for(const x of m)if(x.k=='s')for(const i of[0,1,2])all[x.t+i]++;else all[x.t]+=x.k=='k'?3:4;if(all.some(x=>x>4))return null;
+  const open=m.some(x=>x.k!='a'),kan=m.some(x=>x.k=='g'||x.k=='a'),U=all.map((x,t)=>x?t:-1).filter(t=>t>=0),suit=new Set(U.filter(t=>t<27).map(t=>Math.floor(t/9))),hz=U.some(t=>t>26),yo=U.every(isYao);
+  const E=ex.filter(y=>!(open&&/立直|一发/.test(y))&&!(y=='岭上开花'&&!(ts&&(kan||n==3)))&&!((y=='海底摸月'||/^[天地]和$/.test(y))&&!ts)&&!((y=='河底捞鱼'||y=='抢杠')&&ts)&&!(/^[天地]和$/.test(y)&&m.length)),ym0=E.filter(y=>/^[天地]和$/.test(y)),y0=E.filter(y=>!/^[天地]和$/.test(y));
+  let best=null,form=false;const db=rule?.dbl,see=(yk,ym,fu)=>{form=true;const yaku=ym.length?ym.map(y=>db?y:{四暗刻单骑:'四暗刻',国士无双十三面:'国士无双',纯正九莲宝灯:'九莲宝灯'}[y]||y):yk;if(!yaku.length)return;
+    const v={yaku:yaku.sort((a,b)=>YK.findIndex(y=>y[0]==a)-YK.findIndex(y=>y[0]==b)),open,dora:ym.length?0:dora,fu:ym.length?30:fu.f,fl:ym.length?null:fu.l};v.han=yakuHan(v,rule);v.b=base(v.han,v.fu,rule?.kiri);if(!best||v.b>best.b||v.b==best.b&&(v.han>best.han||v.han==best.han&&v.fu>best.fu))best=v};
+  // 整手牌一看就知道的役
+  const Y0=[...y0],M0=[...ym0];if(ts&&!open)Y0.push('门前清自摸和');if(!U.some(isYao))Y0.push('断幺九');if(yo&&hz&&suit.size)Y0.push('混老头');if(suit.size==1)Y0.push(hz?'混一色':'清一色');
+  if(!suit.size)M0.push('字一色');if(yo&&!hz)M0.push('清老头');if(U.every(t=>[19,20,21,23,25,32].includes(t)))M0.push('绿一色');
+  if(!m.length){if(yo&&U.length==13)see([],[...ym0,c13.every(x=>x<2)?'国士无双十三面':'国士无双']);
+    if(U.length==7&&U.every(t=>c[t]==2))see([...Y0,'七对子'],M0,{f:25,l:[['七对子，固定',25]]})}
+  for(const{p,s,k}of splitH([...c])){if(s.length+k.length+m.length!=4)continue;
+    const S=[...s,...m.filter(x=>x.k=='s').map(x=>x.t)],K=[...k,...m.filter(x=>x.k!='s').map(x=>x.t)],G=m.filter(x=>x.k=='g'||x.k=='a').length,has=t=>K.includes(t),dr=[31,32,33].filter(has),wd=[27,28,29,30].filter(has);
+    const at=[...(p==w?[['p']]:[]),...(k.includes(w)?[['k']]:[]),...[...new Set(s)].filter(t=>w>=t&&w<t+3&&w<27).map(t=>['s',t])];
+    for(const[a,t]of at){const y=[...Y0],M=[...M0],ron=a=='k'&&!ts,dark=k.length-(ron?1:0)+m.filter(x=>x.k=='a').length,wt=a=='p'||a=='s'&&(w==t+1||w==t+2&&t%9==0||w==t&&t%9==6),pr=(p>30?2:0)+(p==27+rw?2:0)+(p==27+sw?2:0),kk=Array(8).fill(0);
+      k.forEach(x=>kk[(ron&&x==w?0:2)+(isYao(x)?1:0)]++);for(const x of m)if(x.k!='s')kk[({k:0,g:4,a:6})[x.k]+(isYao(x.t)?1:0)]++;const fu=fuSum({k:kk,pr,wt,open,ts});
+      if(dark==4)M.push(a=='p'?'四暗刻单骑':'四暗刻');if(dr.length==3)M.push('大三元');if(wd.length==4)M.push('大四喜');if(wd.length==3&&p>26&&p<31)M.push('小四喜');if(G==4)M.push('四杠子');
+      if(!m.length&&suit.size==1&&!hz){const q=Math.min(...U)-Math.min(...U)%9,nb=x=>[3,1,1,1,1,1,1,1,3].every((v,i)=>x[q+i]>=v);if(nb(c))M.push(nb(c13)?'纯正九莲宝灯':'九莲宝灯')}
+      if(M.length){see([],M);continue}
+      if(has(27+rw))y.push('场风');if(has(27+sw))y.push('自风');for(const t of dr)y.push('白发中'[t-31]);if(dr.length==2&&p>30)y.push('小三元');
+      if(!open&&s.length==4&&!pr&&!wt)y.push('平和');if(!open){const d=[...new Set(s)].reduce((q,x)=>q+Math.floor(s.filter(z=>z==x).length/2),0);if(d)y.push(d>1?'二杯口':'一杯口')}
+      const tri=l=>l.some(x=>x<9&&l.includes(x+9)&&l.includes(x+18));if(tri(S))y.push('三色同顺');if(tri(K))y.push('三色同刻');if([0,9,18].some(q=>[0,3,6].every(i=>S.includes(q+i))))y.push('一气通贯');
+      if(K.length==4)y.push('对对和');if(dark==3)y.push('三暗刻');if(G==3)y.push('三杠子');if(S.length&&isYao(p)&&K.every(isYao)&&S.every(x=>x%9==0||x%9==6))y.push(hz?'混全带幺九':'纯全带幺九');
+      see(y,[],fu)}}
+  return best||(form?{no:1}:null)}
+// 差一张和牌时，听哪些牌（自己已经用掉四张的不算）
+const waitH=o=>TN.map((_,t)=>t).filter(t=>!(o.n==3&&t>0&&t<8)&&handY({...o,w:t},{}));
+
 /* ---------- 把别处记的战绩认出来：一行一场 ----------
    认三种写法：先一行名字、下面每行各人的数（Excel 常见）；每行“名字 数”成对写（备忘录、聊天记录常见）；这里“复制成表格”的原样贴回来。
    拿不准就说没认出来，不猜：悄悄存错一场，比少存一场麻烦得多。roster 是名单里已有的名字。

@@ -10,7 +10,7 @@ function vPts(){
   <p class="dim sm">大字是荣和，小字是自摸时${q?'每家付的点':n==4?'子家/庄家各付的点':'子家/庄家各付的点（自摸损）'}。色块是满贯${R.kiri?'，30符4番、60符3番按切上满贯算':'，现在的规则不切上'}。</p>
   ${tb(FU.filter(f=>f<80))}<details><summary>80符以上</summary>${tb(FU.filter(f=>f>70))}</details></section>
   <div><section class="card"><h2>满贯以上</h2><table class="fu li"><thead><tr><th></th><th>荣和</th><th>自摸${q?'，每家':''}</th></tr></thead><tbody>${lim}</tbody></table><p class="dim sm">每本场：荣和加 ${(n-1)*100}，自摸每家加 100。现在按${n==4?'四麻':'三麻'}规则，在<a class="ln" href="#rules-${n}">设置</a>里改。</p></section>
-  <section class="card"><div class="h"><h2>怎么数符</h2><button data-a="fco" data-v="p">点几下帮我数</button></div><ul class="fs"><li><b class="n">20</b>底符，每副牌都有</li><li><b class="n">+10</b>门清荣和</li><li><b class="n">+2</b>自摸（平和自摸不加，固定 20符）</li><li><b class="n">+2</b>嵌张、边张、单骑听牌</li><li><b class="n">+2</b>雀头是役牌；又是场风又是自风的算 +4</li><li><b class="n">25</b>七对子固定，不再加</li></ul>
+  <section class="card"><div class="h"><h2>怎么数符</h2><div class="row"><button data-a="bpo" data-v="p">按牌算番</button><button data-a="fco" data-v="p">数符</button></div></div><ul class="fs"><li><b class="n">20</b>底符，每副牌都有</li><li><b class="n">+10</b>门清荣和</li><li><b class="n">+2</b>自摸（平和自摸不加，固定 20符）</li><li><b class="n">+2</b>嵌张、边张、单骑听牌</li><li><b class="n">+2</b>雀头是役牌；又是场风又是自风的算 +4</li><li><b class="n">25</b>七对子固定，不再加</li></ul>
   <table class="ks"><thead><tr><th>刻子和杠子</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${FKP.map((t,i)=>`<tr><td>${t}</td><td class="n">+${FUK[i*2]}</td><td class="n">+${FUK[i*2+1]}</td></tr>`).join('')}</tbody></table>
   <p class="dim sm">加起来个位进到整十。荣和凑成的刻子按碰算；吃碰过又一符没加的，荣和按 30符。</p></section></div></div>`}
 const dexA={yd:v=>S.yd=v};
