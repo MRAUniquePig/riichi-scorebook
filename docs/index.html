@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="60090bfc44">
+<meta name="ver" content="f3484dc34d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-60090bfc44').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-f3484dc34d').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -160,7 +160,7 @@ th{font-size:14px;color:var(--dim)}tbody tr{border-top:1px solid var(--line)}.nm
 .tip{position:absolute;top:0;pointer-events:none;background:linear-gradient(#2c3a56,#18223a);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.55;white-space:nowrap;z-index:2;box-shadow:0 0 0 1px #ffffff24}.tip p{display:flex;align-items:center;gap:8px}.tip b{margin-left:auto;padding-left:12px;font-size:15px}.tip i{width:12px;height:3px;border-radius:2px}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:linear-gradient(#2c3a56,#18223a);color:#fff;border-radius:14px;padding:4px 8px 4px 18px;max-width:92vw;width:max-content;z-index:9;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 .5px #ffffff2e,0 3px 6px #1a212c66,0 14px 32px #1a212c80;display:flex;align-items:center;gap:8px;min-height:48px}#toast:empty{opacity:0;pointer-events:none}#toast span{padding:6px 10px 6px 0}#toast button{flex:none;white-space:nowrap;background:none;color:#ffb8a3;font-weight:600;padding:4px 10px}
 body:has(dialog[open]){overflow:hidden}
-dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92dvh}dialog::backdrop{background:#11161ecc}dialog img{display:block;max-width:100%;max-height:calc(92dvh - 164px);margin:auto;border-radius:14px}dialog>*+*{margin-top:14px}
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));max-height:92vh;max-height:92dvh}.od{display:none}.od[open]{display:block;position:fixed;inset:0;margin:auto;height:-webkit-fit-content;height:fit-content;box-sizing:border-box;overflow:auto;z-index:30;box-shadow:0 0 0 200vmax #11161ecc}.odl{overflow:hidden}.odl>:not(.od):not(#toast){pointer-events:none}dialog::backdrop{background:#11161ecc}dialog img{display:block;max-width:100%;max-height:calc(92vh - 164px);max-height:calc(92dvh - 164px);margin:auto;border-radius:14px}dialog>*+*{margin-top:14px}
 .qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:16px}.lk{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--up);border-radius:12px;padding:10px 14px;font-size:14px}
 .nv #band>*{animation:nv .3s backwards cubic-bezier(.2,.8,.3,1)}.nv .sheet{animation:nv2 .36s backwards cubic-bezier(.2,.8,.3,1)}.nv main>*{animation:nv .34s .05s backwards cubic-bezier(.2,.8,.3,1)}.nv main>:nth-child(2){animation-delay:.09s}.nv main>:nth-child(n+3){animation-delay:.13s}
 @keyframes nv{from{opacity:0;transform:translateY(10px)}}@keyframes nv2{from{transform:translateY(20px)}}
@@ -590,6 +590,9 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 // 旧手机不认 light-dark()（iOS 17.5、Chrome 123 起才有）和 color-mix()，整页会白底白字：先按现在的明暗换成普通颜色
 (function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
 document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
+// iOS 15.3 以前缺的几样小东西，补上就能用
+(function(){function at(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}[Array,String].forEach(function(C){if(!C.prototype.at)Object.defineProperty(C.prototype,'at',{value:at,configurable:true,writable:true})});
+if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,'findLastIndex',{value:function(f){for(var i=this.length-1;i>=0;i--)if(f(this[i],i,this))return i;return-1},configurable:true,writable:true})})();
 // 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
 addEventListener('error',function(e){var p=document.getElementById('spt')||document.getElementById('wait');if(!p||!e.message)return;var q=document.querySelector('#sp .sl');if(q)q.style.display='none';p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
 </script>
@@ -597,6 +600,10 @@ addEventListener('error',function(e){var p=document.getElementById('spt')||docum
 <div class="sheet"><main id="app" class="in"><p class="dim" id="wait">正在读取战绩…</p></main></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
+<script>
+// 没有弹窗的旧浏览器：同一个元素自己盖在最上面
+(function(){var d=document.getElementById('dlg'),b=document.body.classList;if(d.showModal)return;d.className='od';Object.defineProperty(d,'open',{get:function(){return d.hasAttribute('open')}});d.showModal=function(){d.setAttribute('open','');b.add('odl');d.scrollTop=0};d.close=function(){if(!d.open)return;d.removeAttribute('open');b.remove('odl');d.dispatchEvent(new Event('close'))}})();
+</script>
 
 <script id="core">
 const WIND='东南西北';

@@ -13,6 +13,9 @@
 // 旧手机不认 light-dark()（iOS 17.5、Chrome 123 起才有）和 color-mix()，整页会白底白字：先按现在的明暗换成普通颜色
 (function(){var ok=function(c){return CSS.supports('color',c)},ld=ok('light-dark(red,red)'),cm=ok('color-mix(in srgb,red,red)'),dk=matchMedia('(prefers-color-scheme:dark)').matches;if(ld&&cm)return;
 document.querySelectorAll('style').forEach(function(e){var s=e.textContent;if(!ld)s=s.replace(/light-dark\(([^(),]+),([^()]+)\)/g,dk?'$2':'$1');if(!cm)s=s.replace(/color-mix\(in srgb,(var\([^()]+\)|[^(),]+) (\d+)%,(var\([^()]+\)|[^(),]+)\)/g,function(_,a,n,b){return n<50?b:a});e.textContent=s})})();
+// iOS 15.3 以前缺的几样小东西，补上就能用
+(function(){function at(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}[Array,String].forEach(function(C){if(!C.prototype.at)Object.defineProperty(C.prototype,'at',{value:at,configurable:true,writable:true})});
+if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,'findLastIndex',{value:function(f){for(var i=this.length-1;i>=0;i--)if(f(this[i],i,this))return i;return-1},configurable:true,writable:true})})();
 // 更旧的浏览器连脚本都读不懂，说一声，不一直停在“正在读取”
 addEventListener('error',function(e){var p=document.getElementById('spt')||document.getElementById('wait');if(!p||!e.message)return;var q=document.querySelector('#sp .sl');if(q)q.style.display='none';p.textContent='这个浏览器太旧，打不开战绩本。请更新系统，或者换一个浏览器。'});
 </script>
@@ -22,6 +25,10 @@ addEventListener('error',function(e){var p=document.getElementById('spt')||docum
 <div class="sheet"><main id="app" class="in"><p class="dim" id="wait">正在读取战绩…</p></main></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
+<script>
+// 没有弹窗的旧浏览器：同一个元素自己盖在最上面
+(function(){var d=document.getElementById('dlg'),b=document.body.classList;if(d.showModal)return;d.className='od';Object.defineProperty(d,'open',{get:function(){return d.hasAttribute('open')}});d.showModal=function(){d.setAttribute('open','');b.add('odl');d.scrollTop=0};d.close=function(){if(!d.open)return;d.removeAttribute('open');b.remove('odl');d.dispatchEvent(new Event('close'))}})();
+</script>
 
 <script id="core">
 @@CORE@@
