@@ -69,7 +69,7 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 @media(max-width:999px){.fi:has(em) strong{font-size:23px;line-height:1.1}.fi:has(em) .pk{height:14px}.fi:has(em) .pk .bn{height:3px;gap:.5px}.fi:has(em) em{font-size:11px;margin-bottom:2px}.is-hand .pan{padding-bottom:24px}}
 @media(max-width:430px){.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:4px;max-width:calc(100% + 10px);margin-inline:-5px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:12px;padding:0 3px}}
 @media(max-width:389px){.mat{--c:112px;--z:17.6px}.con strong{font-size:25px}.seat .sub{letter-spacing:-.03em}.ps{gap:5px}}
-@media(max-width:345px){header .seat:is(.p1,.p3),header .n3 .seat.p2{--w:16px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:3px;font-size:14.5px}.seat:is(.p1,.p3) .sub{font-size:12px}.seat:is(.p1,.p3) .sub .n{font-size:14px}}
+@media(max-width:345px){header .seat:is(.p1,.p3),header .n3 .seat.p2{--w:16px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{gap:3px;font-size:14.5px}.seat:is(.p1,.p3) .sub,.n3 .seat.p2 .sub{font-size:11.5px}.seat:is(.p1,.p3) .sub .n,.n3 .seat.p2 .sub .n{font-size:13px}.seat:is(.p1,.p3) .pt,.n3 .p2 .pt{font-size:26px}.seat:is(.p1,.p3) .pt.df.df,.n3 .seat.p2 .pt.df.df{font-size:22px}header .pan .foot .go:disabled{font-size:15px}}
 @media(min-width:560px){.mat{margin-inline:auto}}
 @media(min-width:1000px){
  .mat{--c:192px;--r:188px;--t:160px;max-width:none;margin:12px 0 30px;--rim:13px}.mat.n3{--t:44px}

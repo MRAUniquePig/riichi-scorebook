@@ -3,8 +3,12 @@
 import glob,os,re,shutil,subprocess,time
 D=os.path.dirname(os.path.abspath(__file__));os.chdir(D);r=lambda f:open(f).read().rstrip('\n')
 J=lambda g:'\n'.join(r(f) for f in sorted(glob.glob(g)))
+# 发给浏览器的那份不带注释，小一成多；源码里照留。只去整行的，和行尾带汉字的，字符串里的碰不到
+CJ='[\u3400-\u9fff]'
+def lean(s):s=re.sub(r'(?m)^[ \t]*//.*\n','',s);s=re.sub(r'(?ms)^[ \t]*/\*.*?\*/[ \t]*\n','',s);return re.sub(r'(?m)(?<=[;,{}()\]]) //(?= ?\S)[^\'"`\n]*'+CJ+r'[^\'"`\n]*$','',s)
+lcss=lambda s:re.sub(r'(?m)^\n','',re.sub(r'(?s)/\*.*?\*/','',s))
 tiles=r('tiles.css')+'\n'+r('web/fonts.css')+'\n' # 字体并进贴图，一起缓存，断网也在
-h0=r('page.html').replace('@@CSS@@',J('css/*.css')).replace('@@CORE@@',r('core.js')).replace('@@UI@@',J('ui/*.js'))+'\n';h=h0.replace('@@HEAD@@','<link rel="stylesheet" href="tiles.css">')
+h0=r('page.html').replace('@@CSS@@',lcss(J('css/*.css'))).replace('@@CORE@@',lean(r('core.js')+'\n').rstrip('\n')).replace('@@UI@@',lean(J('ui/*.js')+'\n').rstrip('\n'))+'\n';h=h0.replace('@@HEAD@@','<link rel="stylesheet" href="tiles.css">')
 os.makedirs('dist/t',exist_ok=True);open('dist/index.html','w').write(h)
 shutil.copy('server.mjs','dist/')
 i=h.index('</script>',h.index('<script id="core">'))+9

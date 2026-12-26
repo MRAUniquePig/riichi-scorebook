@@ -161,3 +161,6 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 @media(max-width:319px){.hero{--w:72px;gap:16px}.hero .t{font-size:42px}.fb .row,.mb{flex-wrap:wrap}.fb select{flex:1 1 90px}.mb .mid{order:3;flex:1 0 100%}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 只是一句话的提示不挡手，后面的按钮照样点得到 */
 #toast:not(:has(button)){pointer-events:none}
+/* 微信里把字调大时，牌桌上的点数会挤出格子：字号由这里定，不跟着放大 */
+body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+@media(max-width:345px){.bst b{font-size:24px}.fb select{font-size:13px;padding-right:17px}}
