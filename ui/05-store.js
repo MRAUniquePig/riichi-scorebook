@@ -54,13 +54,16 @@ async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.leng
     if(guest.k==v)guest={k:v,gs:gs.sort((a,b)=>a.ts-b.ts),pl:P.map((name,i)=>({id:'@'+i,name}))}}
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view().split('/')[0]==v)render()}
+// 两部手机都记了的同一场：坐的人和每人的终局点数全都一样，时间差不到半天（任务麻将不看点数，只认一小时内）
+const twK=g=>g.mode+(g.task?'t':'')+g.seats.map((s,i)=>nm(s)+'\t'+g.final[i]).sort().join('\n'),dupOf=(g,ok)=>Array.isArray(g.final)?games.find(q=>q.status=='done'&&(!ok||ok.has(q.id))&&Math.abs(q.ts-g.ts)<(g.task?36e5:432e5)&&twK(q)==twK(g)):null,
+  kept=g=>games.find(q=>q.id==g.id)||dupOf(g);
 const isGu=g=>!!guest?.gs?.includes(g),GG=id=>games.find(g=>g.id==id)||guest?.gs?.find(g=>g.id==id);
 function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
   if(!guest.gs)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
   const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(href="#|data-v=")g-([\w-]+)"/g,(m,a,id)=>{const i=gs.findIndex(g=>g.id==id);return i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');
   if(at&&g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>',`<a href="#${v}">这 ${gs.length} 场</a>`),x(m)]}
   if(g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
-  const d=[...new Set(gs.map(g=>dn(dkey(g.ts))))],no=gs.filter(g=>!games.some(q=>q.id==g.id)).length;
+  const d=[...new Set(gs.map(g=>dn(dkey(g.ts))))],no=gs.filter(g=>!kept(g)).length;
   return[`<div class="hd"><div><h2>朋友发来 ${gs.length} 场</h2><p>${d.length<2?d[0]:d[0].split(' ')[0]+'到'+d.at(-1).split(' ')[0]}</p></div><div class="fan" aria-hidden="true">${T('P')+T('F')+T('C')}</div></div>`,
     `<div class="acts">${no?`<button class="go" data-a="keep">${no<gs.length?`存进另外 ${no} 场`:'存进我的战绩本'}</button>`:'<a class="ln" href="#log">这几场都在我的战绩本里</a>'}${gs.some(g=>!g.task)?'<button data-a="shotgs">生成战绩图</button>':''}<span>${x('<a class="ln" href="#play">自己也记一本</a></span>')}</div><section class="card">${x(sheet(gs))}<p class="dim sm">点一张牌，看那一场的走势和逐局经过。</p></section>`]}
-const keepGuest=async id=>{const gs=id?guest.gs.filter(g=>g.id==id):guest.gs,p=guest.pl.filter(p=>gs.some(g=>g.seats.includes(p.id))),m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:gs.map(g=>({...g,seats:g.seats.map(s=>m[p.findIndex(q=>q.id==s)].id)}))}),'已存进战绩本')&&!INAPP)location.hash=gs.length>1?'log':'g-'+gs[0].id}; // 在微信里留在这一页，换到浏览器时网址里还带着这几场
+const keepGuest=async id=>{const gs=id?guest.gs.filter(g=>g.id==id):guest.gs,p=guest.pl.filter(p=>gs.some(g=>g.seats.includes(p.id))),m=p.map((x,i)=>({id:uid()+i,name:x.name,ts:Date.now()+i}));if(await restore(JSON.stringify({players:m,games:gs.map(g=>({...g,seats:g.seats.map(s=>m[p.findIndex(q=>q.id==s)].id)}))}),'已存进战绩本')&&!INAPP)location.hash=gs.length>1?'log':'g-'+(kept(gs[0])||gs[0]).id}; // 在微信里留在这一页，换到浏览器时网址里还带着这几场
