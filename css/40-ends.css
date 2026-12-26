@@ -66,9 +66,9 @@ header:has(.rv)+.sheet main{animation:e-in .4s calc(var(--hit) + var(--e,0ms)) b
 #fm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:44px;color:var(--dim);font-size:15px}#fm.ok{color:var(--pos)}#fm.no{color:var(--neg);font-weight:600;font-size:17px}#fm button{min-height:40px;padding:4px 14px;font-size:15px;color:var(--ink)}
 .pad{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);animation:e-up .16s ease-out}.pad[hidden]{display:none}
 .pad button{min-height:52px;padding:0;font:600 26px/1 var(--num);touch-action:manipulation;-webkit-text-stroke:0}.pad .fn{background:none;font-size:17px;color:var(--dim)}.pad .zero{grid-column:2/4}.pad .nxt{grid-column:4;grid-row:3/5;font-size:18px;font-family:inherit;background:linear-gradient(color-mix(in srgb,var(--sel) 86%,#fff),var(--sel) 40%);color:#fff;--bs:inset 0 1px 0 #ffffff4d,0 2px 0 color-mix(in srgb,var(--sel) 55%,#000),0 4px 7px #1a212c33}.pad .nxt.go{background:none}
-main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden])) #fm{position:fixed;inset:auto 0 249px;z-index:6;margin:0;padding:10px 20px 6px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.is-form .pad{box-shadow:none}body:has(.pad:not([hidden])) #toast{bottom:320px}
+.is-form.pdo main{padding-bottom:400px}.is-form.pdo #fm{position:fixed;inset:auto 0 249px;z-index:6;margin:0;padding:10px 20px 6px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.is-form .pad{box-shadow:none}.pdo #toast{bottom:320px}
 @media(max-width:999px){.is-form nav{display:none}.is-form main{padding-bottom:120px}.is-form #toast{bottom:92px}
- .is-form .two{position:fixed;inset:auto 0 0;z-index:5;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line)}.is-form:has(.pad:not([hidden])) .two{visibility:hidden}}
+ .is-form .two{position:fixed;inset:auto 0 0;z-index:5;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line)}.is-form.pdo .two{visibility:hidden}}
 @media(max-width:480px){.sc>div{grid-template-columns:26px minmax(0,1fr) 108px 54px;gap:9px}.sc select{padding:8px;background-image:none;font-size:15px}}
 @media(min-width:1000px){
  .opt h2{font-size:38px}.duo .opt h2{font-size:30px}
@@ -81,7 +81,7 @@ main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden]
  .end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}.end .hero p{font-size:15px}.res{--w:44px}.res li:first-child{border:0}.res li{padding:16px 0 13px;gap:20px}.res p b{font-size:19px}.res b.n{font-size:36px}.res .wd{grid-template-columns:minmax(0,1fr) auto 84px;gap:18px}.res b.pt1{font-size:27px}
  .acts>button{flex:none;padding-inline:26px}
 }
-@media(prefers-reduced-motion:reduce){.rv *,.rv .hero::after,header:has(.rv)+.sheet main{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.rv *,.rv .hero::after{animation:none!important}header:has(.rv)+.sheet main{animation:none!important}}
 
 /* 备份、分享 */
 .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;background:linear-gradient(var(--b1),var(--b2));box-shadow:var(--bs);padding:8px 15px;cursor:pointer;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:2px solid var(--hot);outline-offset:2px}

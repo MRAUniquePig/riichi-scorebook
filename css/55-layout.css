@@ -39,7 +39,7 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 @media(max-width:759px){.pc>div{display:contents}.pc>div:first-child>:nth-child(2){order:2}.pc>div:first-child>:nth-child(3){order:4}.pc>div:last-child>:first-child{order:1}.pc>div:last-child>:nth-child(2){order:3}.pc>div:last-child>:nth-child(n+3){order:5}}
 .one{max-width:640px;width:100%;margin-inline:auto}
 /* 平板上的数字键盘：居中一块，不铺满整屏 */
-@media(min-width:700px){.pad{inset-inline:calc(50% - 328px);padding-inline:20px}.is-form:has(.pad:not([hidden])) #fm{inset-inline:calc(50% - 328px);border-radius:24px 24px 0 0;padding:14px 24px 6px;box-shadow:0 -1px 0 var(--line),0 -14px 30px light-dark(#1a212c24,#0008)}}
+@media(min-width:700px){.pad{inset-inline:calc(50% - 328px);padding-inline:20px}.is-form.pdo #fm{inset-inline:calc(50% - 328px);border-radius:24px 24px 0 0;padding:14px 24px 6px;box-shadow:0 -1px 0 var(--line),0 -14px 30px light-dark(#1a212c24,#0008)}}
 @media(max-width:560px){.lost .fan{display:none}}
 /* 平板竖放、手机横放：还是底部导航，内容排两列 */
 @media(min-width:760px) and (max-width:999px){.lob.duo,.cols,.days,.yl{grid-template-columns:repeat(2,minmax(0,1fr))}.lob.duo{align-items:stretch}.lvc,.ntb{align-content:space-between}.lvc .key{align-self:end}.how{grid-template-columns:repeat(3,minmax(0,1fr))}}

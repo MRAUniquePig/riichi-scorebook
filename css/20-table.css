@@ -130,7 +130,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 /* 手机上把字放大到 150%，网页只剩 240 到 290 宽：机芯缩小，两侧点数收进框里，点数表的两个数分两行 */
 @media(max-width:319px){
  .mb{flex-wrap:wrap}.mb button{padding-inline:10px;white-space:nowrap}.mb .mid{order:3;flex:1 0 100%}
- .mat{--c:92px;--z:15px}.con strong,.fi:has(em) strong{font-size:18px}.pk{display:none}.ps{display:grid;gap:0;margin:0;font-size:11.5px;line-height:14px}.ps .n{font-size:14px;line-height:1}
+ .mat{--c:92px;--z:15px}.con strong{font-size:18px}.fi:has(em) strong{font-size:18px}.pk{display:none}.ps{display:grid;gap:0;margin:0;font-size:11.5px;line-height:14px}.ps .n{font-size:14px;line-height:1}
  header .mat .seat.p1.p1{margin:0 0 0 14px}header .mat .seat.p3.p3,header .n3 .seat.p2.p2{margin:0 14px 0 0}
  .mat .seat:is(.p1,.p3).seat.seat .pt.pt,.n3 .seat.p2.seat.seat .pt.pt{font-size:clamp(19px,8.2vw,26px);line-height:1.2}.seat:is(.p1,.p3),.n3 .seat.p2{--w:16px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{font-size:13px;gap:3px}
  .seat .sub.sub{font-size:11.5px;letter-spacing:-.04em}.seat .sub.sub .n{font-size:12.5px}.seat .tag.tag{font-size:12px;padding:0 5px}

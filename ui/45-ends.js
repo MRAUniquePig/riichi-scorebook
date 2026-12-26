@@ -45,7 +45,8 @@ function keyV(g){const k=keyR(g);if(!k)return'';const{big:b,turn:t,led:l,w}=k,it
   return o.length?`<section class="card"><h2>关键一局</h2><ul class="km">${o.join('')}</ul></section>`:''}
 /* ---------- 数字键盘（触屏录点数用） ---------- */
 const isTouch=()=>matchMedia('(pointer:coarse)').matches;let fresh=true; // fresh：刚点进这一格，下一个数字会替换原来的
-function padAt(i){const f=S.form;if(!f)return;f.cur=i;fresh=true;document.querySelectorAll('.sc>div').forEach((e,j)=>e.classList.toggle('cur',j==i));const p=$('#pad');if(!p)return;p.hidden=i==null||!isTouch();if(p.hidden)return;
+const padOn=()=>document.body.classList.toggle('pdo',!!$('#pad:not([hidden])')); // 数字键盘开着：样式靠这个标记让位，旧浏览器不认 :has
+function padAt(i){const f=S.form;if(!f)return;f.cur=i;fresh=true;document.querySelectorAll('.sc>div').forEach((e,j)=>e.classList.toggle('cur',j==i));const p=$('#pad');if(!p)return;p.hidden=i==null||!isTouch();padOn();if(p.hidden)return;
   // 键盘上面贴着合计提示；往上滚到几家都看得见，放不下时先保证正在填的这一家
   const m=$('#fm'),ph=p.offsetHeight;m.style.bottom=ph+'px';const a=$('.sc').getBoundingClientRect(),c=document.querySelectorAll('.sc>div')[i].getBoundingClientRect(),d=a.bottom-(innerHeight-ph-m.offsetHeight)+6;const y=c.top-12<0?c.top-12:Math.min(Math.max(d,0),c.top-12);if(Math.abs(y)>1)scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function padKey(k){const f=S.form,i=f?.cur;if(i==null)return;let s=String(f.sc[i]??'');const num=typeof f.sc[i]=='number'&&fresh,ip=$('#sc'+i);
