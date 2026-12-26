@@ -74,9 +74,9 @@ const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fu
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
 const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
-  sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0)return swapIn=v;const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
+  sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0){setTimeout(()=>$('.winds')?.getBoundingClientRect().top<0&&scrollTo({top:0,behavior:noMove()?'auto':'smooth'}));return swapIn=v}const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
-  addp:async()=>{const n=S.nw.trim();if(!n)return toast('先写名字');if(players.some(p=>p.name==n))return toast('已经有这个名字了');const id=uid();if(await save('players/'+id,{name:n,ts:Date.now()})){S.nw='';if(!players.some(p=>p.id==id))players.push({id,name:n});if([...Array(S.mode)].some((_,i)=>!S.seats[i]))A.sit(id)}},
+  addp:async()=>{const n=S.nw.trim();if(!n)return toast('先写名字');if(players.some(p=>p.name==n))return toast('已经有这个名字了');const id=uid();if(await save('players/'+id,{name:n,ts:Date.now()})){S.nw='';if(!players.some(p=>p.id==id))players.push({id,name:n});if([...Array(S.mode)].some((_,i)=>!S.seats[i])||view()=='play'&&!S.form)A.sit(id)}},
   shuf:()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=[...s];for(let i=s.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}S.seats=s;flip=o},
   // 同样几位还有一桌没打完：多半是想接着打，先问一句
   start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
