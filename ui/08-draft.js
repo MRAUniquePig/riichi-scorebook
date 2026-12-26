@@ -1,11 +1,11 @@
 /* ---------- 录到一半：手机把页面收走、刷新、换新版，回来接着录 ---------- */
 // 只留在这台设备上，记下或取消就清掉，过了六小时也不再接。S.hand、S.form 的写法变了就把 DV 加一，旧的不接
-const DK=LK+'~wip',DV=1;let dLast='',dOff=false;
+const DK=LK+'~wip',DV=1;let dLast='',dRaw='',dOff=false;
 const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
   if(f)return f.kind=='new'&&!f.note&&(f.date||'')==(f.pre||'')&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
   return!g||JSON.stringify(h)==JSON.stringify(nh(h.type,g.mode))?'':JSON.stringify({id:g.id,sig:sig(g),hand:h,ri:S.ri})};
 const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();if(s===dLast)return;
-  try{s?localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${s}}`):localStorage.removeItem(DK);dLast=s}catch{}};
+  try{if(s)localStorage.setItem(DK,dRaw=`{"v":${DV},"t":${Date.now()},"x":${s}}`);else if(localStorage.getItem(DK)==dRaw)localStorage.removeItem(DK);dLast=s}catch{}}; // 存着的是另一个标签页写的，就不替它清
 // 手上的内容都存着，刷新不会丢
 const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
 function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}

@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="d4e13c2462">
+<meta name="ver" content="72840ba05a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-d4e13c2462').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-72840ba05a').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -974,12 +974,12 @@ function homeTip(){
   if(!IOS)return'';
   return C('先放到主屏幕',n?'放在 Safari 里，一周没打开就可能被清掉。主屏幕上是一本新的，先下载备份，再到那边“设置”的“备份”里恢复。':'从主屏幕打开再记，战绩就不会被 Safari 清掉。'+(players.length?'那边是一本新的，名字要重写一次。':''),`${HOW()}<div class="row">${n?'<button data-a="bk">下载备份</button>':''}${no}</div>`)}
 const HA={fresh:()=>(S.hand||S.form)&&!dKept()?toast('先把手上这一局记完，再刷新',['fresh','刷新',''],20000):location.reload(),notip:()=>{try{localStorage.setItem(LK+'~tip','1')}catch{}toast('以后可以在“设置”的“备份”里再看')},addhome:async()=>{const e=canAdd;if(!e)return;canAdd=null;e.prompt();await e.userChoice.catch(()=>{})}};
-const DK=LK+'~wip',DV=1;let dLast='',dOff=false;
+const DK=LK+'~wip',DV=1;let dLast='',dRaw='',dOff=false;
 const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
   if(f)return f.kind=='new'&&!f.note&&(f.date||'')==(f.pre||'')&&f.sc.every(x=>x==='')?'':JSON.stringify({form:f});
   return!g||JSON.stringify(h)==JSON.stringify(nh(h.type,g.mode))?'':JSON.stringify({id:g.id,sig:sig(g),hand:h,ri:S.ri})};
 const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();if(s===dLast)return;
-  try{s?localStorage.setItem(DK,`{"v":${DV},"t":${Date.now()},"x":${s}}`):localStorage.removeItem(DK);dLast=s}catch{}};
+  try{if(s)localStorage.setItem(DK,dRaw=`{"v":${DV},"t":${Date.now()},"x":${s}}`);else if(localStorage.getItem(DK)==dRaw)localStorage.removeItem(DK);dLast=s}catch{}};
 const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
 function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}
   if(d?.v!=DV||!(Math.abs(Date.now()-d.t)<6*36e5)||!d.x)return false;const{form:f,hand:h,id,ri}=d.x,at=i=>games.find(g=>g.id==i);
@@ -1615,7 +1615,7 @@ function frame(x,W,H,m){const s=138,t=m.naturalWidth,q=84,G=[[0,0,0,1],[W,0,-1,0
   const A=[0,s,t-s,t],X=[0,q,W-q,W],Y=[0,q,H-q,H];for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!=1||j!=1)x.drawImage(m,A[i],A[j],A[i+1]-A[i],A[j+1]-A[j],X[i],Y[j],X[i+1]-X[i],Y[j+1]-Y[j])}
 function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW;c.height=Math.round(H);const x=c.getContext('2d');x.drawImage(p.c,0,0);if(p.rim)frame(x,PW,c.height,p.rim);
   return new Promise(r=>c.toBlob(async b=>{r();if(!b)return toast('图片没有生成，请改用复制文字');if(shot)URL.revokeObjectURL(shot.u);
-  const u=INAPP&&await new Promise(q=>{const f=new FileReader();f.onload=()=>q(f.result);f.onerror=()=>q('');f.readAsDataURL(b)}),n=name+'.jpg',can=dls&&(!INAPP||!!navigator.canShare?.({files:[new File([b],n,{type:b.type})]}));shot={b,u:u||URL.createObjectURL(b),n};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="width:auto;height:auto" alt="${esc(title)}的战绩图">${INAPP&&!can?'<p><b>长按图片</b>，保存或者转发给朋友。</p>':'<p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p>'}<div class="row">${can?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${can?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
+  const u=INAPP&&await new Promise(q=>{const f=new FileReader();f.onload=()=>q(f.result);f.onerror=()=>q('');f.readAsDataURL(b)}),n=name+'.jpg',can=dls&&(!INAPP||!!navigator.canShare?.({files:[new File([b],n,{type:b.type})]}));shot={b,u:u||URL.createObjectURL(b),n};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="width:auto;height:auto" alt="${esc(title)}的战绩图">${INAPP&&!can?'<p><b>长按图片</b>，保存或者转发给朋友。</p>':'<p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p>'}<div class="row">${can?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${can?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();hSync();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
 async function pGame(g){
   const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),h=g.rounds?.length>1?replay(g).h:null,N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2300,'东南西北一二三四局本场'),{x}=p;let y=112;
   const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmn(g.ts)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
@@ -1663,6 +1663,16 @@ async function poster(title,sub,rows,name){
   if(rows[0]?.d){p.line(y);let X=PX;['#fff','#a9c2f0','#6c86b8','#ee6f4e'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
   return out(p,p.foot(y),title,name)}
 const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${span().t}，${filt().length} 场${fewT(l)}`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
+let hd=0,hu='',hx=false;
+const lay=()=>{let n=$('#dlg').open?1:0;if(view()=='play'&&players&&games){const g=lg();if(g&&!S.fx)n++;if(S.form?S.form.kind!='edit':g&&S.hand)n++}return n};
+function hSync(){if(!LS&&!NET||!players||!games)return;try{let d=history.state?.d;if(d==null)history.replaceState({d:d=0},'');for(const n=lay();d<n;)history.pushState({d:++d},'');hd=d;hu=location.href}catch{}}
+const shutTop=()=>{const d=$('#dlg');if(d.open)return d.close();if(S.form)return A.cancelform();if(S.hand)return endHand();A.leave()};
+addEventListener('popstate',e=>{const n=e.state?.d,o=hd;if(n==null||!players||!games)return;if(hu!=location.href||n>o)hx=true;hu=location.href;hd=n;const k=lay();
+  if(n>k)return history.back();
+  if(hx){hx=false;return}
+  if(k==n)return o>n&&history.back();
+  if(S.hand?.sent==null)for(let i=0;i<4&&lay()>n;i++)shutTop();
+  render();scrollTo(0,0)});
 let rv0,ry0=0;
 function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();const v=view();if(v!=rv0){ry0=scrollY;rv0=v}const g=v=='play'&&lg();
   if(g&&S.hand?.sent<(g.rounds||[]).length){S.hand=null;syncRi()}
@@ -1679,7 +1689,7 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
   if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();
   if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
-  dSave();fx?.();awake(!!g&&!S.form)}
+  dSave();fx?.();awake(!!g&&!S.form);hSync()}
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
   Promise.resolve(moreOn(6e4)).then(()=>c.register('sw.js')).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')r.update().catch(()=>{})})).catch(()=>{});
   if(had&&v)c.addEventListener('controllerchange',async()=>{if(!await caches.has('riichi-scorebook-'+v))toast('战绩本有新版本',['fresh','刷新',''],20000)})}
@@ -1691,7 +1701,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!typing())ren
 const tog=(a,i)=>a.includes(i)?a.filter(x=>x!=i):[...a,i];
 const local=t=>t?day(t)+'T'+hm(t):'';
 async function copy(t){let ok=true;const d=$('#dlg');try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';(d.open?d:document.body).append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}
-  if(ok||d.open)toast(ok?'已复制':'浏览器不允许复制');else{d.setAttribute('aria-label','自己复制');d.innerHTML='<p>浏览器不让这里直接复制。长按下面的内容，全选，再复制。</p><textarea rows="6" readonly aria-label="要复制的内容" style="width:100%"></textarea><div class="row"><button class="grow" data-a="dx">关闭</button></div>';const e=d.querySelector('textarea');e.value=t;d.showModal();e.focus();e.select()}
+  if(ok||d.open)toast(ok?'已复制':'浏览器不允许复制');else{d.setAttribute('aria-label','自己复制');d.innerHTML='<p>浏览器不让这里直接复制。长按下面的内容，全选，再复制。</p><textarea rows="6" readonly aria-label="要复制的内容" style="width:100%"></textarea><div class="row"><button class="grow" data-a="dx">关闭</button></div>';const e=d.querySelector('textarea');e.value=t;d.showModal();hSync();e.focus();e.select()}
   return ok}
 let SH=null;async function sendL(l,text){if(!/^http/.test(location.protocol))return toast('这一页是从文件打开的，朋友打不开它的链接，请改发战绩图');const url=await pack(...l.map(strip2));SH={title:'日麻战绩本',text,url};
   if(await copy(text+'\n'+url))toast('链接已复制，到群里粘贴就行',isTouch()&&navigator.share?['sh','<span class="nb">别的方式</span>','']:null,isTouch()?8000:4500)}
@@ -1702,7 +1712,7 @@ async function invite(){
   const d=$('#dlg');d.setAttribute('aria-label','邀请朋友');
   const show=i=>{const u=L[i],m=u&&qrCode(u),n=m&&m.length;d.innerHTML=`<h2>邀请朋友一起记</h2>${m?`<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="打开战绩本的二维码" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path fill="#1c2434" d="${m.map((r,y)=>r.map((c,x)=>c?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`:''}${u?`<p>${lan?'让朋友连上同一个 Wi-Fi，':'让朋友'}用手机相机扫一下就能打开，不用注册，也不用装东西。</p>${L.length>1?`<label class="f">扫了打不开，换一个地址试试<select id="lk">${opts(L.map((x,j)=>[j,new URL(x).host]),i)}</select></label>`:''}<p class="lk">${esc(u)}</p>`:'<p>这台电脑没有连上网络，朋友暂时打不开。连上 Wi-Fi 后再试。</p>'}<p class="dim sm">拿到链接的人都能记分和修改，只发给一起打牌的朋友。</p><div class="row">${u?'<button class="go grow" id="cpl">复制链接</button>':''}<button data-a="dx" ${u?'':'class="grow"'}>关闭</button></div>`;
     $('#cpl')?.addEventListener('click',async e=>{const b=e.target;b.textContent=await copy(u)?'已复制':'复制不了，请长按上面的链接'});$('#lk')?.addEventListener('change',e=>show(+e.target.value))};
-  show(0);d.showModal()}
+  show(0);d.showModal();hSync()}
 async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
   if(b?.docs&&typeof b.docs=='object'){const l=c=>Object.entries(b.docs).filter(x=>x[0].startsWith(c)).map(([k,x])=>({...x?.d,id:k.slice(c.length)}));b={players:l('players/'),games:l('games/'),settings:l('settings/')[0]}}
   if(!Array.isArray(b?.players)||!Array.isArray(b.games))return toast('这不是战绩本的备份');
