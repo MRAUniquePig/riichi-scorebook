@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="277e21f254">
+<meta name="ver" content="847827c517">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-277e21f254').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-847827c517').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -482,7 +482,7 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .river{--h:calc(var(--w)*1.513);--s:calc(var(--h)*.56);position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--w);gap:var(--g);justify-content:end;overflow-x:clip;padding-bottom:4px}.river a{display:block;position:relative;height:calc(var(--h) + var(--s)*var(--m))}.river a .tl{transform:translateY(calc(var(--s)*var(--r)));transition:transform .16s}
 .river svg{position:absolute;right:calc(var(--g)*-.5);top:calc(var(--h)*.46);width:calc((var(--w) + var(--g))*var(--n));height:calc(var(--s)*var(--m));overflow:visible;fill:none;stroke:#a9c4fa;stroke-width:2.5;stroke-linejoin:round}.river path{vector-effect:non-scaling-stroke}.river .gl{stroke:#ffffff1c;stroke-width:1}
 @media(hover:hover){.river a:hover .tl{transform:translateY(calc(var(--s)*var(--r) - 3px))}}.nv .river .tl{animation:rvi .34s calc(.08s + var(--i)*22ms) backwards cubic-bezier(.2,.8,.3,1)}@keyframes rvi{from{opacity:0;transform:translateY(calc(var(--s)*var(--m)/2))}}
-@media(max-width:560px){.river{--g:4px;--w:calc((100vw - 84px)/12)}.river a:nth-last-child(n+13){display:none}}
+@media(max-width:560px){.river.st{justify-content:start}.river.st svg{right:auto;left:calc(var(--g)*-.5)}.river{--g:4px;--w:calc((100vw - 84px)/12)}.river a:nth-last-child(n+13){display:none}}
 .tt{display:grid;gap:18px}.tt li{display:flex;align-items:center;gap:18px}.tt h3{font:400 25px/1.35 var(--kai);-webkit-text-stroke:var(--fat)}
 .nt{--w:52px;display:grid;padding-bottom:9px;place-content:center;color:#1c2434;font:400 41px/1 var(--kai);-webkit-text-stroke:var(--fat)}.tt li>.tl{--w:52px}
 .sk5{display:grid;gap:18px}.sty>.sk5{margin-top:26px}.sk5 li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;align-items:baseline}.sk5 li>span{font-size:15px}.sk5 b{font-size:24px;line-height:1.2}.sk5 small{text-align:end;color:var(--dim);font-size:14px}
@@ -981,11 +981,12 @@ const dNow=()=>{const h=S.hand,f=S.form,g=h&&!f&&lg();
 const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();if(s===dLast)return;
   try{if(s)localStorage.setItem(DK,dRaw=`{"v":${DV},"t":${Date.now()},"x":${s}}`);else if(localStorage.getItem(DK)==dRaw)localStorage.removeItem(DK);dLast=s}catch{}};
 const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
+const sigOk=(g,s)=>{const n=sig(g);return s==n||typeof s=='string'&&n.startsWith(s.slice(0,-1)+',')};
 function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}
   if(d?.v!=DV||!(Math.abs(Date.now()-d.t)<6*36e5)||!d.x)return false;const{form:f,hand:h,id,ri}=d.x,at=i=>games.find(g=>g.id==i);
-  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||['finish','set'].includes(f.kind)!=(g.status=='live')))return false;
-    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(['finish','set'].includes(f.kind)){S.live=f.id;syncRi()}}
-  else{const g=at(id);if(!h||!g||g.status!='live'&&h.at==null||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.fx=g.status=='live'?'':id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
+  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||!sigOk(g,f.sig)||['finish','set'].includes(f.kind)!=(g.status=='live')))return false;
+    if(S.live&&S.live!=f.id)return false;S.form={...f,...(g?{sig:sig(g)}:{}),cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(['finish','set'].includes(f.kind)){S.live=f.id;syncRi()}}
+  else{const g=at(id);if(!h||!g||g.status!='live'&&h.at==null||!sigOk(g,d.x.sig)||S.live&&S.live!=id)return false;S.live=id;S.fx=g.status=='live'?'':id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
   toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}
 const ruleTxt=r=>`${r.name&&r.name!='自定义'?r.name+'，':''}${nf(r.start)}\u00a0点起${r.ret>r.start?`，${nf(r.ret)}\u00a0返`:''}，马点\u00a0${r.uma.map(x=>sg(x,x%1?1:0)).join('/')}，${r.goal?`一位必要点数\u00a0${nf(r.goal)}，`:''}同分${r.tie=='seat'?'按座位':'平分'}${r.kiri?'，切上满贯':''}${r.nofly?'，不飞':''}${r.nocnt?'，无累计役满':''}`;
 const roster=()=>{const c=Object.create(null);for(const g of done().slice(-40))for(const p of g.seats)c[p]=(c[p]||0)+1;return players.filter(p=>!p.off||S.seats.slice(0,S.mode).includes(p.id)).sort((a,b)=>(c[b.id]||0)-(c[a.id]||0))};
@@ -1373,8 +1374,8 @@ function board(){const m=met(),l=stats(filt()),q=minN(l);return l.sort((a,b)=>{c
 const dist=(p,big)=>`<span class="dist ${big?'big':''}" role="img" aria-label="各顺位次数 ${p.r.slice(0,p.m).join('、')}">${p.r.map((x,i)=>x?`<i class="r${i+1==p.m?4:i+1}" style="width:${100*x/p.n}%">${big&&x/p.n>.09?x:''}</i>`:'').join('')}</span>`;
 const dkeyl=p=>`<p class="lg">${p.r.slice(0,p.m).map((x,i)=>`<span><i class="r${i+1==p.m?4:i+1}"></i>${i+1}位 ${pc(x,p.n)}</span>`).join('')}</p>`;
 const ymRow=w=>{const n=(w.yaku||[]).find(y=>YMT[y]);return n?`<span class="hd3" aria-hidden="true">${YMT[n].match(/ |#|\d[mps]|[A-Z]/g).map(c=>c==' '?'<u></u>':c=='#'?BK:T(c)).join('')}</span>`:''};
-const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18),m=R[0]?.mode;if(!m)return'';const L=R.map(g=>{const s=settle(g.final,g.rule),i=g.seats.indexOf(id);return[g,s.rank[i],s.pt[i]]});
-  return`<div class="rvr"><div class="river" style="--n:${R.length};--m:${m-1}"><svg viewBox="0 0 ${R.length} ${m-1}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:m},(_,i)=>`<path class="gl" d="M0 ${i}H${R.length}"/>`).join('')}<path d="M${L.map((x,i)=>i+.5+' '+(x[1]-1)).join('L')}"/></svg>${L.map(([g,r,p],i)=>`<a href="#g-${esc(g.id)}" style="--r:${r-1};--i:${i}" aria-label="${dn(dkey(g.ts))}，${r}位，${sg(p)}">${T(r+'m')}</a>`).join('')}</div><p class="sm">最近的顺位，最右边是最新一场</p></div>`};
+const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18),m=R[0]?.mode;if(R.length<2)return'';const L=R.map(g=>{const s=settle(g.final,g.rule),i=g.seats.indexOf(id);return[g,s.rank[i],s.pt[i]]});
+  return`<div class="rvr"><div class="river${R.length<=12?' st':''}" style="--n:${R.length};--m:${m-1}"><svg viewBox="0 0 ${R.length} ${m-1}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:m},(_,i)=>`<path class="gl" d="M0 ${i}H${R.length}"/>`).join('')}<path d="M${L.map((x,i)=>i+.5+' '+(x[1]-1)).join('L')}"/></svg>${L.map(([g,r,p],i)=>`<a href="#g-${esc(g.id)}" style="--r:${r-1};--i:${i}" aria-label="${dn(dkey(g.ts))}，${r}位，${sg(p)}">${T(r+'m')}</a>`).join('')}</div><p class="sm">最近的顺位，最右边是最新一场</p></div>`};
 function rkNone(){const l=done().filter(g=>!g.task),m=mode(),same=l.filter(g=>g.mode==m).length,o=l.length-same,go='<button class="go" data-a="go" data-v="play">去开一桌</button>',C=(p,b)=>`<section class="card"><p class="dim">${p}</p>${b}</section>`;
   if(same)return C(`放宽时间和局数，有 ${same} 场。`,'<button class="go" data-a="fall">看全部对局的排行</button>');
   if(o)return C(`${m==4?'三麻':'四麻'}打过 ${o} 场，分开排。`,`<button class="go" data-a="fm" data-v="${7-m}">看${m==4?'三麻':'四麻'}的排行</button>`);
