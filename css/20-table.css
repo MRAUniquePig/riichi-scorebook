@@ -221,6 +221,6 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
 .std{display:grid;gap:0;width:min(86vw,calc(var(--u)*.86));margin-top:calc(var(--u)*.05)}.std li{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(4.2em,auto);gap:calc(var(--u)*.03);align-items:center;padding:calc(var(--u)*.02) 0;border-top:1px solid #ffffff2e;font-size:calc(var(--u)*.047);text-align:start;--w:calc(var(--u)*.055);animation:up .24s calc(var(--T) + var(--d)) both}.std li:first-child{border:0}.std b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.std .n{font-size:calc(var(--u)*.068);line-height:1.1;text-align:end}.std .g{font-size:calc(var(--u)*.047);color:var(--md)}
 @media(prefers-reduced-motion:reduce){.fly{display:none}.hid,.con .fo,.con .fn,.rb{animation:none!important}.con .fo{display:none}}
 
-.hist .hit{animation:hit 1.8s ease-out}@keyframes hit{0%,45%{background:var(--tint);box-shadow:0 0 0 8px var(--tint)}}
+.hist .hit,.days .hit{animation:hit 1.8s ease-out}@keyframes hit{0%,45%{background:var(--tint);box-shadow:0 0 0 8px var(--tint)}}
 @media(max-width:340px){header .pan .foot .go small{white-space:normal;line-height:1.25;text-wrap:balance}}
 .yh button,.aka small{white-space:nowrap}.aka small{display:block;font-size:11.5px;line-height:1.2;color:var(--dim)}

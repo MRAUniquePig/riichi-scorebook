@@ -29,6 +29,9 @@ let oldU=null; // 刚贴进来的这一批，可以整批撤销
 const OA={oldgo:async()=>{const{gs}=oldRead();if(!gs.length)return;const m=[...new Set(gs.flatMap(g=>g.names.map(nameIn)))].map((name,i)=>({id:uid()+'p'+i,name,ts:Date.now()+i})),b=uid(),had=new Set(players.map(p=>p.id));
     const l=gs.map((g,i)=>({id:b+'g'+i,mode:g.mode,len:g.len,rule:g.rule,seats:g.names.map(x=>m.find(p=>p.name==nameIn(x)).id),rounds:[],final:g.final,ts:g.ts,status:'done',note:'',...(g.seat?{}:{ns:true}),...(g.hm?{}:{nt:true})}));
     if(!await restore(JSON.stringify({players:m,games:l})))return;const c=l.filter(g=>games.some(q=>q.id==g.id));if(!c.length)return toast('这些场次本来就有了');
-    oldU={g:c.map(g=>g.id),p:players.filter(p=>!had.has(p.id)).map(p=>p.id)};S.old=null;toast(`存进了 ${c.length} 场${c.length<l.length?`，另外 ${l.length-c.length} 场本来就有`:''}`,['unold','撤销',''],20000);location.hash='log'},
+    oldU={g:c.map(g=>g.id),p:players.filter(p=>!had.has(p.id)).map(p=>p.id)};S.old=null;toast(`存进了 ${c.length} 场${c.length<l.length?`，另外 ${l.length-c.length} 场本来就有`:''}`,['unold','撤销',''],20000);
+    // 旧账多半是几个月前的：跳到刚存的那一天，不然停在最上面还是最近几天，以为没存上
+    const k=dkey(Math.max(...c.map(g=>g.ts))),i=byDay(done()).reverse().findIndex(x=>x[0]==k);S.fp='';S.mo=i<S.more?'':k.slice(0,7);location.hash='log';
+    setTimeout(()=>{const e=i&&$(`#glist [data-d="${k}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.add('hit')},420)},
   unold:async()=>{const u=oldU;if(!u)return;oldU=null;const run=async()=>{for(const id of u.g)if(games.some(g=>g.id==id)){await db.doc('games/'+id).delete();games=games.filter(g=>g.id!=id)}for(const id of u.p)if(!games.some(g=>g.seats.includes(id))&&players.some(p=>p.id==id)){await db.doc('players/'+id).delete();players=players.filter(p=>p.id!=id)}};
     try{await(db.hold?db.hold(run):run());toast('已撤销，刚才贴的都去掉了')}catch(e){toast(`没有撤销完。${why(e)}`)}}};
