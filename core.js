@@ -133,6 +133,8 @@ function replay(g){let st=init(g.mode,g.rule);const T=g.task,L=g.rounds||[],tk=[
     if(st.k>=2*g.mode)st=o.st={...st,k:0,lap:(st.lap||0)+1}; // 任务麻将打完南四局回到东一局
     const now=[];if(!end)for(const w of o.wins){const l=tk[w.p%2];for(const t of tkOf(w.w,T))if(!l.some(x=>x.t==t)){const x={t,p:w.p,i};l.push(x);now.push(x)}}if(!end&&L[i+1]?.type!='adj')end=tkHit(T,tk,st.sc,i);return{r,b,...o,tk:now}});
   return T?{st,h,tk,end}:{st,h}}
+// 换座位：to[旧座位] 是新座位，一局里记到的人都跟着换
+const reseat=(r,to)=>{const q={...r},m=l=>l.map(i=>to[i]);for(const k of['riichi','tenpai','nagashi','ri0'])if(r[k])q[k]=m(r[k]);for(const k of['loser','p'])if(r[k]!=null)q[k]=to[r[k]];if(r.w)q.w=r.w.map(w=>({...w,p:to[w.p],...(w.pao!=null?{pao:to[w.pao]}:{})}));if(r.d){q.d=[];r.d.forEach((x,i)=>q.d[to[i]]=x)}return q};
 const kn=(st,n)=>(WIND[Math.floor(st.k/n)]||'延')+'一二三四'[st.k%n]+'局';
 const lastK=g=>g.task?1/0:g.mode*(g.len=='east'?1:2)-1; // 任务麻将没有最后一局
 /* 这一场该不该结束了，R 是 replay(g)。bust 有人被飞；end 局数打完、一位也够点；yame 最后一局或延长里的庄家和牌或听牌，又是够点的一位。

@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -47,6 +47,10 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 // 手动调整连场况一起改：打到一半才开始记
 {const o=ap({type:'adj',d:[6200,-6300,-3000,2100],to:{k:5,honba:1,sticks:1}});eq(o.st,{k:5,honba:1,sticks:1,sc:[31200,18700,22000,27100]});eq(ap({type:'adj',d:[100,-100,0,0]},{...s0,k:3,honba:2,sticks:1}).st,{k:3,honba:2,sticks:1,sc:[25100,24900,25000,25000]});
  const g={mode:4,len:'south',rule:defRule(4),seats:['a','b','c','d'],rounds:[{type:'adj',d:[7000,-3000,-2000,-2000],to:{k:7,honba:0,sticks:0}}]};eq(fin(g,replay(g)),'');g.rounds.push({type:'ron',w:[W(0,1)],loser:1,riichi:[]});eq(fin(g,replay(g)),'end')}
+// 换座位：一局里记到的人都跟着换，换回来和原来一样
+{const r={type:'ron',w:[{p:1,han:3,fu:30,pao:3},{p:2,han:1,fu:30}],loser:0,riichi:[1,0],note:''},to=[2,0,1,3];
+ eq(reseat(r,to),{type:'ron',w:[{p:0,han:3,fu:30,pao:3},{p:1,han:1,fu:30}],loser:2,riichi:[0,2],note:''});eq(reseat(reseat(r,to),[1,2,0,3]),r);
+ eq(reseat({type:'adj',d:[100,200,300,-600],riichi:[]},to).d,[200,300,100,-600]);eq(reseat({type:'chombo',p:0,ri0:[1,3]},to),{type:'chombo',p:2,ri0:[0,3]});eq(reseat({type:'draw',tenpai:[0,3],nagashi:[1]},to),{type:'draw',tenpai:[2,3],nagashi:[0]})}
 // 短链接：各种局写进去再读出来要一模一样；截断、改字要认出来；装不下的返回空。最后一条是发出去过的链接，永远要能打开
 {const X=n=>Math.floor(Math.random()*n),pick=l=>l[X(l.length)],sub=(n,k)=>[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,k),nn=['小林','A','🀄老周','Mia-长一点的名字','é'];
  const rw=(p,n)=>({p,han:pick(HAN)[0],fu:pick(FU),...(X(2)?{yaku:sub(YK.length,1+X(6)).map(i=>YK[i][0])}:{}),...(X(3)?{}:{dora:1+X(9)}),...(X(3)?{}:{open:true}),...(X(9)?{}:{pao:(p+1)%n}),...(X(9)?{}:{tk:sub(5,1+X(3)).map(i=>TASK[i])})});

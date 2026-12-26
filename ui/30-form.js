@@ -11,13 +11,13 @@ function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.
 // 座位有没有选重、选漏
 const fSeat=()=>{const l=S.form.seats,d=l.map((x,i)=>x&&l.indexOf(x)!=l.lastIndexOf(x)?i:-1).filter(i=>i>=0);return{dup:d,miss:l.some(x=>!x)}},fOk=()=>{const q=fSeat();return!!fVals().v&&!q.dup.length&&!q.miss};
 const seatSel=(i,v)=>{const l=players.filter(p=>!p.off||p.id==v).sort((a,b)=>a.name.localeCompare(b.name,'zh'));return`<select id="fs${i}" data-c="fs" data-i="${i}" aria-label="${WIND[i]}家"><option value="">选雀士</option>${opts(l.map(p=>[p.id,p.name]),v)}</select>`};
-function fOut(){const f=S.form,o=fVals(),q=fSeat(),s=o.v&&settle(o.v,f.rule),ok=fOk(),full=fFull();
+function fOut(){const f=S.form;if(f.kind=='set')return setOut();const o=fVals(),q=fSeat(),s=o.v&&settle(o.v,f.rule),ok=fOk(),full=fFull();
   document.querySelectorAll('.sc>div').forEach((e,i)=>{e.classList.toggle('bad',!!o.bad?.includes(i));e.classList.toggle('dup',q.dup.includes(i));e.classList.toggle('auto',o.auto==i);e.classList.toggle('full',!fHun(f.sc[i],full));
     $('#o'+i).innerHTML=s?`<span class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</span><small>${s.rank[i]}位</small>`:'';$('#sc'+i).placeholder=o.auto==i?String(full?o.v[i]:o.v[i]/100).replace('-','−'):'';$('#sc'+i).setAttribute('aria-invalid',!!o.bad?.includes(i))});
   const m=$('#fm');m.className=o.odd?'no':o.v?'ok':o.raw||o.bad?'no':'';
   m.innerHTML=(q.dup.length?`<b class="neg">${esc(nm(f.seats[q.dup[0]]))} 坐了两家</b>`:'')+(o.odd?`<span>${esc(o.odd)}</span>`:o.v?`<span>合计 ${nf(f.rule.start*f.mode)}，对上了${q.miss?'。还有人没选':''}</span>`:`<span>${o.msg}</span>${o.flip!=null?`<button data-a="minus" data-v="${o.flip}">${esc(nm(f.seats[o.flip]))} 改成 −${nf(o.raw[o.flip])}</button>`:o.gap>0&&o.gap<=5000&&o.gap%1000==0?'<button data-a="gap">供托补给一位</button>':''}`);
   const sv=$('#fsave');sv.disabled=!ok;sv.textContent=o.odd?'核对过了，仍然保存':sv.dataset.t;const k=$('#pad [data-k=next]');if(k){const y=ok&&!o.odd;k.textContent=y?'保存':'下一家';k.classList.toggle('go',y)}dSave()}
-function vForm(){const f=S.form,fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix&&games.find(g=>g.id==f.id),sk=lv?replay(lv).st.sticks:0;
+function vForm(){const f=S.form;if(f.kind=='set')return vSet(f);const fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix&&games.find(g=>g.id==f.id),sk=lv?replay(lv).st.sticks:0;
   if(f.kind=='new'&&c===undefined)queueMicrotask(()=>{$('#sc0')?.focus({preventScroll:true});if(S.form&&S.form.cur==null)padAt(0)});
   return[`<div class="hd"><div><h2>${f.kind=='edit'?'修改对局':fix?'结算':'录入结果'}</h2><p>${kind(f)}，${f.mode==4?'四':'三'}家合计 ${nf(f.rule.start*f.mode)} 点</p></div></div>`,
   `<section class="card frm"><div class="sc">${f.sc.map((x,i)=>`<div class="${c==i?'cur':''}">${wind(i)}${fix?`<b>${esc(nm(f.seats[i]))}</b>`:seatSel(i,f.seats[i])}<div class="pin"><input id="sc${i}" data-c="sc" data-i="${i}" inputmode="${tc?'none':'text'}" enterkeyhint="next" autocomplete="off" value="${esc(x)}" aria-label="${WIND[i]}家点数，以百点为单位"><span>00</span></div><output id="o${i}"></output></div>`).join('')}</div>

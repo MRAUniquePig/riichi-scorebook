@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="72964bd1b2">
+<meta name="ver" content="56abac5a1b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tiles.css?v=7c182e9a75">
 <script>
@@ -17,7 +17,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-72964bd1b2').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-56abac5a1b').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -33,7 +33,7 @@ if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker
 --num:"Barlow Semi Condensed","DIN Alternate","Bahnschrift","Roboto Condensed",sans-serif-condensed,"PingFang SC",sans-serif;--kai:"Barlow Semi Condensed","Ma Shan Zheng","Xingkai SC","STXingkai","Kaiti SC",KaiTi,serif;--fat:.03em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-@media(max-width:999px){html:has(body:is(.is-hand,.is-form)){scroll-padding-bottom:100px}}
+@media(max-width:999px){html:root{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}html:has(body:is(.is-hand,.is-form)){scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
 html{--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
@@ -182,6 +182,8 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 
 /* 手机上把网页放大到一倍半时，屏幕只剩两百多点宽：大数字不能被切掉，几样东西改成换行 */
 @media(max-width:319px){.hero{--w:72px;gap:16px}.hero .t{font-size:42px}.fb .row,.mb{flex-wrap:wrap}.fb select{flex:1 1 90px}.mb .mid{order:3;flex:1 0 100%}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 只是一句话的提示不挡手，后面的按钮照样点得到 */
+#toast:not(:has(button)){pointer-events:none}
 /* ---------- 对局中：台布、机芯、座位 ---------- */
 /* 绒面：一小块静态纤维平铺，几乎看不出，但台面不再是一片平的渐变 */
 header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px at 24% -120px,var(--m0),var(--m1) 52%,var(--m2))}
@@ -490,6 +492,10 @@ main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden]
 .um{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px 10px}.um .f{margin:0!important}.um input{padding-inline:12px}
 details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details>*+*{margin-top:12px}
 @media(max-width:389px){.end .hero p{font-size:12px}}.end .hero p span{min-width:0;overflow-wrap:anywhere}
+/* 打到一半改座位和规则 */
+.set>*+*{margin-top:14px}.set>h2+p{margin-top:4px}.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.sts span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim);margin-bottom:6px;--w:20px}.sts select{width:100%}.set .fr>select{max-width:13em}.set #fm{min-height:3.2em;font-size:15px}.set #fm .nb{display:inline-block}#setby{background:var(--up);border-radius:14px;padding:12px 14px}#setby p{font-size:15px;margin-bottom:8px}
+.set .two small{display:block;font-size:13px;font-weight:400;line-height:1.3;opacity:.92}
+.mgq{flex:1 1 100%;font-size:15px}
 /* 任务麻将 */
 /* 座位名字下面的五张小牌：过一个亮一张 */
 .pp{display:inline-flex;gap:3px;vertical-align:-1px}.pp i{width:9px;height:13px;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff5c;background:#1a212c40}.pp .ok{background:linear-gradient(#fffdf7 72%,#d9492a 0);box-shadow:0 1px 2px #14192380}
@@ -815,6 +821,8 @@ function replay(g){let st=init(g.mode,g.rule);const T=g.task,L=g.rounds||[],tk=[
     if(st.k>=2*g.mode)st=o.st={...st,k:0,lap:(st.lap||0)+1}; // 任务麻将打完南四局回到东一局
     const now=[];if(!end)for(const w of o.wins){const l=tk[w.p%2];for(const t of tkOf(w.w,T))if(!l.some(x=>x.t==t)){const x={t,p:w.p,i};l.push(x);now.push(x)}}if(!end&&L[i+1]?.type!='adj')end=tkHit(T,tk,st.sc,i);return{r,b,...o,tk:now}});
   return T?{st,h,tk,end}:{st,h}}
+// 换座位：to[旧座位] 是新座位，一局里记到的人都跟着换
+const reseat=(r,to)=>{const q={...r},m=l=>l.map(i=>to[i]);for(const k of['riichi','tenpai','nagashi','ri0'])if(r[k])q[k]=m(r[k]);for(const k of['loser','p'])if(r[k]!=null)q[k]=to[r[k]];if(r.w)q.w=r.w.map(w=>({...w,p:to[w.p],...(w.pao!=null?{pao:to[w.pao]}:{})}));if(r.d){q.d=[];r.d.forEach((x,i)=>q.d[to[i]]=x)}return q};
 const kn=(st,n)=>(WIND[Math.floor(st.k/n)]||'延')+'一二三四'[st.k%n]+'局';
 const lastK=g=>g.task?1/0:g.mode*(g.len=='east'?1:2)-1; // 任务麻将没有最后一局
 /* 这一场该不该结束了，R 是 replay(g)。bust 有人被飞；end 局数打完、一位也够点；yame 最后一局或延长里的庄家和牌或听牌，又是够点的一位。
@@ -992,7 +1000,7 @@ function netDb(){
 }
 
 /* ---------- 状态 ---------- */
-let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:''};
+let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',rd:{},imp:'',fx:'',fix:'',mg:null};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
 const demoLn=()=>LS&&!DEMO?'<p><a class="ln" href="?demo#rank">先看看记了一个月是什么样</a></p>':'';
@@ -1129,9 +1137,9 @@ const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();i
 const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
 function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}
   if(d?.v!=DV||!(Math.abs(Date.now()-d.t)<6*36e5)||!d.x)return false;const{form:f,hand:h,id,ri}=d.x,at=i=>games.find(g=>g.id==i);
-  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||(f.kind=='finish')!=(g.status=='live')))return false;
-    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(f.kind=='finish'){S.live=f.id;syncRi()}}
-  else{const g=at(id);if(!h||!g||g.status!='live'||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
+  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||['finish','set'].includes(f.kind)!=(g.status=='live')))return false;
+    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(['finish','set'].includes(f.kind)){S.live=f.id;syncRi()}}
+  else{const g=at(id);if(!h||!g||g.status!='live'&&h.at==null||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.fx=g.status=='live'?'':id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
   toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}
 /* ---------- 开局 ---------- */
 const ruleTxt=r=>`${r.name&&r.name!='自定义'?r.name+'，':''}${nf(r.start)}\u00a0点起${r.ret>r.start?`，${nf(r.ret)}\u00a0返`:''}，马点\u00a0${r.uma.map(x=>sg(x,x%1?1:0)).join('/')}，${r.goal?`一位必要点数\u00a0${nf(r.goal)}，`:''}同分${r.tie=='seat'?'按座位':'平分'}${r.kiri?'，切上满贯':''}${r.nofly?'，不飞':''}${r.nocnt?'，无累计役满':''}`;
@@ -1174,7 +1182,7 @@ function dealWinds(o){
     an(b.lastChild,[{opacity:0},{opacity:1}],{duration:200,delay:1360})})}
 document.addEventListener('pointerdown',()=>{for(const a of dealing)a.finish();dealing=[]},true);
 /* ---------- 牌桌 ---------- */
-const lg=()=>games?.find(g=>g.id==S.live&&g.status=='live');
+const lg=()=>games?.find(g=>g.id==S.live&&(g.status=='live'||S.fx==g.id)); // S.fx：结算过、正在改某一局的那一场
 const cut=(g,at)=>at==null?g:{...g,rounds:g.rounds.slice(0,at)};
 const ROT=(g)=>Math.max(0,g.seats.indexOf(me));
 const nh=(type,n)=>({type,w:[],cur:0,loser:null,tenpai:[],nagashi:[],nm:false,p:null,d:Array(n).fill(''),now:false,to:null,yk:false,note:'',why:''});
@@ -1242,7 +1250,7 @@ function vLive(g){
   ${L?`<div class="last">${how(L.r)}<p><small>上一局，${kn(L.b,n)}${L.b.honba?` ${L.b.honba} 本场`:''}</small>${line(g,L)}</p><button class="tx" data-a="edr" data-v="${h.length-1}">修改</button><button class="tx" data-a="undo" data-v="${h.length}">撤销</button></div>`:''}
   ${un(g)?`<div class="last">${how(un(g).r)}<p><small>刚撤销</small>${line(g,un(g))}</p><button class="tx" data-a="redo">恢复</button></div>`:''}
   ${over?'':needs(g,st)}${big&&h.length?ch:''}`,big=innerWidth>999,ch=`<div data-chart="g" data-g="${esc(g.id)}"></div>`,
-    way=h.length?`<h2>本场经过</h2>${big&&!S.hand?'':ch}${hist(g,h,true)}`:'',end=`<div class="row fin">${S.del=='end'+g.id?'<button class="bad" data-a="finish">还没分出胜负，确认结束</button><button class="tx" data-a="ask" data-v="">取消</button>':'<button data-a="finish">结束对局</button>'}${S.del==g.id?`<button class="bad" data-a="delg" data-v="${esc(g.id)}">确认作废，不可恢复</button><button class="tx" data-a="ask" data-v="">取消</button>`:`<button class="tx" data-a="ask" data-v="${esc(g.id)}">作废这一场</button>`}</div>`;
+    way=h.length&&!S.fx?`<h2>本场经过</h2>${big&&!S.hand?'':ch}${hist(g,h,true)}`:'',end=S.fx?'':`<div class="row fin">${S.del=='end'+g.id?'<button class="bad" data-a="finish">还没分出胜负，确认结束</button><button class="tx" data-a="ask" data-v="">取消</button>':'<button data-a="finish">结束对局</button>'}<button class="tx" data-a="setg">改座位和规则</button>${S.del==g.id?`<button class="bad" data-a="delg" data-v="${esc(g.id)}">确认作废</button><button class="tx" data-a="ask" data-v="">取消</button>`:`<button class="tx" data-a="ask" data-v="${esc(g.id)}">作废这一场</button>`}</div>`;
   // 电脑上牌桌固定在左边，面板和本场经过都在右边一列；手机上经过放在下面的纸上
   return[`<div class="live"><h1 class="vh">${kind(g)}记分</h1><div class="tb"><div class="mb"><button data-a="leave" aria-label="返回对局页">返回</button>${NET?`<button class="tx mid" data-a="inv">${kind(g)}<small data-on>${online>1?online+' 台在线':'邀请朋友'}</small></button>`:`<span class="mid">${kind(g)}</span>`}<button data-a="diff" aria-pressed="${diff}">点差</button><button data-a="rot" aria-label="把下一家转到牌桌下方">换视角</button>${S.hand||!L?'':`<button class="tx lq" data-a="undo" data-v="${h.length}">撤销上一局</button>`}${S.hand||!over?'':'<button class="go lq" data-a="finish">结算这一场</button>'}</div>${mat(g,st)}<div class="keys">${[['ron','荣和','有人放铳'],['tsumo','自摸','自己摸到'],['draw','流局',all4(g)&&!S.hand?'四家立直':'没人和牌'],['abort','其他','途中流局等']].map(([k,t,d])=>`<button class="key k-${k}" data-a="hand" data-v="${k}" aria-pressed="${S.hand?.type==k&&S.hand.at==null}">${t}<small>${d}</small></button>`).join('')}</div></div><div class="rt"><div class="pan">${S.hand?vHand(g,st):idle()}</div>${big?`<section class="pan">${way}${end}</section>`:''}</div></div>`,
   big?'':(way&&`<section class="card">${way}</section>`)+end];
@@ -1256,7 +1264,7 @@ function line(g,{r,tk}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N)
   ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map(t=>`<span class="nb">${esc(t)}</span>`).join('、'),
   y=[...ws.filter(w=>w.yaku?.length).map(w=>(ws.length>1?esc(nm(g.seats[w.p]))+'：':'')+Y(w)),...(r.note?[esc(r.note)]:[])].join('；');
   return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>'手动调整'+(r.to?`，改到 <b>${stT(r.to,g.mode)}</b>`:'')}[r.type]?.()||'')+(y?`<small class="yk">${y}</small>`:'')+(tk?.length?`<small class="yk tkd">过关 ${[...new Set(tk.map(x=>x.t))].join('、')}</small>`:'')}
-function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="edr" data-v="${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
+function hist(g,h,ed){return`<div class="hist" style="--n:${g.mode}"><div>${g.seats.map(i=>`<span>${esc(nm(i))}</span>`).join('')}</div>${h.map((x,i)=>{const ri=x.r.riichi||[];return`<div data-i="${i}" class="${i&&Math.floor(x.b.k/g.mode)!=Math.floor(h[i-1].b.k/g.mode)?'nw':''}"><div class="ds"><strong>${kn(x.b,g.mode)}${x.b.honba?`<small>${x.b.honba} 本场</small>`:''}</strong>${how(x.r)}<span>${line(g,x)}</span>${x.wins.some(w=>w.han>=13)?`<button class="tx" data-a="fx" data-v="${esc(g.id)}/${i}" aria-label="重看第 ${i+1} 局的役满">重看</button>`:''}${ed?`<button class="tx" data-a="${ed=='d'?'edd':'edr'}" data-v="${ed=='d'?esc(g.id)+'/':''}${i}" aria-label="修改第 ${i+1} 局">修改</button>`:''}</div>${x.d.map((v,j)=>`<span class="n ${v?cls(v):'z'}">${sn(v)}${ri.includes(j)?'<i class="bn" role="img" aria-label="立直"></i>':''}</span>`).join('')}</div>`}).reverse().join('')}</div>`}
 
 /* 逆转条件 */
 function needs(g,st){
@@ -1272,7 +1280,7 @@ function needs(g,st){
   <table class="nd"><thead><tr><th>雀士</th><th>自摸</th><th>直击${up?'一位':n-1+'位'}</th><th>荣其他家</th></tr></thead><tbody>${s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).map(i=>{const o=s.order.filter(q=>q!=i&&q!=aim),l=o.map(q=>f(i,q));return`<tr><td class="nm2">${esc(nm(g.seats[i]))}</td><td>${f(i,'tsumo')}</td><td>${f(i,aim)}</td><td>${[...new Set(l)].length>1?o.map((q,j)=>`<div><small>${esc(nm(g.seats[q]))}</small>${l[j]}</div>`).join(''):l[0]}</td></tr>`}).join('')}</tbody></table><p class="dim sm">按 30 到 70 符算的最小和牌，已算上本场和供托${up&&G?`，也要让他到 ${nf(G)} 点`:''}。${up&&G&&sc[s.order[0]]<G?`${esc(nm(g.seats[s.order[0]]))} 还差 ${nf(G-sc[s.order[0]])} 点到 ${nf(G)}。`:''}${dw.length?'流局时，'+dw.join('；')+'。':'流局翻不了。'}</p>`}
 
 // 记完这一局接着打什么，写在“记下”下面；改旧局时写后面有几局要跟着重算
-const next=(g,st,r,at)=>{const n=g.mode,K=lastK(g);if(at!=null){const m=g.rounds.length-1-at;return m?`后面 ${m} 局一起重算`:''}
+const next=(g,st,r,at)=>{const n=g.mode,K=lastK(g);if(at!=null){const m=g.rounds.length-1-at;return m?`后面 ${m} 局一起重算`:S.fx?'终局点数一起重算':''}
   const R=replay({...g,rounds:[...(g.rounds||[]),r]}),s=R.st,F=fin(g,R),t=stT(s,n),to=r.to?'改到 '+t:'';
   if(g.task){const e=tkEnd(g,R),N=R.h.at(-1).tk.map(x=>tkS(x.t));return(N.length?`过关 ${[...new Set(N)].join('、')}，`:'')+(e?esc(e.s<0?'两边同时够条件，平手':duo(g,e.s)+' 赢'):r.type=='adj'?to:r.type=='chombo'?t+'，重打':s.k==st.k&&!(s.lap>(st.lap||0))?'连庄，'+t:'下一局 '+t)}
   return F?F=='bust'?'有人被飞，对局结束':'打完这一局，对局结束':r.type=='adj'?to:r.type=='chombo'?`${t}，重打`:s.k==st.k?'连庄，'+t:st.k<=K&&s.k>K?`没有人到 ${nf(g.rule.goal)} 点，${t}`:`下一局 ${t}${s.k==K?'，最后一局':''}`};
@@ -1315,7 +1323,7 @@ function vHand(g,st){
   if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>${h.type=='ron'&&S.ri.includes(h.loser)?`<p class="dim sm">立直宣言牌被荣和，立直不成立：在这里取消${N(h.loser)}的立直，不收立直棒。</p>`:h.type=='ron'&&h.w.length&&h.loser!=null&&h.w.length<n-1?'<p class="dim sm">一炮多响就接着点下一位。点错了再点一次取消。</p>':''}`;
   const ok=w?.han,all=ok&&h.type=='tsumo'&&paoN(w,g.rule)*13>=w.han,pay=!ok?'':all?N(w.pao)+' 包牌 '+nf(apply({...st,honba:0,sticks:0},{type:'tsumo',w:[w]},n,g.rule).wins[0].pts):payTxt(w,h.type,st.k%n,n,g.rule);voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
-  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
+  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
   <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button></div>`;
 }
@@ -1424,13 +1432,13 @@ function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.
 // 座位有没有选重、选漏
 const fSeat=()=>{const l=S.form.seats,d=l.map((x,i)=>x&&l.indexOf(x)!=l.lastIndexOf(x)?i:-1).filter(i=>i>=0);return{dup:d,miss:l.some(x=>!x)}},fOk=()=>{const q=fSeat();return!!fVals().v&&!q.dup.length&&!q.miss};
 const seatSel=(i,v)=>{const l=players.filter(p=>!p.off||p.id==v).sort((a,b)=>a.name.localeCompare(b.name,'zh'));return`<select id="fs${i}" data-c="fs" data-i="${i}" aria-label="${WIND[i]}家"><option value="">选雀士</option>${opts(l.map(p=>[p.id,p.name]),v)}</select>`};
-function fOut(){const f=S.form,o=fVals(),q=fSeat(),s=o.v&&settle(o.v,f.rule),ok=fOk(),full=fFull();
+function fOut(){const f=S.form;if(f.kind=='set')return setOut();const o=fVals(),q=fSeat(),s=o.v&&settle(o.v,f.rule),ok=fOk(),full=fFull();
   document.querySelectorAll('.sc>div').forEach((e,i)=>{e.classList.toggle('bad',!!o.bad?.includes(i));e.classList.toggle('dup',q.dup.includes(i));e.classList.toggle('auto',o.auto==i);e.classList.toggle('full',!fHun(f.sc[i],full));
     $('#o'+i).innerHTML=s?`<span class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</span><small>${s.rank[i]}位</small>`:'';$('#sc'+i).placeholder=o.auto==i?String(full?o.v[i]:o.v[i]/100).replace('-','−'):'';$('#sc'+i).setAttribute('aria-invalid',!!o.bad?.includes(i))});
   const m=$('#fm');m.className=o.odd?'no':o.v?'ok':o.raw||o.bad?'no':'';
   m.innerHTML=(q.dup.length?`<b class="neg">${esc(nm(f.seats[q.dup[0]]))} 坐了两家</b>`:'')+(o.odd?`<span>${esc(o.odd)}</span>`:o.v?`<span>合计 ${nf(f.rule.start*f.mode)}，对上了${q.miss?'。还有人没选':''}</span>`:`<span>${o.msg}</span>${o.flip!=null?`<button data-a="minus" data-v="${o.flip}">${esc(nm(f.seats[o.flip]))} 改成 −${nf(o.raw[o.flip])}</button>`:o.gap>0&&o.gap<=5000&&o.gap%1000==0?'<button data-a="gap">供托补给一位</button>':''}`);
   const sv=$('#fsave');sv.disabled=!ok;sv.textContent=o.odd?'核对过了，仍然保存':sv.dataset.t;const k=$('#pad [data-k=next]');if(k){const y=ok&&!o.odd;k.textContent=y?'保存':'下一家';k.classList.toggle('go',y)}dSave()}
-function vForm(){const f=S.form,fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix&&games.find(g=>g.id==f.id),sk=lv?replay(lv).st.sticks:0;
+function vForm(){const f=S.form;if(f.kind=='set')return vSet(f);const fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix&&games.find(g=>g.id==f.id),sk=lv?replay(lv).st.sticks:0;
   if(f.kind=='new'&&c===undefined)queueMicrotask(()=>{$('#sc0')?.focus({preventScroll:true});if(S.form&&S.form.cur==null)padAt(0)});
   return[`<div class="hd"><div><h2>${f.kind=='edit'?'修改对局':fix?'结算':'录入结果'}</h2><p>${kind(f)}，${f.mode==4?'四':'三'}家合计 ${nf(f.rule.start*f.mode)} 点</p></div></div>`,
   `<section class="card frm"><div class="sc">${f.sc.map((x,i)=>`<div class="${c==i?'cur':''}">${wind(i)}${fix?`<b>${esc(nm(f.seats[i]))}</b>`:seatSel(i,f.seats[i])}<div class="pin"><input id="sc${i}" data-c="sc" data-i="${i}" inputmode="${tc?'none':'text'}" enterkeyhint="next" autocomplete="off" value="${esc(x)}" aria-label="${WIND[i]}家点数，以百点为单位"><span>00</span></div><output id="o${i}"></output></div>`).join('')}</div>
@@ -1438,6 +1446,38 @@ function vForm(){const f=S.form,fix=f.kind=='finish',c=f.cur,tc=isTouch(),lv=fix
   <label class="f">时间（留空就是现在）<input type="datetime-local" id="fdate" data-c="date" value="${esc(f.date)}"></label><label class="f">备注<input id="fnote" data-c="note" maxlength="100" value="${esc(f.note)}"></label>
   <div class="two"><button data-a="cancelform">取消</button><button class="go" id="fsave" data-t="${fix?'确认终局':'保存'}" data-a="saveform">${fix?'确认终局':'保存'}</button></div></section>
   <div class="pad" id="pad" ${c==null||!tc?'hidden':''}>${[...'123<456-789'].map(k=>k=='<'?'<button data-k="<" class="fn" aria-label="删一位">删</button>':k=='-'?'<button data-k="-" class="fn" aria-label="正负切换">±</button>':`<button data-k="${k}">${k}</button>`).join('')}<button data-k="next" class="nxt">下一家</button><button data-k="hide" class="fn">收起</button><button data-k="0" class="zero">0</button></div>`]}
+/* ---------- 打到一半改这一场：坐错了、半庄东风选错了、规则不对 ---------- */
+// 旧座位到新座位。人还在桌上的跟着人走；换下去的人，他的位置由顶上来的人接着
+function setTo(f){const to=f.s0.map(p=>f.seats.indexOf(p)),free=()=>[...to.keys()].filter(j=>!to.includes(j));to.forEach((j,i)=>{if(j<0&&free().includes(i))to[i]=i});to.forEach((j,i)=>{if(j<0)to[i]=free()[0]});return to}
+const setMv=f=>f.seats.some((p,i)=>p!=f.s0[i]&&f.s0.includes(p)); // 有没有人换了位子
+const setR=f=>f.rv=='k'?f.rule:f.rv=='c'?rule(f.mode):{...PRE[f.mode][+f.rv]};
+const setG=(f,g)=>{const to=f.by=='s'?[...f.s0.keys()]:setTo(f);return{...g,seats:[...f.seats],len:f.len,rule:setR(f),rounds:(g.rounds||[]).map(r=>reseat(r,to)),ri:(g.ri||[]).map(i=>to[i])}};
+function setOut(){const f=S.form,g=games.find(x=>x.id==f.id),q=fSeat(),e=$('#fm');if(!g||!e)return;$('#fsave').disabled=q.miss||!!q.dup.length;const k=(g.rounds||[]).length,mv=k&&setMv(f);$('#setby').hidden=!mv;
+  const sv=$('#fsave');sv.innerHTML='保存';if(q.miss)return e.textContent='还有人没选';const a=setG(f,g),st=replay(a).st,same0=JSON.stringify(canon([a.seats,a.rule,a.len]))==JSON.stringify(canon([g.seats,g.rule,g.len]));if(k&&!same0)sv.innerHTML=`<span>保存</span><small>改完是${stT(st,g.mode)}</small>`;
+  e.innerHTML=!k?'还没记过，直接改就行。':same0?`已经记了 ${k} 局。`:`改完是<b>${stT(st,g.mode)}</b>，${a.seats.map((p,i)=>`<span class="nb">${esc(nm(p))} <b class="n">${nf(st.sc[i])}</b></span>`).join('，')}`;dSave()}
+function vSet(f){const g=games.find(x=>x.id==f.id),n=f.mode,cu=rule(n),name=f.rule.name||'自定义',L=[['k','不改（'+name+'）'],...PRE[n].map((p,i)=>[i,p.name]).filter(([i])=>i!=preOf(n,f.rule)),...(preOf(n,cu)<0?[['c','设置里的自定义规则']]:[])];
+  return[`<div class="hd"><div><h2>改这一场</h2><p>${kind(f)}，打到${stT(replay(g).st,n)}</p></div></div>`,`<section class="card frm set"><h2>座位</h2><p class="dim sm">按东一局时的座位。选到已经坐下的人，两个人就对调。</p><div class="sts">${f.seats.map((p,i)=>`<label><span>${wind(i)}${i?WIND[i]+'家':'起家'}</span>${seatSel(i,p)}</label>`).join('')}</div>
+  <div id="setby" hidden><p>已经记的几局，和牌、放铳算谁的</p><div class="wrap">${chip('setby','p','跟着人走',f.by!='s')}${chip('setby','s','跟着座位走',f.by=='s')}</div></div>
+  <div class="row"><input id="nw" data-c="nw" class="grow" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="名单里没有？写新名字" aria-label="新雀士的名字" value="${esc(S.nw)}"><button data-a="addp">添加</button></div>
+  ${f.task?'':`<div class="fr"><span>局数</span><div class="wrap">${chip('setlen','south','半庄',f.len!='east')}${chip('setlen','east','东风',f.len=='east')}</div></div><label class="fr"><span>规则</span><select id="setrv" data-c="setrv">${opts(L,f.rv)}</select></label>`}
+  <p id="fm" role="status"></p><div class="two"><button data-a="cancelform">取消</button><button class="go" id="fsave" data-a="saveset">保存</button></div></section>`]}
+const SA={setg:()=>{const g=lg();S.form={kind:'set',id:g.id,sig:sig(g),mode:g.mode,task:g.task,len:g.len,rule:g.rule,seats:[...g.seats],s0:[...g.seats],by:'p',rv:'k'};S.hand=null;scrollTo(0,0)},
+  setby:v=>{S.form.by=v},setlen:v=>{S.form.len=v},
+  saveset:async()=>{const f=S.form;if(!seatsOk(f.seats,f.mode))return;if(await save('games/'+f.id,()=>{const c=games.find(g=>g.id==f.id);return!c||c.status!='live'||sig(c)!=f.sig?null:setG(f,strip(c))},'已改好')){S.form=null;S.seats=[...f.seats];S.len=f.len;unTo(undone.filter(q=>q.id!=f.id));syncRi();scrollTo(0,0)}}};
+/* ---------- 结算以后改某一局 ---------- */
+// S.fx 是正在改的那一场。改完、取消都回到成绩单
+const unfix=()=>{const id=S.fx;S.fx='';if(id&&id==S.live){S.live='';location.hash='g-'+id}};
+// 终局点数跟着重算；当时手动改过的差额照旧留着
+const reFin=(g,rounds)=>{const a=endSc(g),b=endSc({...g,rounds});return g.final.map((x,i)=>x-a[i]+b[i])};
+const FA={fixh:v=>{S.fix=S.fix==v?'':v},edd:v=>{const[id,i]=v.split('/');S.live=S.fx=id;S.ri=[];S.fix='';S.hand=null;A.edr(i);location.hash='play'}};
+/* ---------- 删错了、同一个人写了两个名字 ---------- */
+let gone=null; // 刚删掉的那一场，或者刚合并掉的那位，只在提示条还在的时候能恢复
+const MA={undel:async()=>{const g=gone;if(!g?.x)return;if(await save('games/'+g.id,()=>games.some(q=>q.id==g.id)?null:g.x,'已恢复')){gone=null;if(g.x.status=='live')EA.table(g.id);else location.hash='g-'+g.id}},
+  mgx:()=>{S.mg=null},rnp:v=>{S.rn=v;S.mg=null;location.hash='rules-p';setTimeout(()=>$('#rn')?.focus(),80)},
+  mgo:async()=>{const{a,b}=S.mg,p=pl(a),l=games.filter(g=>g.seats.includes(a));S.mg=null;S.rn='';if(await moveP(l.map(g=>[g.id,g.seats.indexOf(a)]),a,b)&&await save('players/'+a,null)){players=players.filter(q=>q.id!=a);S.seats=S.seats.map(x=>x==a?b:x);if(S.fp==a)S.fp=b;gone={a,b,p:strip(p),l:l.map(g=>[g.id,g.seats.indexOf(a)])};toast(`已合并，${l.length} 场都算到 ${nm(b)} 名下`,['unmg','恢复',''],15000)}},
+  unmg:async()=>{const g=gone;if(!g?.p)return;if(await save('players/'+g.a,g.p)){if(!pl(g.a))players=[...players,{...g.p,id:g.a}];if(await moveP(g.l,g.b,g.a)){gone=null;toast('已恢复成两个人')}}}};
+// l 每项是 [对局, 座位]，把那个座位从 a 换成 b。中途有一场没存上就停下来，再点一次会接着换
+async function moveP(l,a,b){const run=async()=>{for(const[id,i]of l){const c=games.find(g=>g.id==id);if(!c||c.seats[i]!=a)continue;if(!await save('games/'+id,()=>{const c=games.find(g=>g.id==id);return c&&c.seats[i]==a?{...strip(c),seats:c.seats.map((x,j)=>j==i?b:x)}:null}))return false}return true};return db.hold?db.hold(run):run()}
 /* ---------- 任务麻将（天和街）：规则、对照牌、录入时点过关、成绩单 ---------- */
 // 队名就是两个人的名字。s 是 0（东、西起家的两位）或 1（南、北起家的两位）
 const duo=(g,s)=>g.seats.filter((_,i)=>i%2==s).map(nm).join('、'),TKS={三色同顺:'三色',一气通贯:'一气',混全带幺九:'混全'},tkS=t=>TKS[t]||t;
@@ -1466,7 +1506,7 @@ function vTask(g){const R=replay(g),h=R.h,e=tkEnd(g,R),W=e&&e.s>=0?e.s:-1,rv=rev
   return[`<p class="crumb"><a href="#log">记录</a>${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}${g.note?'，'+esc(g.note):''}</p>
   <div class="end tke ${rv?'rv':''}"><div class="hero" style="--d:${D(0)+150}ms">${W<0?`<span class="ft">${T('P')}${BK}</span>`:rkT(1,flipT)}<div class="wd"><h2>${W<0?'平手':g.seats.filter((_,i)=>i%2==W).map(p=>`<a href="#p-${esc(p)}">${esc(nm(p))}</a>`).join('、')}</h2><div class="t n">${R.tk[s].length}<i>比</i>${R.tk[1-s].length}</div><p><span>${esc(tkSay(g,R,e,1))}</span></p></div></div>
   <ol class="res">${o.map((i,j)=>{const l=R.tk[i%2].filter(x=>x.p==i).map(x=>tkS(x.t));return`<li style="--d:${D(j)}ms">${flipT('ESWN'[i])}<div class="wd"><p><a href="#p-${esc(g.seats[i])}"><b>${esc(nm(g.seats[i]))}</b><small>${l.length?'过了 '+esc(l.join('、')):'没有过关'}</small></a></p><b class="n ${g.final[i]<=0?'neg':''}">${nf(g.final[i])}</b><b class="pt1">${mk(i)}</b></div></li>`}).join('')}</ol></div>`,
-  `${gActs(g,h,0)}<div class="cols gm"><div><section class="card"><h2>过关</h2>${tkBoard(g,R)}</section>${B?`<section class="card"><ul class="km">${B}</ul></section>`:''}<section class="card"><h2>点数走势</h2><div data-chart="g" data-g="${esc(g.id)}"></div></section></div><section class="card"><h2>${h.length} 局经过</h2>${hist(g,h)}</section></div><p class="dim sm">规则：任务麻将，${nf(g.rule.start)}\u00a0点起，对家一队，先把五个役各和过一次的队赢，有人点数到 0 或以下就输。不算进排行的得分和顺位。</p>`]}
+  `${gActs(g,h,0)}<div class="cols gm"><div><section class="card"><h2>过关</h2>${tkBoard(g,R)}</section>${B?`<section class="card"><ul class="km">${B}</ul></section>`:''}<section class="card"><h2>点数走势</h2><div data-chart="g" data-g="${esc(g.id)}"></div></section></div><section class="card"><div class="h"><h2>${h.length} 局经过</h2>${fixB(g)}</div>${hist(g,h,S.fix==g.id&&'d')}</section></div><p class="dim sm">规则：任务麻将，${nf(g.rule.start)}\u00a0点起，对家一队，先把五个役各和过一次的队赢，有人点数到 0 或以下就输。不算进排行的得分和顺位。</p>`]}
 const big1=(g,h)=>{let b=null;h.forEach((x,i)=>{for(const q of x.wins)if(!b||q.pts>b.q.pts)b={i,x,q}});return b&&`<li><h3>最大和牌</h3><p><strong>${kn(b.x.b,g.mode)}</strong><b class="n">${nf(b.q.pts)}</b></p><p class="dim sm">${esc(bigTxt(g,b))}<br>${esc([hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、'))}</p><button class="tx" data-a="jump" data-v="${b.i}">看这一局</button></li>`};
 // 提前收摊要再点一次确认；分出胜负了直接结算
 async function tkFin(){const g=lg(),R=replay(g),k='end'+g.id,s0=sig(g);if(!tkEnd(g,R)&&S.del!=k)return S.del=k;
@@ -1494,8 +1534,9 @@ function vGame(g){if(g.task)return vTask(g);const s=settle(g.final,g.rule),h=g.r
   <ol class="res" start="2">${o.slice(1).map((i,j)=>`<li style="--d:${D(j+1)}ms">${rkT(s.rank[i],flipT)}<div class="wd"><p><a href="#p-${esc(g.seats[i])}"><b>${esc(nm(g.seats[i]))}</b><small>${nbs(P[i])}</small></a></p><b class="n ${g.final[i]<0?'neg':''}">${nf(g.final[i])}</b><b class="n pt1">${sg(s.pt[i])}</b></div></li>`).join('')}</ol></div>`,
   gActs(g,h,lo)+gBody(g,h,lo)]}
 // 成绩单下面的一排按钮，朋友发来的一场只有存、生成图
-function gActs(g,h,lo){const gu=guest?.g==g,last=!gu&&done().at(-1)?.id==g.id&&!lives().length,re='re'+g.id,sure=lo===null||done().at(-1)?.id!=g.id;return gu?`<div class="acts">${games.some(x=>x.id==g.id)?`<a class="ln" href="#g-${esc(g.id)}">这一场已经在我的战绩本里</a>`:'<button class="go" data-a="keep">存进我的战绩本</button>'}<button data-a="shotg" data-v="${esc(g.id)}">生成战绩图</button><span><a class="ln" href="#play">自己也记一本</a></span></div>`:`<div class="acts"><button class="go" data-a="shotg" data-v="${esc(g.id)}">生成战绩图</button>${last?`<button data-a="again" data-v="${esc(g.id)}">再来一场</button>`:lives().length&&done().at(-1)?.id==g.id?`<button data-a="table" data-v="${esc(lives()[0].id)}">去正在打的牌桌</button>`:''}<span>${LS&&!DEMO?`<button class="tx" data-a="link" data-v="${esc(g.id)}">发链接</button>`:''}<button class="tx" data-a="copyg" data-v="${esc(g.id)}">复制文字</button>${g.task?'':`<button class="tx" data-a="edit" data-v="${esc(g.id)}">修改</button>`}${h&&S.del!=g.id?`<button class="tx" data-a="${sure?'ask':'reopen'}" data-v="${esc(sure?re:g.id)}">继续这一场</button>`:''}${S.del==g.id?`<button class="bad" data-a="delg" data-v="${esc(g.id)}">确认删除，不可恢复</button><button class="tx" data-a="ask" data-v="">取消</button>`:`<button class="tx" data-a="ask" data-v="${esc(g.id)}">删除</button>`}</span>${S.del==re?`<p><span>${lo===null?'终局点数手动改过，继续打会按逐局记录重算。':'这不是最近的一场，要重新打开接着记吗？'}</span><button data-a="reopen" data-v="${esc(g.id)}">重新打开</button><button class="tx" data-a="ask" data-v="">取消</button></p>`:''}</div>`}
-const gBody=(g,h,lo)=>`${h?`<div class="cols gm"><div>${keyV(g)}<section class="card"><h2>点数走势</h2><div data-chart="g" data-g="${esc(g.id)}"></div></section></div><section class="card"><h2>${h.length} 局经过</h2>${hist(g,h)}</section></div>`:'<p class="dim">这一场只录了结果，没有逐局经过。</p>'}<p class="dim sm">规则：${nbs(ruleTxt(g.rule))}。素点是终局点数减去返点再除以 1,000。${lo?`一位的点数含剩余供托 ${nf(lo)}。`:''}${lo===null?'终局点数手动改过，和逐局记录不同。':''}</p>`;
+function gActs(g,h,lo){const gu=guest?.g==g,last=!gu&&done().at(-1)?.id==g.id&&!lives().length,re='re'+g.id,sure=lo===null||done().at(-1)?.id!=g.id;return gu?`<div class="acts">${games.some(x=>x.id==g.id)?`<a class="ln" href="#g-${esc(g.id)}">这一场已经在我的战绩本里</a>`:'<button class="go" data-a="keep">存进我的战绩本</button>'}<button data-a="shotg" data-v="${esc(g.id)}">生成战绩图</button><span><a class="ln" href="#play">自己也记一本</a></span></div>`:`<div class="acts"><button class="go" data-a="shotg" data-v="${esc(g.id)}">生成战绩图</button>${last?`<button data-a="again" data-v="${esc(g.id)}">再来一场</button>`:lives().length&&done().at(-1)?.id==g.id?`<button data-a="table" data-v="${esc(lives()[0].id)}">去正在打的牌桌</button>`:''}<span>${LS&&!DEMO?`<button class="tx" data-a="link" data-v="${esc(g.id)}">发链接</button>`:''}<button class="tx" data-a="copyg" data-v="${esc(g.id)}">复制文字</button>${g.task?'':`<button class="tx" data-a="edit" data-v="${esc(g.id)}">修改</button>`}${h&&S.del!=g.id?`<button class="tx" data-a="${sure?'ask':'reopen'}" data-v="${esc(sure?re:g.id)}">继续这一场</button>`:''}${S.del==g.id?`<button class="bad" data-a="delg" data-v="${esc(g.id)}">确认删除</button><button class="tx" data-a="ask" data-v="">取消</button>`:`<button class="tx" data-a="ask" data-v="${esc(g.id)}">删除</button>`}</span>${S.del==re?`<p><span>${lo===null?'终局点数手动改过，继续打会按逐局记录重算。':'这不是最近的一场，要重新打开接着记吗？'}</span><button data-a="reopen" data-v="${esc(g.id)}">重新打开</button><button class="tx" data-a="ask" data-v="">取消</button></p>`:''}</div>`}
+const fixB=g=>guest?.g==g?'':`<button class="tx" data-a="fixh" data-v="${esc(g.id)}" aria-expanded="${S.fix==g.id}">${S.fix==g.id?'不改了':'改某一局'}</button>`;
+const gBody=(g,h,lo)=>`${h?`<div class="cols gm"><div>${keyV(g)}<section class="card"><h2>点数走势</h2><div data-chart="g" data-g="${esc(g.id)}"></div></section></div><section class="card"><div class="h"><h2>${h.length} 局经过</h2>${fixB(g)}</div>${hist(g,h,S.fix==g.id&&'d')}</section></div>`:'<p class="dim">这一场只录了结果，没有逐局经过。</p>'}<p class="dim sm">规则：${nbs(ruleTxt(g.rule))}。素点是终局点数减去返点再除以 1,000。${lo?`一位的点数含剩余供托 ${nf(lo)}。`:''}${lo===null?'终局点数手动改过，和逐局记录不同。':''}</p>`;
 const gameTxt=g=>{if(g.task)return taskTxt(g);const s=settle(g.final,g.rule);return`${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}\n`+s.order.map(i=>`${s.rank[i]}位 ${nm(g.seats[i])} ${nf(g.final[i])}（${sg(s.pt[i])}）`).join('\n')};
 // 正看着的那一场被删了，或者有人点了“继续这一场”
 const noGame=id=>games.some(g=>g.id==id&&g.status=='live')?['',`<section class="card"><p>这一场又接着打了。</p><button class="go" data-a="table" data-v="${esc(id)}">回到牌桌</button></section>`]:lost('找不到这一场','可能已经删除，或者记在另一台设备上','log','看全部对局');
@@ -1595,7 +1636,7 @@ function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B
 function vPlayer(id){
   if(!pl(id))return lost('找不到这位雀士','可能已经删除，或者记在另一台设备上','rank','看排行');
   const gs=filt(),all=stats(gs),p=all.find(p=>p.id==id),k=(v,t,c='')=>`<div><b class="n ${c}">${v}</b>${t}</div>`,yk=p?Object.entries(p.yk).sort((a,b)=>b[1]-a[1]).slice(0,8):[],sty=p?vStyle(p,all):[],rk=p?1+all.filter(q=>q.pt>p.pt).length:0;
-  return[`<div class="ct"><p class="crumb"><a href="#rank">排行</a></p><div class="fb">${fbar()}</div></div><div class="who"><div class="hero">${rk?noM(rk):''}<div><h2>${esc(nm(id))}${p?nk(p,all):''}</h2>${p?`<div class="t n">${sg(p.pt)}</div><p>${p.n} 场，平均 ${av(p.rs,p.n,2)}位</p>`:''}</div></div>${p?river(id,gs):''}</div>`,
+  return[`<div class="ct"><p class="crumb"><a href="#rank">排行</a>${players.some(p=>p.id==id)?`<button class="tx" data-a="rnp" data-v="${esc(id)}">改名</button>`:''}</p><div class="fb">${fbar()}</div></div><div class="who"><div class="hero">${rk?noM(rk):''}<div><h2>${esc(nm(id))}${p?nk(p,all):''}</h2>${p?`<div class="t n">${sg(p.pt)}</div><p>${p.n} 场，平均 ${av(p.rs,p.n,2)}位</p>`:''}</div></div>${p?river(id,gs):''}</div>`,
     !p?tkMine(id)||'<p class="dim">这个范围没有对局。</p>':`
   <div class="cols pc"><div>${sty[0]}<section class="card"><h2>累计得分</h2><div data-chart="p" data-p="${esc(id)}"></div></section><section class="card"><div class="h"><h2>常和的役</h2><a class="ln sm" href="#yaku">役种图鉴</a></div>${yk.length?`<ul class="yk">${yk.map(([y,c])=>`<li>${EXH[y]?`<a href="${yLink(y)}">${esc(y)}</a>`:`<span>${esc(y)}</span>`}<i style="width:${100*c/yk[0][1]}%"></i><span class="n">${c}</span></li>`).join('')}</ul>`:'<p class="dim">记和牌时点“选役种”，这里会统计最常和的役。</p>'}</section></div>
   <div>${sty[1]}<section class="card"><h2>顺位</h2>${dist(p,1)}${dkeyl(p)}<div class="kpi k4">${k(sg(p.pt/p.n),'场均得分',cls(p.pt)=='neg'?'neg':'')}${k(pc(p.bust,p.n),'被飞率')}${k(nf(p.hi),'最高点数')}${k(nf(p.lo),'最低点数',p.lo<0?'neg':'')}</div></section>
@@ -1775,7 +1816,7 @@ function vRules(v){const used=new Map(),big=innerWidth>999,tab=RT.some(t=>t[0]==
   return[`<div class="hd yhd"><div><h2>设置</h2><p>${{rules:'已有的对局保留当时的规则',"rules-p":`${players.length} 位雀士`,"rules-b":LS?'战绩只存在这台设备的浏览器里':'把战绩存成文件或表格'}[tab]}</p></div>${tab=='rules'&&!big?seg(chip('go','rules-4','四麻',S.rm==4),chip('go','rules-3','三麻',S.rm==3)):''}<div class="yt y3">${RT.map(([h,t])=>`<a href="#${h}" ${h==tab?'aria-current="true"':''}>${t}</a>`).join('')}</div></div>`,
   tab=='rules'?`<div class="cols">${big?R(4)+R(3):R(S.rm)}
   <section class="card"><h2>雀魂规则</h2><dl class="jr">${JR.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="dim sm">雀魂里没有错和。这里的“错和”“手动调整”是给线下用的。</p></section>${tkBox()}</div>`:tab=='rules-p'?`<section class="card one"><h2>雀士</h2><div class="row"><input id="nw" data-c="nw" class="grow" maxlength="16" placeholder="新雀士的名字" aria-label="新雀士的名字" value="${esc(S.nw)}"><button data-a="addp">添加</button></div>
-  <ul class="pl">${players.map(p=>`<li>${S.rn==p.id?`<input id="rn" class="grow" maxlength="16" value="${esc(p.name)}" aria-label="新名字"><button class="go" data-a="rnsave" data-v="${esc(p.id)}">保存</button><button data-a="rn" data-v="">取消</button>`:`<span class="grow">${esc(p.name)}${p.off?'<span class="dim">（已停用）</span>':''}<small>${used.has(p.id)?used.get(p.id)+' 场':'还没打过'}</small></span><button class="tx" data-a="rn" data-v="${esc(p.id)}">改名</button>${used.has(p.id)?`<button class="tx" data-a="off" data-v="${esc(p.id)}">${p.off?'启用':'停用'}</button>`:`<button class="tx bad" data-a="delp" data-v="${esc(p.id)}">删除</button>`}`}</li>`).join('')||'<li class="dim">还没有雀士。</li>'}</ul></section>`:`<div class="cols"><section class="card"><h2>备份</h2>${LS?`<p>战绩存在这台设备的这个浏览器里，不会上传。清除浏览器数据、换手机都会丢，记得隔一阵下载一份。</p>`:''}${LS||NET?`<div class="row"><button class="go" data-a="bk">下载备份</button><label class="btn">从备份恢复<input id="bkf" type="file" accept=".json,application/json"></label></div>${LS&&!DEMO&&done().length?`<p class="dim sm">${bkGet().t?`上次备份：${dn(day(bkGet().t))}${bkLeft()?`，之后又打了 ${bkLeft()} 场`:'，已经是最新的'}。`:'还没有备份过。'}</p>`:''}`:''}<div class="row"><button data-a="csv">复制成表格</button><span class="dim sm grow">所有对局，可以直接贴进 Excel 或 Numbers。</span></div>
+  <ul class="pl">${players.map(p=>`<li>${S.mg?.a==p.id?`<p class="mgq">已经有 <b>${esc(nm(S.mg.b))}</b> 了。是同一个人的话，把 ${esc(p.name)} 的 ${used.get(p.id)||0} 场都算到他名下。</p><button class="go" data-a="mgo">合并</button><button data-a="mgx">不合并</button>`:S.rn==p.id?`<input id="rn" class="grow" maxlength="16" value="${esc(p.name)}" aria-label="新名字"><button class="go" data-a="rnsave" data-v="${esc(p.id)}">保存</button><button data-a="rn" data-v="">取消</button>`:`<span class="grow">${esc(p.name)}${p.off?'<span class="dim">（已停用）</span>':''}<small>${used.has(p.id)?used.get(p.id)+' 场':'还没打过'}</small></span><button class="tx" data-a="rn" data-v="${esc(p.id)}">改名</button>${used.has(p.id)?`<button class="tx" data-a="off" data-v="${esc(p.id)}">${p.off?'启用':'停用'}</button>`:`<button class="tx bad" data-a="delp" data-v="${esc(p.id)}">删除</button>`}`}</li>`).join('')||'<li class="dim">还没有雀士。</li>'}</ul></section>`:`<div class="cols"><section class="card"><h2>备份</h2>${LS?`<p>战绩存在这台设备的这个浏览器里，不会上传。清除浏览器数据、换手机都会丢，记得隔一阵下载一份。</p>`:''}${LS||NET?`<div class="row"><button class="go" data-a="bk">下载备份</button><label class="btn">从备份恢复<input id="bkf" type="file" accept=".json,application/json"></label></div>${LS&&!DEMO&&done().length?`<p class="dim sm">${bkGet().t?`上次备份：${dn(day(bkGet().t))}${bkLeft()?`，之后又打了 ${bkLeft()} 场`:'，已经是最新的'}。`:'还没有备份过。'}</p>`:''}`:''}<div class="row"><button data-a="csv">复制成表格</button><span class="dim sm grow">所有对局，可以直接贴进 Excel 或 Numbers。</span></div>
   <details ${!(LS||NET)||S.imp?'open':''}><summary>${LS||NET?'不方便存文件？用复制粘贴':'复制粘贴备份'}</summary><div class="row"><button data-a="json">复制完整备份</button></div><label class="f">导入备份<textarea id="imp" rows="3" placeholder="把“复制完整备份”得到的内容贴在这里" data-c="imp">${esc(S.imp)}</textarea></label><div class="row"><button data-a="imp">导入</button><span class="dim sm grow">只补上缺少的雀士和对局，不会改动已有的。</span></div></details>${bad?`<p class="neg sm">有 ${bad} 场对局的内容不完整，没有显示，也没有删除。</p>`:''}</section>${LS?`<section class="card"><h2>放到主屏幕</h2>${homed()?'<p>现在就是从主屏幕打开的，断网也能记。</p>':canAdd?'<p>像 App 一样打开，断网也能记。</p><button class="go" data-a="addhome">安装</button>':`<p>像 App 一样打开，断网也能记。</p>${IOS?HOW()+'<p class="dim sm">Safari 可能清掉一周没打开过的网站数据，放到主屏幕后就不会。主屏幕上是一本新的，先在这里“下载备份”，再到那边“从备份恢复”。</p>':'<ul class="hs"><li><b>iPhone</b>用 Safari 打开，点“分享”，再点“添加到主屏幕”。主屏幕上是一本新的，战绩用备份带过去。</li><li><b>安卓、电脑</b>Chrome 或 Edge 的菜单里点“安装”或“添加到主屏幕”。</li></ul>'}`}</section>`:''}</div>`]}
 /* ---------- 图 ---------- */
 const tk=(lo,hi)=>{const r=(hi-lo)||1,p=10**Math.floor(Math.log10(r/3)),s=[1,2,5,10].map(x=>x*p).find(x=>r/x<=5),o=[];for(let t=Math.ceil(lo/s)*s;t<=hi+1e-9;t+=s)o.push(Math.round(t*10)/10);return o};
@@ -1971,20 +2012,20 @@ async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
   try{await(db.hold?db.hold(run):run());
     toast(said&&c?said:(a||c?`导入了 ${a} 位雀士、${c} 场对局`:x?'没有导入新的对局':ru?'导入了规则设置':y?'没有缺少的对局':'没有新内容，这些都已经有了')+(y?`。有 ${y} 场和这里记的不一样，保留了这里的`:'')+(x?`。有 ${x} 场内容不完整，没有导入`:''),null,x||y?8000:0);return!!(a||c||!x)}
   catch(e){toast(`导入到一半停下了，先补上了 ${a} 位雀士、${c} 场对局。${why(e)}。处理好以后再导入一次，会接着补`,null,9000)}}
-const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;syncRi()};
+const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;unfix();syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};
 // 按役种重算番符。符数是手选的（fs）就尽量留着，否则取这一手可能的最低符
 const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fuFix(w)||!w.fs||w.fu<m)w.fu=m;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30}};
 // 换到役种页时滚到面板顶上，番数、副露、宝牌都看得到
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
-const A={...dexA,...EA,...HA,...TA,
+const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
   sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0)return swapIn=v;const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
   addp:async()=>{const n=S.nw.trim();if(!n)return toast('先写名字');if(players.some(p=>p.name==n))return toast('已经有这个名字了');const id=uid();if(await save('players/'+id,{name:n,ts:Date.now()})){S.nw='';if(!players.some(p=>p.id==id))players.push({id,name:n});if([...Array(S.mode)].some((_,i)=>!S.seats[i]))A.sit(id)}},
   shuf:()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=[...s];for(let i=s.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}S.seats=s;flip=o},
   start:async()=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const id=uid(),g={mode:S.mode,len:S.len,rule:rule(S.mode),...(S.task?{task:[...TASK],len:'south'}:{}),seats:s,rounds:[],ts:Date.now(),status:'live',note:''};if(await save('games/'+id,g)){S.live=mine=id;S.ri=[];S.hand=null;S.nd=null;scrollTo(0,0);twin()}},
-  resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{S.live='';S.hand=null;S.ri=[]},
+  resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{if(S.fx)return endHand();S.live='';S.hand=null;S.ri=[]},
   diff:()=>{diff=!diff},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
   ri:v=>{if(!S.ri.includes(+v)&&poor(+v))return;mark(+v);if(!S.ri.includes(+v))noRi(S.hand?.w.find(w=>w.p==v));four()},
@@ -2020,12 +2061,12 @@ const A={...dexA,...EA,...HA,...TA,
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
   edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
   commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
-    const sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
+    const fx=S.fx==g.id&&g.id,was=fx&&fin(g,replay(g)),sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     if(at==null)S.hand.sent=(g.rounds||[]).length; // 存上的那一刻就收起面板，不拿新场况再画一遍
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
-      return{...strip(c),rounds:at==null?[...(c.rounds||[]),r]:c.rounds.map((q,i)=>i==at?r:q),ri:at==null&&r.type!='adj'?[]:c.ri||[]}});
+      return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:c.rounds.map((q,i)=>i==at?r:q))}});
     if(!x&&S.hand)delete S.hand.sent;
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else toast('已改好，后面的点数一起重算了');scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const g=lg(),n=g?.rounds?.length;if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...(l.riichi||l.ri0||[])]}});
@@ -2039,13 +2080,13 @@ const A={...dexA,...EA,...HA,...TA,
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||uid(),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done'};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};location.hash='g-'+id}},
   fm:v=>S.fm=+v,fall:()=>{S.ft='all';S.fl=''},sort:v=>S.sort=v,more:()=>S.more+=10,
-  ask:v=>S.del=v,delg:async v=>{if(await save('games/'+v,null,'已删除')){games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
+  ask:v=>S.del=v,delg:async v=>{const d=games.find(g=>g.id==v);if(await save('games/'+v,null)){gone={id:v,x:strip(d)};toast(d.status=='live'?'这一场作废了':'已删除',['undel','恢复',''],15000);games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:async v=>{if(!/^http/.test(location.protocol))return toast('这一页是从文件打开的，朋友打不开它的链接，请改发战绩图');const g=GG(v),url=await pack(strip2(g)),t=`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`;if(isTouch()&&navigator.share)try{return await navigator.share({title:'日麻战绩本',text:t,url})}catch(e){if(e?.name=='AbortError')return}if(await copy(url))toast('链接已复制，朋友打开就能看这一场')},
   shotg:v=>GG(v).task?pTask(GG(v)):pGame(GG(v)),shotday:v=>pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v)),shotrank:()=>pRank(),
   dl:async()=>{try{await dls.save({filename:shot.n,data:shot.b})}catch(e){if(e?.code!='declined')toast('这里不能直接保存，请长按或右键图片')}},dx:()=>$('#dlg').close(),
   saverule:async v=>{const n=+v,r=ruleIn(n),no=ruleBad(n,r);if(no)return toast(no);const c={...conf,['r'+n]:r};if(await save('settings/main',c,'规则已保存')){conf=c;delete S.rd[n]}},
-  rn:v=>S.rn=v,rnsave:async v=>{const n=$('#rn').value.trim(),p=pl(v);if(!n)return toast('先写名字');if(players.some(q=>q.id!=v&&q.name==n))return toast('已经有这个名字了');if(await save('players/'+v,{...strip(p),name:n},'已改名')){players=players.map(q=>q.id==v?{...q,name:n}:q);S.rn=''}},
+  rn:v=>S.rn=v,rnsave:async v=>{const n=$('#rn').value.trim(),p=pl(v);if(!n)return toast('先写名字');const o=players.find(q=>q.id!=v&&q.name==n);if(o){const c=games.filter(g=>g.seats.includes(v)&&g.seats.includes(o.id)).length;if(c)return toast(`已经有 ${n} 了，他们同桌打过 ${c} 场，不是同一个人`);return S.mg={a:v,b:o.id}}if(await save('players/'+v,{...strip(p),name:n},'已改名')){players=players.map(q=>q.id==v?{...q,name:n}:q);S.rn=''}},
   off:async v=>{const p=pl(v),x={...p,off:!p.off};if(await save('players/'+v,strip(x)))players=players.map(q=>q.id==v?x:q)},
   delp:async v=>{if(games.some(g=>g.seats.includes(v)))return toast('这位雀士已经有对局了，只能停用');if(await save('players/'+v,null,'已删除')){players=players.filter(p=>p.id!=v);S.seats=S.seats.map(x=>x==v?'':x)}},
   csv:()=>{const q=s=>{if(typeof s=='string'&&/^[=+@-]/.test(s))s="'"+s;s=String(s);return'"'+s.replace(/"/g,'""')+'"'};copy([['时间','类型','局数','座位','雀士','点数','顺位','得分','备注'],...rows().map(r=>Object.values(r))].map(r=>r.map(q).join('\t')).join('\n'))},
@@ -2070,11 +2111,12 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   if(k=='nw')S.nw=v;else if(k=='imp')S.imp=v;else if(k=='hnote')S.hand.note=v;else if(k=='date')S.form.date=v;else if(k=='note')S.form.note=v;
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
-  else if(k=='fs'){S.form.seats=S.form.seats.map((x,j)=>j==i?v:x);fOut()}
+  else if(k=='fs'){const f=S.form,j=v?f.seats.indexOf(v):-1,o=f.seats[i];f.seats=f.seats.map((x,q)=>q==i?v:q==j?o:x);if(j>=0&&j!=i)$('#fs'+j).value=o;fOut()} // 选到坐在别处的人，两个人对调
+  else if(k=='setrv'){S.form.rv=v;setOut()}
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
-let nvt;addEventListener('hashchange',()=>{S.del='';if(!/^rules/.test(view())){S.rd={};S.imp=''}clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
+let nvt;addEventListener('hashchange',()=>{S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});
@@ -2092,7 +2134,8 @@ async function start(d){
     if(players&&games&&!S.seats.length){const l=[...games].sort((a,b)=>a.ts-b.ts).at(-1);if(l){S.seats=[...l.seats];S.mode=l.mode;S.len=l.len;S.task=!!l.task}}soft()},()=>{clearTimeout(T);err='和共享数据的连接断开了，请刷新页面。';soft()});
   sub('players',l=>{players=l.filter(p=>typeof p.name=='string').sort((a,b)=>(a.ts||0)-(b.ts||0));S.seats=S.seats.map(x=>x&&!pl(x)?'':x)}); // 别处删掉的人，这里也离座
   sub('games',l=>{const a=lg(),had=games&&new Set(games.map(g=>g.id));games=l.filter(good);lame=l.filter(g=>!good(g));bad=lame.length;if(busy||!had)return;
-    if(a){const b=games.find(g=>g.id==a.id),my=S.form?.id==a.id;
+    if(a&&S.fx){const b=games.find(g=>g.id==a.id);if(!b||sig(a)!=sig(b)){endHand();must=true;toast(b?OT+'刚更新了这一场，请看一下再改':'这一场已经被删掉了')}}
+    else if(a){const b=games.find(g=>g.id==a.id),my=S.form?.id==a.id;
       if(!b){S.live='';S.hand=null;S.ri=[];must=true;if(my)S.form=null;toast('这一场已经被作废了')}
       else if(b.status=='done'){S.live='';S.hand=null;S.ri=[];must=true;if(my)S.form=null;if(view()=='play'){finG={id:b.id};location.hash='g-'+b.id}toast('这一场已经结算了')}
       else{if(sig(a)!=sig(b)&&(S.hand||my)){endHand();must=true;if(my)S.form=null;toast(OT+'刚更新了这一场，请看一下再记')}syncRi();twin()}}

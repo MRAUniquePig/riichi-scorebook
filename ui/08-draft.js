@@ -10,7 +10,7 @@ const dSave=()=>{if(DEMO||dOff||auto||S.hand?.sent!=null)return;const s=dNow();i
 const dKept=()=>!dOff&&!DEMO&&dNow()===dLast;
 function dBack(){if(DEMO||S.hand||S.form)return false;let d;try{d=JSON.parse(localStorage.getItem(DK));localStorage.removeItem(DK)}catch{return false}
   if(d?.v!=DV||!(Math.abs(Date.now()-d.t)<6*36e5)||!d.x)return false;const{form:f,hand:h,id,ri}=d.x,at=i=>games.find(g=>g.id==i);
-  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||(f.kind=='finish')!=(g.status=='live')))return false;
-    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(f.kind=='finish'){S.live=f.id;syncRi()}}
-  else{const g=at(id);if(!h||!g||g.status!='live'||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
+  if(f){const g=f.id&&at(f.id);if(f.id&&(!g||sig(g)!=f.sig||['finish','set'].includes(f.kind)!=(g.status=='live')))return false;
+    if(S.live&&S.live!=f.id)return false;S.form={...f,cur:null,seats:f.seats.map(x=>pl(x)?x:'')};if(['finish','set'].includes(f.kind)){S.live=f.id;syncRi()}}
+  else{const g=at(id);if(!h||!g||g.status!='live'&&h.at==null||sig(g)!=d.x.sig||S.live&&S.live!=id)return false;S.live=id;S.fx=g.status=='live'?'':id;S.hand=h;if(h.at==null)syncRi();else S.ri=ri||[]}
   toast(f?'刚才填的还在，接着填就行':'刚才录到一半，接着录就行');return true}

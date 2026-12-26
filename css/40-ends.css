@@ -91,3 +91,7 @@ main:has(.pad:not([hidden])){padding-bottom:400px}.is-form:has(.pad:not([hidden]
 .um{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px 10px}.um .f{margin:0!important}.um input{padding-inline:12px}
 details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details>*+*{margin-top:12px}
 @media(max-width:389px){.end .hero p{font-size:12px}}.end .hero p span{min-width:0;overflow-wrap:anywhere}
+/* 打到一半改座位和规则 */
+.set>*+*{margin-top:14px}.set>h2+p{margin-top:4px}.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.sts span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--dim);margin-bottom:6px;--w:20px}.sts select{width:100%}.set .fr>select{max-width:13em}.set #fm{min-height:3.2em;font-size:15px}.set #fm .nb{display:inline-block}#setby{background:var(--up);border-radius:14px;padding:12px 14px}#setby p{font-size:15px;margin-bottom:8px}
+.set .two small{display:block;font-size:13px;font-weight:400;line-height:1.3;opacity:.92}
+.mgq{flex:1 1 100%;font-size:15px}
