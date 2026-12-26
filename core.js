@@ -3,17 +3,18 @@ const WIND='东南西北';
 const HAN=[[1,'1番'],[2,'2番'],[3,'3番'],[4,'4番'],[5,'满贯'],[6,'跳满'],[8,'倍满'],[11,'三倍满'],[13,'役满'],[26,'两倍役满']];
 const FU=[20,25,30,40,50,60,70,80,90,100,110];
 /* 规则。goal：最后一局打完一位要到的点数，不够就延长，0 是不延长；dbl：大四喜、四暗刻单骑等算两倍役满。
-   第一项是默认，照雀魂段位场。加这两项之前开的对局没有 goal，仍按当时的办法算 */
-const ML={tie:'split',kiri:true,dbl:false,goal:0},M3={tie:'seat',kiri:false,dbl:false,goal:0};
+   第一项是默认，照雀魂段位场。加这两项之前开的对局没有 goal，仍按当时的办法算。
+   后面三项没写就是雀魂的办法：nofly 有人低于 0 点也接着打；nocnt 没有累计役满，凑到 13 番也只算三倍满；noab 四家立直不流局 */
+const ML={tie:'split',kiri:true,dbl:false,goal:0},PR={nofly:true,nocnt:true,noab:true},M3={tie:'seat',kiri:false,dbl:false,goal:0};
 const PRE={4:[
  {name:'雀魂段位场',start:25000,ret:25000,goal:30000,uma:[15,5,-5,-15],tie:'seat',kiri:false,dbl:true},
- {name:'M 联赛（10-30）',start:25000,ret:30000,uma:[30,10,-10,-30],...ML},
+ {name:'M 联赛（10-30）',start:25000,ret:30000,uma:[30,10,-10,-30],...ML,...PR},
  {name:'10-20',start:25000,ret:30000,uma:[20,10,-10,-20],...ML},
- {name:'WRC（5-15，三万点持）',start:30000,ret:30000,uma:[15,5,-5,-15],...ML}],
+ {name:'WRC（5-15，三万点持）',start:30000,ret:30000,uma:[15,5,-5,-15],...ML,...PR}],
 3:[{name:'雀魂段位场',start:35000,ret:35000,goal:40000,uma:[15,0,-15],tie:'seat',kiri:false,dbl:true},
  {name:'35000 返 40000，马 15',start:35000,ret:40000,uma:[15,0,-15],...M3},
  {name:'35000 返 40000，马 20',start:35000,ret:40000,uma:[20,0,-20],...M3}]};
-const RK=['start','ret','goal','uma','tie','kiri','dbl'];
+const RK=['start','ret','goal','uma','tie','kiri','dbl','nofly','nocnt','noab'];
 /* 途中流局：庄家连庄，本场加 1，立直棒留在桌上。三麻没有四风连打，三家立直也接着打 */
 const AB={4:['四家立直','九种九牌','四风连打','四杠散了'],3:['九种九牌','四杠散了']};
 /* 役种：[名称, 门清番数, 副露番数]；副露 0 表示门清限定，13 为役满，26 为两倍役满 */
@@ -21,7 +22,7 @@ const YK=[['立直',1,0],['一发',1,0],['门前清自摸和',1,0],['平和',1,0
  ['两立直',2,0],['七对子',2,0],['三色同顺',2,1],['一气通贯',2,1],['混全带幺九',2,1],['对对和',2,2],['三暗刻',2,2],['三色同刻',2,2],['三杠子',2,2],['混老头',2,2],['小三元',2,2],['混一色',3,2],['纯全带幺九',3,2],['二杯口',3,0],['清一色',6,5],
  ['国士无双',13,0],['国士无双十三面',26,0],['四暗刻',13,0],['四暗刻单骑',26,0],['大三元',13,13],['小四喜',13,13],['大四喜',26,26],['字一色',13,13],['绿一色',13,13],['清老头',13,13],['四杠子',13,13],['九莲宝灯',13,0],['纯正九莲宝灯',26,0],['天和',13,0],['地和',13,0]];
 // 不能同时成立的役。test/yaku.js 会随机摆十几万副和牌来核对。NO：国士和九莲只能再加天和、地和
-const NO='四暗刻 四暗刻单骑 大三元 小四喜 大四喜 字一色 绿一色 清老头 四杠子',EX=[['天和','地和'],['立直','两立直'],['一发','岭上开花'],['抢杠','河底捞鱼'],['抢杠','七对子'],['抢杠','对对和'],['抢杠','混老头'],['抢杠','二杯口'],['海底摸月','岭上开花'],['大四喜','小四喜'],['国士无双','国士无双十三面'],['四暗刻','四暗刻单骑'],['九莲宝灯','纯正九莲宝灯'],...Object.entries({
+const NO='四暗刻 四暗刻单骑 大三元 小四喜 大四喜 字一色 绿一色 清老头 四杠子',EX=[['天和','地和'],['立直','两立直'],['一发','岭上开花'],['抢杠','河底捞鱼'],['抢杠','七对子'],['抢杠','对对和'],['抢杠','混老头'],['抢杠','二杯口'],['岭上开花','二杯口'],['海底摸月','岭上开花'],['大四喜','小四喜'],['国士无双','国士无双十三面'],['四暗刻','四暗刻单骑'],['九莲宝灯','纯正九莲宝灯'],...Object.entries({
  断幺九:'场风 自风 白 发 中 一气通贯 混老头 小三元 混全带幺九 纯全带幺九 混一色',
  平和:'岭上开花 场风 自风 白 发 中 三暗刻 三色同刻 三杠子 小三元 混老头 对对和 七对子',
  七对子:'岭上开花 场风 自风 白 发 中 一杯口 二杯口 对对和 三色同顺 三色同刻 一气通贯 混全带幺九 纯全带幺九 三暗刻 三杠子 小三元',
@@ -40,8 +41,8 @@ const NO='四暗刻 四暗刻单骑 大三元 小四喜 大四喜 字一色 绿�
  大三元:'小四喜 大四喜 绿一色 清老头',
  绿一色:'小四喜 大四喜 字一色 清老头',
  清老头:'小四喜 大四喜 字一色'}).flatMap(([a,l])=>l.split(' ').map(b=>[a,b]))];
-// 两个役能不能同时选。三麻拔北后摸的也是岭上牌，平和、七对子也能岭上开花
-const clash=(a,b,n)=>EX.some(e=>e.includes(a)&&e.includes(b))&&!(n==3&&[a,b].includes('岭上开花')&&[a,b].some(y=>y=='平和'||y=='七对子'));
+// 两个役能不能同时选。三麻拔北后摸的也是岭上牌，没开过杠的平和、七对子、二杯口也能岭上开花
+const clash=(a,b,n)=>EX.some(e=>e.includes(a)&&e.includes(b))&&!(n==3&&[a,b].includes('岭上开花')&&[a,b].some(y=>['平和','七对子','二杯口'].includes(y)));
 const defRule=n=>({...PRE[n][0]});
 const c100=x=>Math.ceil(x/100)*100;
 function base(h,f,kiri){
@@ -49,13 +50,20 @@ function base(h,f,kiri){
   const b=f*2**(h+2);return b>=2000||(kiri&&b==1920)?2000:b;
 }
 const fuOk=(h,f,ts)=>f==20?ts&&h>=2:f==25?h>=(ts?3:2):!(ts&&h==1&&f==110);
-/* 选了这些役最少有几符（平和、七对子不走这里）。shut 是确定门清。刻子按最便宜的算：中张明刻 2，幺九翻倍，暗刻翻倍，杠四倍；门清荣和不是平和就到不了 30 符 */
-function fuLow(w,ts,shut){
-  const y=n=>!!w.yaku?.includes(n),c=Math.max(['白','发','中'].filter(y).length,y('小三元')?2:0)+(y('场风')||y('自风')),old=y('混老头'),tt=y('对对和')||old,m=Math.max(c,tt?4:y('三暗刻')||y('三杠子')||y('三色同刻')?3:0);
-  const u=[...Array(m)].map((_,i)=>i<c||old?4:2).reverse().map((x,i)=>x*(y('三杠子')&&i<3?4:1)*((shut&&(ts||i<m-1))||(y('三暗刻')&&!y('三杠子')&&i<3)?2:1));
-  const f=20+(ts?2:shut?10:0)+u.reduce((a,x)=>a+x,0)+(y('小三元')?2:0)+(tt&&!shut&&ts!=y('三暗刻')?2:0);
-  return Math.max(shut&&!ts?40:30,Math.ceil(f/10)*10);
-}
+/* 选了这些役最少有几符（平和、七对子不走这里）。shut 是确定门清，n 是人数。四组面子逐组枚举：顺子 0 符；刻子中张 2、幺九字牌 4，暗的翻倍，杠再乘四。
+   再枚举最后和的是哪一张：单骑 2 符，双碰荣和的那组算明刻。四麻的岭上开花一定开过杠，三麻可能是拔北 */
+const FST=[{o:0},{o:1},...[2,4].flatMap(v=>[0,1].flatMap(o=>[{v,o,q:0},{v,o,q:1}]))],FLM=new Map();
+function fuLow(w,ts,shut,n=4){
+  const Y=[...(w.yaku||[])].sort(),key=[Y,!!w.open,!!ts,!!shut,n==3]+'';if(FLM.has(key))return FLM.get(key);
+  const y=x=>Y.includes(x),yp=Math.max(['白','发','中'].filter(y).length,y('小三元')?2:0)+(y('场风')||y('自风')?1:0),edge=y('混老头')||y('混全带幺九')||y('纯全带幺九'),run=y('三色同顺')||y('一气通贯')?3:y('二杯口')?4:y('一杯口')?2:edge&&!y('混老头')?1:0,L=[];let best=99;
+  const see=()=>{const K=L.filter(x=>x.v),hi=K.filter(x=>x.v>2).length,q=K.filter(x=>x.q).length,op=L.some(x=>x.o);
+    if(K.length>4-run||(K.length>3)!=(y('对对和')||y('混老头'))||(q>2)!=y('三杠子')||q>3)return; // 四组刻子一定是对对和，三个杠一定是三杠子
+    if(hi<yp||edge&&hi<K.length||y('断幺九')&&hi||y('三色同刻')&&K.length-hi<3&&hi-yp<3||y('一气通贯')&&y('混一色')&&K.some(x=>x.q&&x.v<4))return;
+    if(y('岭上开花')&&n!=3&&!q||(w.open?!op:shut&&op))return;
+    const f=20+(ts?2:op?0:10)+K.reduce((a,x)=>a+x.v*(x.o?1:2)*(x.q?4:1),0)+(y('小三元')?2:0),dark=K.filter(x=>!x.o).length,t=(x,k)=>{if((y('三暗刻')?k==3:k<3)&&x<best)best=x};
+    t(f+2,dark);if(L.some(x=>!x.v&&!x.o))t(f,dark);for(const x of K)if(!x.o&&!x.q)ts?t(f,dark):t(f-x.v,dark-1)};
+  const go=(i,a)=>{if(i==4)return see();for(let k=a;k<FST.length;k++){L[i]=FST[k];go(i+1,k)}};go(0,0);
+  const f=Math.max(shut&&!ts?40:30,best>98?0:Math.ceil(best/10)*10);FLM.set(key,f);return f}
 /* 一个役满算几倍 */
 const ymN=(n,rule)=>rule?.dbl?YK.find(y=>y[0]==n)[1]/13:1;
 /* 役种合计番数，归到 HAN 里的档位。混老头必带对对和或七对子，小三元必带两种三元牌，没点上的也算进去 */
@@ -63,7 +71,7 @@ function yakuHan(w,rule){
   const l=(w.yaku||[]).map(n=>YK.find(y=>y[0]==n)).filter(Boolean),ym=l.filter(y=>y[1]>=13).reduce((a,y)=>a+ymN(y[0],rule),0);
   if(ym)return 13*ym;if(!l.length)return 0;
   const y=n=>w.yaku.includes(n),h=l.reduce((a,q)=>a+(w.open?q[2]:q[1]),0)+(w.dora||0)+(y('混老头')&&!y('对对和')&&!y('七对子')?2:0)+(y('小三元')?Math.max(0,2-['白','发','中'].filter(y).length):0);
-  return HAN.filter(x=>x[0]<=Math.min(h,13)).at(-1)?.[0]||0;
+  return HAN.filter(x=>x[0]<=Math.min(h,rule?.nocnt?12:13)).at(-1)?.[0]||0;
 }
 /* 包牌：大三元、大四喜由喂出最后一组的人（w.pao）负责，复合的别的役满不包。返回他要包几倍役满；他自己放铳就和平时一样 */
 const PAO=['大三元','大四喜'];
@@ -132,7 +140,7 @@ const lastK=g=>g.task?1/0:g.mode*(g.len=='east'?1:2)-1; // 任务麻将没有最
 function fin(g,{st,h,end}){
   if(g.task)return end?'task':'';
   const n=g.mode,K=lastK(g),G=g.rule.goal,L=h.filter(x=>x.r.type!='adj').at(-1);
-  if(st.sc.some(x=>x<0))return'bust';if(!G)return st.k>K?'end':'';
+  if(!g.rule.nofly&&st.sc.some(x=>x<0))return'bust';if(!G)return st.k>K?'end':'';
   if(st.k<K||!L)return'';
   if(st.k!=L.b.k)return st.k>K&&(st.k>K+n||Math.max(...st.sc)>=G)?'end':'';
   const D=st.k%n,ten=L.r.type=='draw'?(L.r.tenpai||[]).includes(D):L.wins.some(w=>w.p==D);
@@ -148,6 +156,8 @@ function settle(sc,rule){
     pt[i]=r01((sc[i]-rule.ret)/1000+v)});
   return{rank,pt,order:o};
 }
+/* 终局点数：剩下的立直棒归一位；同分平分马点的规则里，几位同分的一位平分，除不尽的归起家近的 */
+function endSc(g,{st}=replay(g)){const sc=[...st.sc];if(g.task||!st.sticks)return sc;const o=settle(sc,g.rule).order,t=g.rule.tie=='split'?o.filter(i=>sc[i]==sc[o[0]]):[o[0]],x=st.sticks*1000,q=Math.floor(x/t.length/100)*100;t.forEach((i,j)=>sc[i]+=q+(j?0:x-q*t.length));return sc}
 /* 和牌点数的写法：荣和给总点，自摸给每家支付 */
 function payTxt(w,type,D,n,rule){
   const b=base(w.han,w.fu,rule.kiri),f=x=>c100(x).toLocaleString('en-US');
@@ -160,13 +170,15 @@ function need(g,st,ri,p,how,ok){
   for(const w of l){const s=apply(st,{type:how=='tsumo'?'tsumo':'ron',w:[w],loser:how,riichi:ri},g.mode,g.rule).st;if(ok(settle(s.sc,g.rule).rank[p],s.sc[p]))return w}
   return null;
 }
-/* 流局能不能翻：p 听牌、枚举其他人听不听。'aim' 只要目标没听，'alone' 要除了立直的人只有 p 听，'' 不行 */
+/* 流局能不能翻：p 听牌、枚举其他人听不听。返回 null 是翻不了。k 是 'aim' 只要目标没听，'alone' 要除了立直的人只有 p 听，'' 这两种都不行；
+   but 是另外几种“只有他没听”就行的人：四麻三家听牌时，没听的一个人付 3,000，差距和一人听牌一样大 */
 function drawNeed(g,st,ri,p,aim,ok){
-  const n=g.mode,L=[];
-  for(let m=0;m<1<<n;m++){const T=[...Array(n).keys()].filter(i=>m>>i&1);if(!T.includes(p)||ri.some(i=>!T.includes(i)))continue;
+  const n=g.mode,A=[...Array(n).keys()],L=[];
+  for(let m=0;m<1<<n;m++){const T=A.filter(i=>m>>i&1);if(!T.includes(p)||ri.some(i=>!T.includes(i)))continue;
     const x=apply(st,{type:'draw',tenpai:T,riichi:ri},n,g.rule).st.sc;L.push([T,ok(settle(x,g.rule).rank[p],x[p])])}
-  const all=f=>{const l=L.filter(x=>f(x[0]));return l.length>0&&l.every(x=>x[1])};
-  return all(T=>!T.includes(aim))?'aim':all(T=>T.every(i=>i==p||ri.includes(i)))?'alone':'';
+  const all=f=>{const l=L.filter(x=>f(x[0]));return l.length>0&&l.every(x=>x[1])},k=all(T=>!T.includes(aim))?'aim':all(T=>T.every(i=>i==p||ri.includes(i)))?'alone':'',lone=new Set([p,...ri]).size;
+  const but=A.filter(j=>j!=p&&!(k=='aim'&&j==aim)&&!(k=='alone'&&lone==n-1)&&all(T=>T.length==n-1&&!T.includes(j)));
+  return k||but.length?{k,but}:null;
 }
 function stats(gs){ // gs: 按时间升序的已完成对局
   const P=Object.create(null),get=id=>P[id]??={id,n:0,pt:0,r:[0,0,0,0],rs:0,hi:-1e9,lo:1e9,bust:0,ranks:[],cum:[0],opp:Object.create(null),seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),yk:Object.create(null),hands:0,win:0,ts:0,deal:0,ri:0,riw:0,wp:0,dp:0,draws:0,ten:0,ykm:0,best:0};
@@ -203,8 +215,8 @@ function gameIO(b,io,names,g){
    at=(T,v,w)=>{const m=2**w-1,i=T.indexOf(v),k=io.p(i<0?m:i,w);return k==m?u(v):T[k]},hun=v=>z(v/100)*100,sm=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
   const o={v:io.p(0,3)};if(o.v)throw Error('新版本的链接');const n=o.mode=io.p(g?.mode-3,1)+3,P=[...Array(n)].map((_,i)=>str(names?.[i]));
   o.id=str(g?.id);o.len=B(g?.len=='east')?'east':'south';o.ts=u(g?.ts);o.note=opt(g?.note,str)||'';
-  const ri=g?PRE[n].findIndex(p=>RK.concat('name').every(k=>sm(p[k],g.rule[k]))):0,rk=io.p(ri<0?7:ri,3),r=g?.rule;
-  o.rule=rk<7?{...PRE[n][rk],uma:[...PRE[n][rk].uma]}:{name:str(r?.name||''),start:hun(r?.start),ret:hun(r?.ret),uma:[...Array(n)].map((_,i)=>z(Math.round(r?.uma[i]*10))/10),tie:B(r?.tie=='split')?'split':'seat',kiri:!!B(r?.kiri),dbl:!!B(r?.dbl),...(B(r?.goal!=null)?{goal:hun(r?.goal)}:{})};
+  const ri=g?PRE[n].findIndex(p=>RK.concat('name').every(k=>/^no/.test(k)?!p[k]==!g.rule[k]:sm(p[k],g.rule[k]))):0,rk=io.p(ri<0?7:ri,3),r=g?.rule;
+  o.rule=rk<7?{...PRE[n][rk],uma:[...PRE[n][rk].uma]}:{name:str(r?.name||''),start:hun(r?.start),ret:hun(r?.ret),uma:[...Array(n)].map((_,i)=>z(Math.round(r?.uma[i]*10))/10),tie:B(r?.tie=='split')?'split':'seat',kiri:!!B(r?.kiri),dbl:!!B(r?.dbl),...(B(r?.goal!=null)?{goal:hun(r?.goal)}:{}),...Object.fromEntries(['nofly','nocnt','noab'].filter(k=>B(r?.[k])).map(k=>[k,true]))};
   o.seats=[...Array(n).keys()];o.final=[...Array(n)].map((_,i)=>hun(g?.final[i]));const tk=opt(g?.task,v=>list(v?.map(t=>TASK.indexOf(t)),3));if(tk)o.task=tk.map(i=>TASK[i]);
   const c=u(g?.rounds.length);if(c>200)throw Error('局数不对');
   o.rounds=[...Array(c)].map((_,i)=>{const r=g?.rounds[i],q={type:RTY[io.p(RTY.indexOf(r?.type),3)]};q.riichi=opt(r?.riichi,v=>list(v,2))||[];q.note=opt(r?.note,str)||'';

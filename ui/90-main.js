@@ -79,7 +79,7 @@ const A={...dexA,...EA,...HA,...TA,
   ab4:async()=>{A.hand('abort');await A.commit()},pao:v=>{const w=curW();w.pao=w.pao==+v?null:+v},iam:v=>{me=v;try{localStorage.setItem('me',me)}catch{}},
   seat:v=>{const h=S.hand,i=+v,W=()=>{const d=S.dft;S.dft=null;return{han:0,fu:30,...d,p:i}};
     if(!h||h.type=='abort'||h.type=='adj')A.ri(i);
-    else if(h.type=='tsumo'){h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i}:W()];if(!S.ri.includes(i))noRi(h.w[0])}
+    else if(h.type=='tsumo'){h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i,...(h.w[0].yaku?{yaku:h.w[0].yaku.map(y=>/^[天地]和$/.test(y)?replay(cut(lg(),h.at)).st.k%lg().mode==i?'天和':'地和':y)}:{})}:W()];if(!S.ri.includes(i))noRi(h.w[0])}
     else if(h.type=='ron'){if(h.w.some(w=>w.p==i)){h.w=h.w.filter(w=>w.p!=i);h.cur=0}else if(h.loser==i)h.loser=null;else if(!h.w.length||h.loser!=null){h.w=[...h.w,W()];h.cur=h.w.length-1;h.ym=false}else h.loser=i}
     else if(h.type=='draw'){if(h.nm)h.nagashi=tog(h.nagashi,i);else if(!S.ri.includes(i))h.tenpai=tog(h.tenpai,i);else toast('立直的人自动算听牌')}
     else if(h.type=='chombo')h.p=h.p==i?null:i},
@@ -99,13 +99,13 @@ const A={...dexA,...EA,...HA,...TA,
     if(v==ts&&w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku.some(x=>rz.test(x)))return toast('立直的人自摸一定带门前清自摸和');return A.open()} // 自摸又不算门清，就是有副露
     if(v=='对对和'&&S.hand.type=='tsumo'&&!w.open&&!w.yaku?.includes(v)){if(S.ri.includes(w.p)||w.yaku?.some(x=>rz.test(x)))return toast(SI);A.open()}
     if(['白','发','中'].includes(v)&&!w.yaku?.includes(v)&&['白','发','中'].filter(x=>w.yaku?.includes(x)).length==2)return toast('白、发、中都有就是大三元，请到“役满役种”里选');
-    const o=(w.yaku?.length?w.yaku:preY(w).filter(x=>x!=v)).filter(x=>isYm(x)==isYm(v));w.yaku=o.includes(v)?o.filter(x=>x!=v):[...o.filter(x=>!clash(x,v,lg().mode)),v];
+    const o=(w.yaku?.length?w.yaku:preY(w).filter(x=>x!=v)).filter(x=>isYm(x)==isYm(v));w.yaku=o.includes(v)?o.filter(x=>x!=v):[...o.filter(x=>!clash(x,v,lg().mode)),v];if(lg().rule.dbl&&w.yaku.includes('四杠子')&&w.yaku.includes('四暗刻'))w.yaku=w.yaku.map(x=>x=='四暗刻'?'四暗刻单骑':x); // 四个暗杠只能单骑
     if(w.yaku.includes('一发')&&!w.yaku.some(x=>rz.test(x)))w.yaku=v=='一发'?['立直',...w.yaku]:w.yaku.filter(x=>x!='一发');if(w.yaku.includes(v)&&rz.test(v)&&!S.ri.includes(w.p))mark(w.p,true);w.yaku.sort((a,b)=>yIx(a)-yIx(b));if(v=='小三元'&&w.yaku.includes(v))toast('小三元带着两个役牌，一起算 4 番');if(!w.yaku.length)w.han=0;reY(w)},
   open:()=>{const w=curW(),had=w.yaku?.length;if(w.open&&S.hand.type=='tsumo'&&w.yaku?.includes('对对和'))return toast(SI);w.open=!w.open;w.yaku=w.open?(w.yaku||[]).filter(n=>YK[yIx(n)]?.[2]):had&&!w.yaku.some(isYm)?[...new Set([...preY(w),...w.yaku])].sort((a,b)=>yIx(a)-yIx(b)):w.yaku||[];if(had&&!w.yaku.length)w.han=0;reY(w)},
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
   edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,pao,...w})=>yaku?.length?{...w,yaku,...(dora?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     if(at==null)S.hand.sent=(g.rounds||[]).length; // 存上的那一刻就收起面板，不拿新场况再画一遍
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
@@ -117,7 +117,7 @@ const A={...dexA,...EA,...HA,...TA,
     const l=g.rounds[n-1],nk=kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...(l.riichi||l.ri0||[])]}});
     if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`)}},
   redo:async()=>{const g=lg(),q=g&&un(g);if(!q)return;hush=true;const x=await save('games/'+g.id,()=>{const c=lg();return!c||(c.rounds||[]).length!=q.n?null:{...strip(c),rounds:[...(c.rounds||[]),q.r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.slice(0,-1));S.hand=null;syncRi()}},
-  finish:()=>{const g=lg();if(g.task)return tkFin();const{st}=replay(g),sc=[...st.sc];sc[settle(sc,g.rule).order[0]]+=st.sticks*1000;S.form={kind:'finish',id:g.id,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:sc.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};scrollTo(0,0)},
+  finish:()=>{const g=lg();if(g.task)return tkFin();const sc=endSc(g);S.form={kind:'finish',id:g.id,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:sc.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};scrollTo(0,0)},
   quick:()=>{const n=S.mode;S.form={kind:'new',mode:n,len:S.len,rule:rule(n),seats:[...Array(n)].map((_,i)=>S.seats[i]||''),sc:Array(n).fill(''),date:'',note:''};scrollTo(0,0)},
   edit:v=>{const g=games.find(g=>g.id==v);S.form={kind:'edit',id:v,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:g.final.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};location.hash='play'},
   cancelform:()=>{const f=S.form;S.form=null;if(f.kind=='edit')location.hash='g-'+f.id},
@@ -157,7 +157,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='adj')adjIn(i,v);else if(k=='adjk'){S.hand.to.k=+v;render()}
   else if(k=='sc'){S.form.sc[i]=v;fOut()}
   else if(k=='fs'){S.form.seats=S.form.seats.map((x,j)=>j==i?v:x);fOut()}
-  else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
+  else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
 let nvt;addEventListener('hashchange',()=>{S.del='';if(!/^rules/.test(view())){S.rd={};S.imp=''}clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,0)});

@@ -25,13 +25,13 @@ function ptParts(g,s=settle(g.final,g.rule)){const{rule:r}=g,oka=(r.ret-r.start)
     return`素点\u00a0${sg(a)}，马点\u00a0${f(u)}${top?`，头名\u00a0${f(oka)}`:tie?'（同分平分）':''}`})}
 /* 一场里关键的几局：big 最大的和牌；turn 一位最后一次从别人手里抢过来；led 从哪一局起一直领先 */
 // 剩余供托归一位的点数；手改过终局点数、对不上时返回 null
-const leftover=g=>{if(!g.rounds?.length||g.task)return 0;const{st}=replay(g),w=settle(st.sc,g.rule).order[0],n=st.sticks*1000;return g.final.every((x,i)=>x==st.sc[i]+(i==w?n:0))?n:null};
+const leftover=g=>{if(!g.rounds?.length||g.task)return 0;const R=replay(g),{st}=R,w=settle(st.sc,g.rule).order[0],n=st.sticks*1000,e=endSc(g,R),is=f=>g.final.every((x,i)=>x==f(i));return is(i=>e[i])||is(i=>st.sc[i]+(i==w?n:0))?n:null};
 function keyR(g){
   if(!g.rounds?.length)return null;
   const h=replay(g).h,n=g.mode,w=settle(g.final,g.rule).order[0],mx=a=>Math.max(...a);let big=null,turn=null,led=null;
   h.forEach((x,i)=>{const k=kn(x.b,n)+(x.b.honba?` ${x.b.honba} 本场`:''),a=mx(x.b.sc)-x.b.sc[w],b=mx(x.st.sc)-x.st.sc[w],lead=x.st.sc.every((v,j)=>j==w||v<x.st.sc[w]);
     for(const q of x.wins)if(!big||q.pts>big.q.pts)big={i,x,q,k};
-    if(b>0)turn=led=null;else if(a>0){turn={i,x,k,gap:a,from:settle(x.b.sc,g.rule).rank[w],last:i==h.length-1};led=null}else if(lead&&!led&&!turn)led={i,x,k}});
+    if(b>0)turn=led=null;else if(a>0){turn={i,x,k,gap:a,from:settle(x.b.sc,g.rule).rank[w],last:i==h.findLastIndex(q=>q.r.type!='adj')};led=null}else if(lead&&!led&&!turn)led={i,x,k}});
   if(leftover(g)===null)turn=led=null; // 终局点数手动改过，逐局记录说明不了谁怎么赢的
   return{w,big,turn,led,n:h.length}}
 // 一局的经过，一句话。返回的是原文，放进页面要先 esc

@@ -30,7 +30,7 @@ const noRi=w=>{if(w?.yaku?.some(y=>RIY.includes(y))){w.yaku=w.yaku.filter(y=>!RI
 const fuFix=w=>w.yaku?.includes('七对子')?25:w.yaku?.includes('平和')?(S.hand.type=='tsumo'?20:30):0;
 // 门清荣和至少 40 符（平和、七对子除外）。没立直、选的役副露与否番数一样时，看不出是不是门清，30 符也放行
 const shut=w=>!w.open&&(S.ri.includes(w.p)||(w.yaku||[]).some(n=>{const y=YK[yIx(n)];return y&&y[1]!=y[2]}));
-const fuMin=w=>fuFix(w)||fuLow(w,S.hand.type=='tsumo',shut(w));
+const fuMin=w=>fuFix(w)||fuLow(w,S.hand.type=='tsumo',shut(w),lg().mode);
 // 在点数表上改了番符，和选过的役种对不上，就把役种清掉
 const offY=w=>{if(w.yaku?.length&&(yakuHan(w,lg()?.rule)!=w.han||(w.han<5&&(fuFix(w)?fuFix(w)!=w.fu:w.fu<fuMin(w)))))w.tk=lg()?.task?tkOf(w,TASK).filter(t=>t!='七对子'):undefined,w.yaku=[],w.dora=0,w.open=false};
 // 点棒和中央机芯。四边是四家的风位，庄家那一边亮着；棒子最多画四根，多了看数字
@@ -40,7 +40,7 @@ const ended=(g,st)=>{if(S.hand)return false;const R=replay(g);return st.k==R.st.
 // 延长的叫法：半庄是西入，东风是南入
 const extN=g=>WIND[Math.floor((lastK(g)+1)/g.mode)]+'入';
 // 四家立直：四根棒子都放上了，第四张没人荣和就流局
-const all4=g=>g.mode==4&&S.ri.length==4;
+const all4=g=>g.mode==4&&!g.rule.noab&&S.ri.length==4;
 // 立直的人数变了，流局的种类跟着变
 function four(){const h=S.hand,g=lg();if(!h||!g)return;if(all4(g)){if(h.type=='draw'&&!h.nm)S.hand={...nh('abort',4),at:h.at,keep:h.keep,note:h.note,why:AB[4][0]};else if(h.type=='abort'&&!h.why)h.why=AB[4][0]}else if(h.why==AB[4][0])h.why=''}
 // 不到 1,000 点放不出立直棒
@@ -89,9 +89,12 @@ function needs(g,st){
   if(!on)return'<button class="mo" data-a="nd" data-v="1">看逆转条件</button>';
   const sc=st.sc.map((x,i)=>x-(S.ri.includes(i)?1000:0)),s=settle(sc,g.rule),up=S.goal==1,ok=up?(r,x)=>r==1&&x>=G:r=>r<n,aim=up?s.order[0]:s.order[n-2];
   const f=(p,how)=>{const w=need(g,st,S.ri,p,how,ok);return w?`<b class="n">${each(payTxt(w,how=='tsumo'?how:'ron',st.k%n,n,g.rule))}</b><small>${esc(hl(w))}</small>`:'不够'};
-  const goal=up?'夺一位':'脱末位',dw=s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).flatMap(i=>{const q=drawNeed(g,st,S.ri,i,aim,ok),N=j=>`<b>${esc(nm(g.seats[j]))}</b>`;return q?[(q=='alone'?`${S.ri.some(j=>j!=i)?'除了立直的，':''}只有 ${N(i)} 听牌`:`${N(i)} 听牌、${N(aim)} 没听`)+`就能${goal}${i==st.k%n&&!(up&&G)?'（庄家听牌会连庄）':q=='aim'&&![i,aim].includes(st.k%n)?'（庄家没听才结束）':''}`]:[]});
+  const goal=up?'夺一位':'脱末位',N=j=>`<b>${esc(nm(g.seats[j]))}</b>`,D=st.k%n,dw=s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).flatMap(i=>{const q=drawNeed(g,st,S.ri,i,aim,ok);if(!q)return[];
+    const w=[...(q.k=='aim'?[`${N(i)} 听牌、${N(aim)} 没听`]:q.k?[`${S.ri.some(j=>j!=i)?'除了立直的，':''}只有 ${N(i)} 听牌`]:[]),...(q.but.length?[`${q.k?'':N(i)+' 听牌，而且'}${q.but.length>1?q.but.map(N).join('、')+' 里只有一家没听':`只有 ${N(q.but[0])} 没听`}`]:[])],
+      z=D!=i&&S.ri.includes(D)?'庄家已经立直，流局会连庄':D==i?up&&G?'':'庄家听牌会连庄':q.k=='aim'&&D!=aim?'庄家没听才结束':q.but.some(j=>j!=D)?'庄家听牌会连庄':'';
+    return[w.join('，或者')+(w.length>1?'，':'')+`就能${goal}${z&&`（${z}）`}`]});
   return`<div class="h"><h3>${st.k>lastK(g)?'延长中，':last?'最后一局，':''}逆转条件</h3><div class="row">${chip('goal',1,'夺一位',up)}${chip('goal',0,'脱末位',!up)}<button class="tx" data-a="nd" data-v="">收起</button></div></div>
-  <table class="nd"><thead><tr><th>雀士</th><th>自摸</th><th>直击${up?'一位':n-1+'位'}</th><th>荣其他家</th></tr></thead><tbody>${s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).map(i=>{const o=s.order.filter(q=>q!=i&&q!=aim),l=o.map(q=>f(i,q));return`<tr><td class="nm2">${esc(nm(g.seats[i]))}</td><td>${f(i,'tsumo')}</td><td>${f(i,aim)}</td><td>${[...new Set(l)].length>1?o.map((q,j)=>`<div><small>${esc(nm(g.seats[q]))}</small>${l[j]}</div>`).join(''):l[0]}</td></tr>`}).join('')}</tbody></table><p class="dim sm">所需的最小和牌，已算上本场和供托${up&&G?`，也要让他到 ${nf(G)} 点`:''}。${up&&G&&sc[s.order[0]]<G?`${esc(nm(g.seats[s.order[0]]))} 还差 ${nf(G-sc[s.order[0]])} 点到 ${nf(G)}。`:''}${dw.length?'流局时，'+dw.join('；')+'。':'流局翻不了。'}</p>`}
+  <table class="nd"><thead><tr><th>雀士</th><th>自摸</th><th>直击${up?'一位':n-1+'位'}</th><th>荣其他家</th></tr></thead><tbody>${s.order.filter(i=>up?s.rank[i]>1:s.rank[i]==n).map(i=>{const o=s.order.filter(q=>q!=i&&q!=aim),l=o.map(q=>f(i,q));return`<tr><td class="nm2">${esc(nm(g.seats[i]))}</td><td>${f(i,'tsumo')}</td><td>${f(i,aim)}</td><td>${[...new Set(l)].length>1?o.map((q,j)=>`<div><small>${esc(nm(g.seats[q]))}</small>${l[j]}</div>`).join(''):l[0]}</td></tr>`}).join('')}</tbody></table><p class="dim sm">按 30 到 70 符算的最小和牌，已算上本场和供托${up&&G?`，也要让他到 ${nf(G)} 点`:''}。${up&&G&&sc[s.order[0]]<G?`${esc(nm(g.seats[s.order[0]]))} 还差 ${nf(G-sc[s.order[0]])} 点到 ${nf(G)}。`:''}${dw.length?'流局时，'+dw.join('；')+'。':'流局翻不了。'}</p>`}
 
 // 记完这一局接着打什么，写在“记下”下面；改旧局时写后面有几局要跟着重算
 const next=(g,st,r,at)=>{const n=g.mode,K=lastK(g);if(at!=null){const m=g.rounds.length-1-at;return m?`后面 ${m} 局一起重算`:''}
@@ -135,7 +138,7 @@ function vHand(g,st){
   if(h.type=='chombo')b+='<p class="dim sm">按满贯赔付，本局重打，立直棒退回。</p>';
   if(h.type=='adj')b+=adjBox(g,h,N);
   if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>${h.type=='ron'&&S.ri.includes(h.loser)?`<p class="dim sm">立直宣言牌被荣和，立直不成立：在这里取消${N(h.loser)}的立直，不收立直棒。</p>`:h.type=='ron'&&h.w.length&&h.loser!=null&&h.w.length<n-1?'<p class="dim sm">一炮多响就接着点下一位。点错了再点一次取消。</p>':''}`;
-  const ok=w?.han,all=ok&&h.type=='tsumo'&&paoN(w,g.rule)*13>=w.han,pay=!ok?'':all?N(w.pao)+' 包牌 '+payTxt(w,'ron',st.k%n,n,g.rule):payTxt(w,h.type,st.k%n,n,g.rule);voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
+  const ok=w?.han,all=ok&&h.type=='tsumo'&&paoN(w,g.rule)*13>=w.han,pay=!ok?'':all?N(w.pao)+' 包牌 '+nf(apply({...st,honba:0,sticks:0},{type:'tsumo',w:[w]},n,g.rule).wins[0].pts):payTxt(w,h.type,st.k%n,n,g.rule);voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
   return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">

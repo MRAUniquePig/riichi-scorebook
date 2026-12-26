@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -50,7 +50,7 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
 // 短链接：各种局写进去再读出来要一模一样；截断、改字要认出来；装不下的返回空。最后一条是发出去过的链接，永远要能打开
 {const X=n=>Math.floor(Math.random()*n),pick=l=>l[X(l.length)],sub=(n,k)=>[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,k),nn=['小林','A','🀄老周','Mia-长一点的名字','é'];
  const rw=(p,n)=>({p,han:pick(HAN)[0],fu:pick(FU),...(X(2)?{yaku:sub(YK.length,1+X(6)).map(i=>YK[i][0])}:{}),...(X(3)?{}:{dora:1+X(9)}),...(X(3)?{}:{open:true}),...(X(9)?{}:{pao:(p+1)%n}),...(X(9)?{}:{tk:sub(5,1+X(3)).map(i=>TASK[i])})});
- for(let q=0;q<600;q++){const n=q%3?4:3,ru=pick([...PRE[n],{name:'自定义',start:30000,ret:30000,uma:n==4?[12.5,2.5,-5,-10]:[10,0,-10],tie:'split',kiri:true,dbl:false},{...PRE[n][0],goal:0}]),d=()=>{const v=[...Array(n)].map(()=>(X(400)-200)*100);return v};
+ for(let q=0;q<600;q++){const n=q%3?4:3,ru=pick([...PRE[n],{...PRE[n][0],name:'自定义',nofly:true,noab:true},{name:'自定义',start:30000,ret:30000,uma:n==4?[12.5,2.5,-5,-10]:[10,0,-10],tie:'split',kiri:true,dbl:false},{...PRE[n][0],goal:0}]),d=()=>{const v=[...Array(n)].map(()=>(X(400)-200)*100);return v};
   const rd=[...Array(X(20))].map(()=>{const b={riichi:sub(n,X(n+1)),note:X(5)?'':'备注🀄 x'},p=X(n);return pick([{type:'ron',...b,w:sub(n,1+X(n-1)).map(i=>rw(i,n)),loser:X(n)},{type:'tsumo',...b,w:[rw(p,n)]},{type:'draw',...b,tenpai:sub(n,X(n+1)),nagashi:X(4)?[]:[p]},{type:'abort',...b,...(X(2)?{why:pick([...AB[4],'别的'])}:{})},{type:'chombo',...b,riichi:[],p,...(X(2)?{ri0:[0,2]}:{})},{type:'adj',...b,riichi:[],d:d(),...(X(2)?{to:{k:X(8),honba:X(5),sticks:X(5)}}:{})}])});
   const g={id:pick(['xmb4k2a9q1z7f','g_1-A']),mode:n,len:pick(['south','east']),rule:ru,seats:['a','b','c','d'].slice(0,n),rounds:rd,ts:1.7e12+X(1e11),note:X(2)?'':'下次再战',final:d(),...(n==4&&!X(4)?{task:TASK}:{})},p=sub(5,n).map(i=>nn[i]),s=gameIn(p,g);a(s,JSON.stringify(g));const o=gameOut(s);eq(o.p,p);eq(o.g.final,g.final);eq(o.g.rounds.length,rd.length);eq(o.g.rule.uma,ru.uma);
   if(q<40)for(let i=0;i<s.length;i+=7){a.throws(()=>gameOut(s.slice(0,i)));a.throws(()=>gameOut(s.slice(0,i)+(s[i]=='A'?'B':'A')+s.slice(i+1)))}
@@ -69,11 +69,20 @@ eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','�
 eq([['混老头'],['混老头','对对和'],['混老头','七对子'],['小三元'],['小三元','白'],['小三元','白','中'],['混一色','小三元']].map(yaku=>yakuHan({yaku,open:!yaku.includes('七对子')})),[4,4,4,4,4,4,6]);
 // 役种决定的最低符数
 eq([[['对对和'],true],[['对对和'],false],[['三暗刻'],false],[['立直','三暗刻'],false,true],[['混老头'],false],[['三杠子'],false],[['小三元'],true],[['断幺九'],false],[['立直'],false,true]].map(([yaku,ts,shut])=>fuLow({yaku},ts,shut)),[40,30,40,50,40,50,40,30,40]);
+// 四麻的岭上开花一定开过杠：门清至少一组暗杠，副露至少一组明杠；三麻可能是拔北
+eq([[['立直','门前清自摸和','岭上开花'],0,1],[['立直','门前清自摸和','岭上开花','白'],0,1],[['岭上开花','白'],1],[['岭上开花','断幺九'],1],[['立直','门前清自摸和','岭上开花'],0,1,3],[['三暗刻','混全带幺九'],1],[['三暗刻','三杠子'],1],[['三色同刻','混全带幺九'],1]].map(([yaku,open,shut,n])=>fuLow({yaku,open:!!open},true,!!shut,n)),[40,50,40,30,30,50,80,40]);
+// M 联赛、WRC：没有累计役满，有人低于 0 点也打完；同分一位平分剩下的立直棒
+{const M=PRE[4][1],q={yaku:['清一色','立直'],dora:6};eq([yakuHan(q,M),yakuHan(q,defRule(4)),yakuHan({yaku:['国士无双']},M)],[11,13,13]);
+ const g=(rule,sc,sticks)=>[{mode:4,len:'south',rule,rounds:[]},{st:{k:5,honba:0,sticks,sc},h:[]}];
+ eq([fin(...g(M,[-100,50100,25000,25000],0)),fin(...g(defRule(4),[-100,50100,25000,25000],0))],['','bust']);
+ eq(endSc(...g(M,[34500,34500,15500,13500],2)),[35500,35500,15500,13500]);eq(endSc(...g(M,[33000,33000,33000,0],1)),[33400,33300,33300,0]);eq(endSc(...g(defRule(4),[34500,34500,15500,13500],2)),[36500,34500,15500,13500])}
 a(new Set(YK.map(y=>y[0])).size==YK.length);
 eq(payTxt({p:0,han:3,fu:40},'ron',0,4,R),'7,700');eq(payTxt({p:1,han:3,fu:40},'tsumo',0,4,R),'1,300/2,600');eq(payTxt({p:0,han:5,fu:30},'tsumo',0,4,R),'每家 4,000');
 // 流局条件：三麻差 2,700、四麻差 2,900 只要对方没听；四麻差 3,500 要一人听牌；差 4,500 不行；对方立直了也不行；第三家立直时，两人听牌的 1,500 够不够单独算
 {const q=(sc,ri=[],G=0)=>{const n=sc.length,ru=defRule(n);return drawNeed({mode:n,rule:ru,len:'south'},{k:n*2-1,honba:0,sticks:0,sc},ri,0,1,(r,x)=>r==1&&x>=G)};
- eq([q([39200,41900,23900]),q([30000,32900,17100,20000]),q([30000,33500,16500,20000]),q([30000,34500,15500,20000]),q([30000,32900,17100,20000],[1]),q([28600,28700,25300,17400],[2],30000)],['aim','aim','alone','','','alone'])}
+ eq([q([39200,41900,23900]),q([30000,32900,17100,20000]),q([30000,33500,16500,20000]),q([30000,34500,15500,20000]),q([30000,32900,17100,20000],[1]),q([28600,28700,25300,17400],[2],30000)].map(q=>q&&(q.k||'')+q.but),['aim','aim','alone1',null,null,'alone'])
+ // 四麻三家听牌时，没听的一个人付 3,000：第三家立直，也能靠“只有对方没听”翻过来
+ eq(drawNeed({mode:4,rule:defRule(4),len:'south'},{k:7,honba:0,sticks:0,sc:[1700,22000,36500,39800]},[0],2,3,(r,x)=>r==1&&x>=30000),{k:'',but:[3]})}
 // 逆转条件：与穷举结果一致，且比它小的和牌都达不到
 {const x=m=>Math.floor(Math.random()*m);for(let q=0;q<250;q++){const n=q%2?4:3,ru=defRule(n);let sc=[...Array(n)].map(()=>x(400)*100);const d=ru.start*n-sc.reduce((a,b)=>a+b);sc[0]+=d;const st={k:n*2-1,honba:x(3),sticks:0,sc},g={mode:n,rule:ru,len:'south'};
  for(let p=0;p<n;p++)for(const how of ['tsumo',(p+1)%n])for(const ok of [r=>r==1,r=>r<n]){const w=need(g,st,[],p,how,ok),go=(h,f)=>ok(settle(apply(st,{type:how=='tsumo'?'tsumo':'ron',w:[{p,han:h,fu:f}],loser:how},n,ru).st.sc,ru).rank[p]);

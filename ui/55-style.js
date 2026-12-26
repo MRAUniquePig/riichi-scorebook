@@ -6,7 +6,7 @@ function stylePool(l,id){const o={win:0,deal:0,ri:0,wp:0,ts:0,ten:0,draws:0,hand
 // 只有回放才知道的：最大的一次和牌、门清和副露、从落后追到一位
 function styleX(gs,id){const x={big:null,cl:0,op:0,oc:0,oo:0,fst:0,come:0,ym:[]};
   for(const g of gs){const i=g.seats.indexOf(id);if(i<0||!g.rounds?.length)continue;const h=replay(g).h,s=settle(g.final,g.rule);
-    if(s.rank[i]==1&&settle(h.at(-1).st.sc,g.rule).rank[i]==1){x.fst++;const b=h.at(-1).b.sc;if(Math.max(...b)>b[i])x.come++}
+    if(s.rank[i]==1&&settle(h.at(-1).st.sc,g.rule).rank[i]==1){x.fst++;const b=(h.filter(q=>q.r.type!='adj').at(-1)||h.at(-1)).b.sc;if(Math.max(...b)>b[i])x.come++}
     for(const{r,b,wins}of h)for(const w of wins)if(w.p!=i){if(w.w.yaku?.length)w.w.open?x.oo++:x.oc++}else{if(!x.big||w.pts>x.big.pts)x.big={pts:w.pts,w:w.w,t:r.type,g,k:kn(b,g.mode),from:r.type=='ron'?g.seats[r.loser]:''};if(w.w.yaku?.length)w.w.open?x.op++:x.cl++;if(w.han>=13)x.ym.push((w.w.yaku||[]).filter(n=>YK.find(y=>y[0]==n)?.[1]>12).join('、')||'役满')}}
   return x}
 // 称号：每个都要有数据依据。z 是和同伴的差相当于几个标准误（两边的偶然都算进去），不到 Z0 多半是手气，不算

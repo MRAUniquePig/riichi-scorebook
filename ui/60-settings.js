@@ -1,7 +1,7 @@
 /* ---------- 设置 ---------- */
 // 用一个例子算一遍，填的时候跟着变
 const RQ=(n,k)=>$('#'+k+n)?.value??'',RN=x=>{const s=nz(x).replace(/[,\s]/g,'');return s?Number(s):NaN};
-const ruleRaw=n=>Object.fromEntries(RK.map(k=>[k,k=='uma'?[...Array(n)].map((_,i)=>RQ(n+'_'+i,k)):RQ(n,k)])),ruleOf=d=>({start:RN(d.start),ret:RN(d.ret),uma:(Array.isArray(d.uma)?d.uma:String(d.uma).split(' ')).map(RN),goal:String(d.goal??'').trim()?RN(d.goal):0,tie:d.tie,kiri:!!d.kiri,dbl:!!d.dbl}),ruleIn=n=>ruleOf(ruleRaw(n));
+const ruleRaw=n=>Object.fromEntries(RK.map(k=>[k,k=='uma'?[...Array(n)].map((_,i)=>RQ(n+'_'+i,k)):RQ(n,k)])),ruleOf=d=>({start:RN(d.start),ret:RN(d.ret),uma:(Array.isArray(d.uma)?d.uma:String(d.uma).split(' ')).map(RN),goal:String(d.goal??'').trim()?RN(d.goal):0,tie:d.tie,kiri:!!d.kiri,dbl:!!d.dbl,...Object.fromEntries(['nofly','nocnt','noab'].filter(k=>d[k]).map(k=>[k,true]))}),ruleIn=n=>ruleOf(ruleRaw(n));
 function ruleBad(n,r){
   if(!(r.start>0&&r.start%100==0&&r.ret%100==0))return'起始点数和返点要是 100 的整数倍';if(r.ret<r.start)return'返点不能低于起始点数';if(!(r.goal==0||(r.goal>=r.start&&r.goal%100==0)))return'一位必要点数要是 100 的整数倍，不低于起始点数；不延长就填 0';
   if(r.uma.length!=n||r.uma.some(x=>!Number.isFinite(x)))return'马点每一位都要填数字';const su=r.uma.reduce((a,b)=>a+b,0);if(Math.abs(su)>1e-6)return`马点合计要为 0，现在是 ${sg(su,su%1?1:0)}`;return''}
@@ -10,7 +10,7 @@ function ruleEg(n,r){const t=r.start*n,no=ruleBad(n,r);if(no)return`<p class="ne
   const s=settle(sc,r),oka=(r.ret-r.start)*n/1000,g=x=>sg(x,x%1?1:0),w=[4,3].map((h,i)=>nf(c100(base(h,i?60:30,r.kiri)*4)));
   return`<h3>举个例子</h3><table><tbody>${sc.map((x,i)=>`<tr><td>${T(i+1+'m')}</td><td class="n">${nf(x)}</td><td class="sm dim">${sg((x-r.ret)/1000)} <span>马点</span> ${g(r.uma[i])}${!i&&oka?` <span>头名</span> ${g(oka)}`:''}</td><td class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</td></tr>`).join('')}</tbody></table>
   <p class="sm dim">${oka?`头名 ${g(oka)}：每家交的 ${nf(r.ret-r.start)} 点归一位。`:'没有返点，一位不另外加分。'}子家 30符4番荣和 ${w[0]} 点，60符3番 ${w[1]} 点。<a class="ln" href="#yaku-pt">番符点数表</a></p>`}
-document.addEventListener('input',e=>{const m=/^(pre|start|ret|goal|uma|tie|kiri|dbl)([34])(?:_\d)?$/.exec(e.target.id);if(m)setTimeout(()=>{const n=+m[2],r=ruleIn(n),el=$('#eg'+n);if(!el)return;el.innerHTML=ruleEg(n,r);if(m[1]!='pre')$('#pre'+n).value=preOf(n,r);
+document.addEventListener('input',e=>{const m=/^(pre|start|ret|goal|uma|tie|kiri|dbl|nofly|nocnt|noab)([34])(?:_\d)?$/.exec(e.target.id);if(m)setTimeout(()=>{const n=+m[2],r=ruleIn(n),el=$('#eg'+n);if(!el)return;el.innerHTML=ruleEg(n,r);if(m[1]!='pre')$('#pre'+n).value=preOf(n,r);
   S.rd[n]=ruleRaw(n)},0)}); // 没保存的先记着，页面刷新时不丢
 // 雀魂段位场的规则，逐条写给同桌的人看
 const JR=[['终局','有人低于 0 点就结束，正好 0 点继续。最后一局的庄家和牌或听牌，又是够 30,000 点的一位，也结束。'],['延长','打完没人到 30,000 点就西入，东风战是南入。有人到了就结束，但庄家和牌或听牌、一位又不是他时，先接着连庄。最多再打一圈。'],['途中流局','四家立直、九种九牌、四风连打、四杠散了。庄家连庄，本场加 1，立直棒留在桌上。'],['一炮多响','双响、三响都算。本场和供托归从放铳者数起最先轮到的那一家。'],['役满','13 番以上算累计役满，几个役满可以叠加。大四喜、四暗刻单骑、国士无双十三面、纯正九莲宝灯是两倍。'],['包牌','只有大三元和大四喜。自摸由包的人全付，荣和时他和放铳的人各付一半，本场都算他的。'],['流局满贯','按满贯自摸收点，不再算听牌的罚符。'],['算符','30符4番、60符3番不切上满贯。又是场风又是自风的雀头算 4 符。'],['立直','不到 1,000 点不能立直。'],['同分','起家先，按座位顺序排。'],['三麻','35,000 点起，一位要到 40,000。自摸损，拔北算宝牌。每本场荣和加 200，自摸每家加 100。途中流局只有九种九牌和四杠散了。']];
@@ -22,7 +22,10 @@ function vRules(v){const used=new Map(),big=innerWidth>999,tab=RT.some(t=>t[0]==
   <div class="um" style="--n:${n}" role="group" aria-label="马点"><p>马点<small>合计要为 0</small></p>${[...Array(n)].map((_,j)=>`<label class="f">${j+1}位<input id="uma${n}_${j}" autocomplete="off" value="${esc(t.uma[j]??'')}"></label>`).join('')}</div>
   <label class="fr"><span>同分时</span><select id="tie${n}">${opts([['split','平分马点'],['seat','按座位顺序']],r.tie)}</select></label>
   <label class="fr"><span>切上满贯<small>30符4番、60符3番算满贯</small></span><select id="kiri${n}">${opts([['1','采用'],['','不采用']],r.kiri?'1':'')}</select></label>
-  <label class="fr"><span>两倍役满<small>大四喜、四暗刻单骑等四种</small></span><select id="dbl${n}">${opts([['1','采用'],['','不采用']],r.dbl?'1':'')}</select></label></div>
+  <label class="fr"><span>两倍役满<small>大四喜、四暗刻单骑等四种</small></span><select id="dbl${n}">${opts([['1','采用'],['','不采用']],r.dbl?'1':'')}</select></label>
+  <label class="fr"><span>有人低于 0 点</span><select id="nofly${n}">${opts([['','被飞，结束'],['1','接着打']],r.nofly?'1':'')}</select></label>
+  <label class="fr"><span>累计役满<small>普通役加宝牌凑到 13 番</small></span><select id="nocnt${n}">${opts([['','算役满'],['1','最多三倍满']],r.nocnt?'1':'')}</select></label>
+  ${n==4?`<label class="fr"><span>四家立直</span><select id="noab4">${opts([['','流局'],['1','接着打']],r.noab?'1':'')}</select></label>`:'<input type="hidden" id="noab3" value="">'}</div>
   <div class="eg" id="eg${n}" role="status">${ruleEg(n,r)}</div>
   <button class="go" data-a="saverule" data-v="${n}">保存${n==4?'四麻':'三麻'}规则</button></section>`};
   return[`<div class="hd yhd"><div><h2>设置</h2><p>${{rules:'已有的对局保留当时的规则',"rules-p":`${players.length} 位雀士`,"rules-b":LS?'战绩只存在这台设备的浏览器里':'把战绩存成文件或表格'}[tab]}</p></div>${tab=='rules'&&!big?seg(chip('go','rules-4','四麻',S.rm==4),chip('go','rules-3','三麻',S.rm==3)):''}<div class="yt y3">${RT.map(([h,t])=>`<a href="#${h}" ${h==tab?'aria-current="true"':''}>${t}</a>`).join('')}</div></div>`,

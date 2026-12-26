@@ -18,7 +18,7 @@ const TA={tk:v=>{const g=lg(),w=curW(),h=S.hand;if(!g?.task||!w)return;if(w.yaku
   const l=tkOf(w,g.task);if(v=='七对子'){if(l.includes(v)){if(w.han<5&&w.fu==25)return toast('25符就是七对子。不是的话，改选别的番符')}else if(w.han&&w.han<5){w.fu=25;if(!fuOk(w.han,25,h.type=='tsumo'))w.han=0}}
   w.tk=l.includes(v)?l.filter(x=>x!=v):[...l.filter(x=>!clash(x,v,4)),v];if(v!='七对子'&&w.tk.includes(v)&&w.han<5&&w.fu==25){w.han=0;w.fu=30}}};
 // 存进对局的样子：选过役种的不用另记
-const tkOut=(g,w)=>{const{tk,...r}=w;if(!g.task||w.yaku?.some(y=>!isYm(y)))return r;const l=tkOf(w,g.task);return l.length?{...r,tk:l}:r};
+const tkOut=(g,w)=>{const{tk,...r}=w;if(!g.task||w.yaku?.some(y=>!isYm(y)))return r;const l=tkOf(w,g.task).filter(t=>!w.open||YK[yIx(t)][2]);return l.length?{...r,tk:l}:r};
 // 结果的一句话。e 是 tkEnd 的结果
 const tkSay=(g,R,e,brief)=>!e?'没分出胜负就收了，算平手':e.s<0?'两边同时够了条件，平手':e.why=='clear'?`${brief?'':duo(g,e.s)+' '}五个任务全过`:`${e.lo.map(i=>nm(g.seats[i])).join('、')} 没点了${brief?'':`，${duo(g,e.s)} 赢`}`;
 /* 成绩单 */
