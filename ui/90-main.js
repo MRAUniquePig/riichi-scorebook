@@ -66,6 +66,9 @@ async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
 const endHand=()=>{if(S.hand?.at!=null)S.ri=S.hand.keep||[];S.hand=null;unfix();syncRi()};
 const curW=()=>{const h=S.hand;return h.w[Math.min(h.cur||0,h.w.length-1)]};
 // 按役种重算番符。符数是手选的（fs）就尽量留着，否则取这一手可能的最低符
+// 立直的人和牌，有几种番符凑不出来：多半是忘了加门前清自摸和，或者忘了门清荣和的 10 符。只提醒，不拦
+const oddF=w=>{if(!w.han||w.han>4||!S.ri.includes(w.p))return;const ts=S.hand.type=='tsumo',l=['立直',...(ts?['门前清自摸和']:[]),...(w.fu==25?['七对子']:ts&&w.fu==20?['平和']:[])],m=l.length+(w.fu==25);
+  const t=w.han<m?`${l.join('、')}，最少 ${m} 番`:!ts&&w.han==1&&w.fu==30?'只有立直的荣和，至少 40符':'';if(t)toast(t,null,5000)};
 const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fuFix(w)||!w.fs||w.fu<m)w.fu=m;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30}};
 // 换到役种页时滚到面板顶上，番数、副露、宝牌都看得到
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
@@ -94,9 +97,9 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   hand:v=>{if(!v)endHand();else if(S.hand?.at!=null)A.ht(v);else{S.dft=null;S.hand=nh(v,lg().mode);four()}if(v)scrollTo(0,0)},ht:v=>{const{at,keep,note}=S.hand;S.hand={...nh(v,lg().mode),at,keep,note};four()},
   cur:v=>{S.hand.cur=+v;S.hand.ym=ymOnly(curW())},mf:()=>S.hand.mf=true,
   ym:()=>{const h=S.hand,w=curW();h.ym=!h.ym;if(!h.ym&&ymOnly(w)){w.han=0;w.yaku=preY(w);reY(w)}toPan()},nm:()=>{const h=S.hand;h.nm=!h.nm;if(!h.nm)h.nagashi=[]},tall:v=>{const h=S.hand;h.nm=false;h.nagashi=[];h.tenpai=v?[...Array(lg().mode).keys()]:[]},
-  han:v=>{const w=curW()||(S.dft??={han:0,fu:30});w.han=+v;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30;offY(w)},
+  han:v=>{const w=curW()||(S.dft??={han:0,fu:30});w.han=+v;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30;offY(w);oddF(w)},
   fu:v=>{const w=curW()||(S.dft??={han:0,fu:30});w.fu=+v;w.fs=true},
-  hf:v=>{const w=curW()||(S.dft??={han:0,fu:30});[w.han,w.fu]=v.split(',').map(Number);w.fs=true;offY(w)},
+  hf:v=>{const w=curW()||(S.dft??={han:0,fu:30});[w.han,w.fu]=v.split(',').map(Number);w.fs=true;offY(w);oddF(w)},
   tp:v=>{S.hand.tenpai=tog(S.hand.tenpai,+v)},
   // 手动调整：增减和现在的点数来回换，填过的跟着换算；adjt 展开场况；mid 是打到一半才开始记
   adjm:v=>{const h=S.hand,to=!!v;if(h.now==to)return;const{base,auto,d}=adjV(h,lg());h.d=h.d.map((x,i)=>{const q=i==auto?base[i]+d[i]:adjN(x);return q==null||!Number.isFinite(q)?x:String(to?base[i]+q:q-base[i]||'')});h.now=to},
