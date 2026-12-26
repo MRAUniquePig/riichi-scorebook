@@ -80,6 +80,8 @@ for(const[k,pr,wt,open,ts,f]of[[[0,0,0,0,0,0,0,0],0,0,0,0,30],[[0,0,0,0,0,0,0,0]
  eq([oldDay('2/30',NOW),oldDay('26/12/1',NOW),oldDay('12/1/26',NOW),oldDay('20261201',NOW),oldDay('45000',NOW)],[null,[2026,12,1],[2026,12,1],[2026,12,1],null]);
  const F=(v,r=PRE[4][0])=>{const o=oldFit(v,r);return o.err||[o.final.join(' '),o.gap||0,!!o.pt]};
  eq(F([45000,30000,15000,10000]),[V,0,false]);eq(F([450,300,150,100]),[V,0,false]);eq(F([45,30,15,10]),[V,0,false]);eq(F([44000,30000,15000,10000]),[V,1000,false]);eq(F([45000,30000,15000,9500]),'合计 99,500，少 500');eq(F([45100,30000,15000,10000]),'合计 100,100，多 100');eq(F([35,10,-15,-31]),'得分加起来是 -1，应该是 0');
+ // 三家同分平分马点，除不尽：124.4 和三个 −41.5，合计 −0.1，还是认得回来
+ {const r=PRE[4].find(r=>r.name=='10-20'),f=[114400,-4800,-4800,-4800],o=oldFit(settle(f,r).pt,r);eq([o.err,o.final],[undefined,f]);a(oldFit([35,10,-15,-30.1],r).err)}
  // 得分倒推点数：随机的终局，写成得分再认回来
  for(const n of[4,3])for(const r of PRE[n])for(let t=0;t<300;t++){const c=[...Array(n-1)].map(()=>Math.floor(Math.random()*600-100)*100),f=[...c,r.start*n-c.reduce((a,b)=>a+b,0)],s=settle(f,r),o=oldFit(s.pt,r);if(Math.max(...s.pt.map(Math.abs))<.1)continue;eq([o.err,o.final,s.pt.map(x=>x).sort((a,b)=>b-a)],[undefined,[...f].sort((a,b)=>b-a),o.final&&settle(o.final,r).pt])}}
 // 手动调整连场况一起改：打到一半才开始记

@@ -30,8 +30,8 @@ document.addEventListener('keydown',()=>fxEnd(true));
 function fxRi(g,i){
   const n=g.mode,q=(i-ROT(g)+n)%n,m=$('.mat')?.getBoundingClientRect(),to=$('.ry.p'+q+' .rb')?.getBoundingClientRect(),s=$('.seat.p'+q)?.getBoundingClientRect();if(!m||!to||to.bottom<0)return;
   const e=document.createElement('div'),c=r=>[r.left+r.width/2,r.top+r.height/2],[x,y]=c(to),[a0,b]=c(s),a=Math.max(68,Math.min(innerWidth-68,a0)),v=q==1||q==3||(n==3&&q==2);
-  e.className='fxr';e.style.cssText=`left:${x+scrollX}px;top:${y+scrollY}px;--x:${(a-x)*1.5}px;--y:${(b-y)*1.5}px;--a:${v?90:0}deg`;
-  e.innerHTML=`<i class="bn" style="width:${$('.rb').offsetWidth}px;height:${$('.rb').offsetHeight}px"></i><b style="left:${a-x}px;top:${b-y}px">立直</b>`;
+  e.className='fxr';e.style.cssText=`left:${x+scrollX}px;top:${y+scrollY}px;--x:${Math.max(24-x,Math.min(innerWidth-24-x,(a-x)*1.5))}px;--y:${(b-y)*1.5}px;--a:${v?90:0}deg`;
+  const bw=$('.rb').offsetWidth,bh=$('.rb').offsetHeight;e.innerHTML=`<i class="bn" style="width:${bw}px;height:${bh}px;margin:${-bh/2}px 0 0 ${-bw/2}px"></i><b style="left:${a-x}px;top:${b-y}px;transform-origin:${a<innerWidth*.35?0:a>innerWidth*.65?100:50}% 50%">立直</b>`;
   fxl.append(e);setTimeout(()=>e.remove(),1150)}
 
 /* 付点：点棒从付的人飞到收的人面前，和点数滚动同时走；赢来的供托从桌心出发 */

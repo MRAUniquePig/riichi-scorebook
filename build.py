@@ -11,6 +11,8 @@ tiles=r('tiles.css')+'\n'+r('web/fonts.css')+'\n' # 字体并进贴图，一起�
 h0=r('page.html').replace('@@CSS@@',lcss(J('css/*.css'))).replace('@@CORE@@',lean(r('core.js')+'\n').rstrip('\n')).replace('@@UI@@',lean(J('ui/*.js')+'\n').rstrip('\n'))+'\n';h=h0.replace('@@HEAD@@','<link rel="stylesheet" href="tiles.css">')
 os.makedirs('dist/t',exist_ok=True);open('dist/index.html','w').write(h)
 shutil.copy('server.mjs','dist/')
+# 变量里写了旧浏览器不认的单位，用到它的宽高会整个失效，前面写的退路也不管用（iOS 15 上例牌全不见，就是这样来的）
+m=re.search(r'--(?!cq:)[\w-]+:[^;{}]*\d(?:cqw|cqi|dvh|svh|lvh)\b[^;}]*',lcss(J('css/*.css')));assert not m,'变量里不能直接用新单位：'+m[0]
 i=h.index('</script>',h.index('<script id="core">'))+9
 open('dist/t/index.html','w').write(h[:i]+r('test/mock.html')+f'<script src="seed.js?{time.time()}"></script>'+h[i:])
 for f in('test/seed.js','test/sweep.html'):open('dist/t/'+f[5:],'w').write(r(f).replace('@@KAI@@',r('web/fonts.txt').strip()))

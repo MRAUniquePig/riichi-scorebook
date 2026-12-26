@@ -408,8 +408,8 @@ function oldRows(text,now,roster=[]){
   flush();oldYears(ds,now);for(const r of out)if(r.w){if(!r.err&&r.w.every(x=>x>=0)&&new Set(r.w).size==r.w.length){const o=r.w.map((_,j)=>j).sort((a,b)=>r.w[a]-r.w[b]);r.names=o.map(j=>r.names[j]);r.v=o.map(j=>r.v[j]);if(r.p)r.p=o.map(j=>r.p[j]);r.seat=true}delete r.w}
   return out;
 }
-// 加起来是 0 的，写的是得分（或者和起始点数的差）
-const oldZ=v=>Math.abs(v.reduce((a,b)=>a+b,0))<.05&&v.some(x=>x);
+// 加起来是 0 的，写的是得分（或者和起始点数的差）。几家同分平分马点时除不尽，各舍一点，合计会差 0.1
+const oldZ=v=>{const m=Math.max(...v.map(x=>v.filter(y=>y==x).length));return v.some(x=>x)&&Math.abs(v.reduce((a,b)=>a+b,0))<(m>1&&v.some(x=>x%1)?.05*m+.01:.05)};
 /* 这几个数按这套规则是什么：点数（完整的、以百点为单位的、以千点为单位的），比起始点数多了少了多少，或者带马点的得分。得分按规则倒推出点数，再算一遍要和写的一样。
    少几根立直棒算作供托，归一位。认不出就说差在哪 */
 function oldFit(v,r){
