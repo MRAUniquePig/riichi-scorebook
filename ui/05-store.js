@@ -56,7 +56,7 @@ async function openGuest(v){guest={k:v};try{await 0;const s=v.slice(2);if(s.leng
   catch{if(guest.k==v)guest={k:v,bad:true}}
   if(view().split('/')[0]==v)render()}
 // 两部手机都记了的同一场：坐的人和每人的终局点数全都一样，时间差不到半天（任务麻将只认一小时内）
-const twK=g=>g.mode+(g.task?'t':'')+g.seats.map((s,i)=>nm(s)+'\t'+g.final[i]).sort().join('\n'),dupOf=(g,ok)=>Array.isArray(g.final)?games.find(q=>q.status=='done'&&(!ok||ok.has(q.id))&&Math.abs(q.ts-g.ts)<(g.task?36e5:432e5)&&twK(q)==twK(g)):null,
+const twK=g=>g.mode+(g.task?'t':'')+g.seats.map((s,i)=>nm(s)+'\t'+g.final[i]).sort().join('\n'),dupOf=(g,ok)=>Array.isArray(g.final)?games.find(q=>q.status=='done'&&(!ok||ok.has(q.id))&&(Math.abs(q.ts-g.ts)<(g.task?36e5:432e5)||(q.nt||g.nt)&&dkey(q.ts)==dkey(g.ts))&&twK(q)==twK(g)):null,
   kept=g=>games.find(q=>q.id==g.id&&q.status=='done')||dupOf(g,new Set(games.map(q=>q.id).filter(i=>!guest?.gs?.some(x=>x.id==i))));
 const isGu=g=>!!guest?.gs?.includes(g),GG=id=>{const u=guest?.gs?.find(g=>g.id==id);return u&&view().startsWith('s-')?u:games.find(g=>g.id==id)||u}; // 正在看别人发来的，就先认链接里那一份
 // 贴进来的旧账多半只写了日期（nt）：不显示编出来的时刻，写是那天的第几场

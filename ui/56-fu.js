@@ -10,6 +10,7 @@ function fcSum(){const o=fcOpen(),a=fuSum({...fc,open:!!o});return o==null&&a.f!
 // 和选过的役对不上：平和、七对子的符是固定的，别的役有最少几符
 const fcBad=f=>{const w=fc.w,x=w?.yaku?.length&&fuFix(w),m=w?.yaku?.length?fuMin(w):0;return x?f!=x&&`选了${x==25?'七对子':'平和'}，固定 ${x}符`:f<m&&`选的役至少有 ${m}符，看看是不是漏了一组`};
 function fcDraw(){
+  if(fc.w&&(!lg()||!S.hand||curW()!==fc.w))return $('#dlg').close(); // 开着的时候，这一桌在别处被作废或者结算了
   const d=$('#dlg'),a=document.activeElement,at=d.contains(a)&&a.dataset.a=='fc'?a.dataset.v:'',{k,pr,wt,ts,w}=fc,lk=fcLock(),o=fcOpen(),N=k.reduce((x,y)=>x+y),R=fcSum(),bad=!R.ask&&fcBad(R.f),forced=lk==null&&fc.o!==true&&o===true;
   const cell=i=>{const n=k[i],no=!n&&(N>3||lk===false&&(i==4||i==5||i<2&&(ts||k[0]+k[1]>0)));return`<td><button data-a="fc" data-v="k,${i}" aria-pressed="${n>0}" ${no?'disabled':''} aria-label="${['碰','暗刻','明杠','暗杠'][i>>1]}，${i%2?'幺九和字牌':'2 到 8'}，每组 ${FUK[i]} 符，现在 ${n} 组">${n?`<small>${n} 组</small> +${n*FUK[i]}`:'+'+FUK[i]}</button></td>`};
   d.setAttribute('aria-label','数符');
@@ -23,7 +24,10 @@ function fcDraw(){
 const CA={
   // v 是 p：从“番符”页打开，自己选荣和还是自摸
   fco:v=>{const w=v?null:curW(),ts=w?S.hand.type=='tsumo':fc&&!fc.w?fc.ts:false;if(!v&&!w)return;
-    if(!fc||fc.w!==w||fc.ts!=ts)fc={k:Array(8).fill(0),pr:0,wt:0,o:null,w,ts};fcDraw();const d=$('#dlg');if(!d.open)d.showModal();hSync()},
+    if(!fc||fc.w!==w||fc.ts!=ts)fc={k:Array(8).fill(0),pr:0,wt:0,o:null,w,ts};
+    // 数完又标了立直：明杠、碰出来的刻子就不成立了，这几格清掉重数
+    if(fcLock()===false){const k=fc.k;k[4]=k[5]=0;if(k[0]+k[1]>(ts?0:1))k[0]=k[1]=0}
+    fcDraw();const d=$('#dlg');if(!d.open)d.showModal();hSync()},
   fc:v=>{const[a,x]=v.split(','),n=+x;if(a=='k'){const N=fc.k.reduce((p,q)=>p+q),i=n,one=fcLock()===false&&i<2;fc.k[i]=fc.k[i]&&(N>3||one)?0:fc.k[i]+1} // 满四组以后，再点就从零开始
     else if(a=='z')fc={...fc,k:Array(8).fill(0),pr:0,wt:0,o:null};else if(a=='pr'||a=='wt')fc[a]=fc[a]==n?0:n;else if(a=='o'){if(fcLock()==null)fc.o=!!n}else fc.ts=!!n;fcDraw()},
   fcg:()=>{const{w}=fc,f=fcSum().f,h=S.hand,ts=fc.ts;if(!h||curW()!==w)return $('#dlg').close();$('#dlg').close();w.fu=f;w.fs=w.fq=true;if(w.han&&w.han<5&&(!fuOk(w.han,f,ts)||tkBad(w,w.han,f)))w.han=0;if(!cmf(h).includes(f))h.mf=true;offY(w)}};
