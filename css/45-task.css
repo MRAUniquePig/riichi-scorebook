@@ -21,6 +21,6 @@
 /* 成绩单 */
 .tke .t.n i{font:400 .34em/1 var(--kai);margin:0 .3em;color:var(--md);letter-spacing:0;vertical-align:.18em;-webkit-text-stroke:var(--fat)}.tke .hero h2 a+a{margin-left:0}.tke .res b.pt1{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;text-align:end;-webkit-text-stroke:0}
 .ttl.ttl{font:600 19px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-stroke:0}
-.day .tkc .hw{width:23px;height:34px;margin-inline:auto;display:inline-grid;vertical-align:middle}.day tbody th b small{font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:3px;color:var(--dim);-webkit-text-stroke:0}
+.day td.tkc>.hw.hw{width:23px;height:34px;margin-inline:auto;display:inline-grid;vertical-align:middle}.day tbody th b small{font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:3px;color:var(--dim);-webkit-text-stroke:0}
 @media(max-width:345px){.tkr{gap:4px}.tkr button{font-size:12.5px;padding:4px 0}.tkb>a{min-width:80px;padding-inline:6px;font-size:14px}.pp{gap:2px}.pp i{width:8px;height:12px}}
 @media(min-width:1000px){.pp i{width:11px;height:16px}.tkb .th .n{font-size:52px}.tkb .th>span{font-size:16px}.tkb>a{min-width:120px;font-size:16px}.tc b{font-size:15.5px}.tc small{font-size:13.5px}.tkr button{font-size:15px}}

@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="18f78e9c47">
+<meta name="ver" content="17fe240141">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-18f78e9c47').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-17fe240141').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -443,7 +443,7 @@ header:has(.rv)+.sheet main{animation:e-in .4s calc(var(--hit) + var(--e,0ms)) b
 .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;background:linear-gradient(var(--b1),var(--b2));box-shadow:var(--bs);padding:8px 15px;cursor:pointer;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:2px solid var(--hot);outline-offset:2px}
 .bkr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--tint);border-radius:16px;padding:12px 14px 12px 18px;font-size:15px}.bkr span{flex:1 1 220px}
 .hs{display:grid;gap:12px}.hs li{font-size:15px}.hs b{display:block;font-weight:600}.gs{font-weight:600;color:#fff;margin-right:14px}.acts>.ln{align-self:center}.acts>span:has(>.ln){align-self:center}@media(max-width:559px){.acts>.ln{width:100%}.acts>.ln+button{margin-top:4px}}
-.km .tx{padding-inline:0;margin-top:2px;min-height:40px;color:var(--ks)}
+.km .tx{padding-inline:0;margin-top:2px;min-height:40px;color:inherit;text-decoration:underline;text-underline-offset:4px}
 .um{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px 10px}.um .f{margin:0!important}.um input{padding-inline:12px}
 details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:transform .18s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details>*+*{margin-top:12px}
 @media(max-width:389px){.end .hero p{font-size:12px}}.end .hero p span{min-width:0;overflow-wrap:anywhere}
@@ -474,7 +474,7 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .tkm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}.tkm b{display:block;font-size:24px;line-height:1.2;color:var(--ink)}.tkm .z b{color:var(--dim)}
 .tke .t.n i{font:400 .34em/1 var(--kai);margin:0 .3em;color:var(--md);letter-spacing:0;vertical-align:.18em;-webkit-text-stroke:var(--fat)}.tke .hero h2 a+a{margin-left:0}.tke .res b.pt1{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;text-align:end;-webkit-text-stroke:0}
 .ttl.ttl{font:600 19px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-stroke:0}
-.day .tkc .hw{width:23px;height:34px;margin-inline:auto;display:inline-grid;vertical-align:middle}.day tbody th b small{font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:3px;color:var(--dim);-webkit-text-stroke:0}
+.day td.tkc>.hw.hw{width:23px;height:34px;margin-inline:auto;display:inline-grid;vertical-align:middle}.day tbody th b small{font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;margin-left:3px;color:var(--dim);-webkit-text-stroke:0}
 @media(max-width:345px){.tkr{gap:4px}.tkr button{font-size:12.5px;padding:4px 0}.tkb>a{min-width:80px;padding-inline:6px;font-size:14px}.pp{gap:2px}.pp i{width:8px;height:12px}}
 @media(min-width:1000px){.pp i{width:11px;height:16px}.tkb .th .n{font-size:52px}.tkb .th>span{font-size:16px}.tkb>a{min-width:120px;font-size:16px}.tc b{font-size:15.5px}.tc small{font-size:13.5px}.tkr button{font-size:15px}}
 .xh{--w:min(25px,358px/var(--u),(100cqw - var(--g)*1px)/var(--u));display:flex;align-items:flex-end;gap:6px}.xh>span{display:flex;gap:1px;align-items:flex-end}
