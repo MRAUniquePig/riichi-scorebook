@@ -78,6 +78,15 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
  .con{--z:30px;margin:3px}.con strong{font-size:39px;line-height:1.1}.con em{font-size:16px}.ps{font-size:15px;gap:14px;line-height:22px}.ps .n{font-size:20px}.pk{height:32px;gap:2.5px}.bn,.pk .bn,.pk i:not(.bn){width:56px;height:6px}
  .ry .rb{height:17px;border-radius:4px;top:calc(100% + 10px)}.mat:not(.n3) .ry.p2 .rb{bottom:calc(100% + 10px)}.tag.rch{font-size:16px;line-height:26px;padding:0 9px 0 10px}
 }
+/* 大屏幕、投到电视上：牌桌跟着窗口高度放大，隔着桌子也看得清，四个大键仍留在第一屏 */
+@media(min-width:1600px) and (min-height:860px){
+ .is-live{--u:clamp(1px,min(calc((100vh - 158px)/680),calc(100vw/1250)),1.8px)}
+ .is-live .in{max-width:calc(1180*var(--u))}.is-live .live{grid-template-columns:minmax(0,8fr) minmax(420px,5fr)}
+ .is-live .mat{--c:calc(192*var(--u));--r:calc(188*var(--u));--t:calc(160*var(--u));margin-bottom:calc(30*var(--u))}.is-live .mat.n3{--t:calc(44*var(--u))}header .mat .seat{min-height:calc(120*var(--u));--w:calc(28*var(--u))}header .mat .seat.p0,header .mat:not(.n3) .seat.p2{width:calc(264*var(--u))}header .mat .seat.p0{--w:calc(34*var(--u))}
+ .seat .nm{font-size:calc(19.5*var(--u))}.zh{font-size:calc(15*var(--u));line-height:calc(23*var(--u))}.seat:is(.p1,.p3) .pt,.n3 .p2 .pt,.mat:not(.n3) .seat.p2 .pt{font-size:calc(51*var(--u))}.seat.p0 .nm{font-size:calc(23*var(--u))}.seat.p0 .pt{font-size:calc(72*var(--u))}.seat .pt.df.df,.seat:is(.p1,.p3) .pt.df.df,.n3 .seat.p2 .pt.df.df{font-size:calc(50*var(--u))}.seat .sub{font-size:calc(15.5*var(--u));line-height:calc(22.5*var(--u))}.seat .sub .n{font-size:calc(18.5*var(--u))}.seat .sub .d.n,.fly{font-size:calc(21*var(--u))}
+ .con{--z:calc(30*var(--u))}.con strong{font-size:calc(39*var(--u))}.con em{font-size:calc(16*var(--u))}.ps{font-size:calc(15*var(--u));gap:calc(14*var(--u));line-height:calc(22*var(--u))}.ps .n{font-size:calc(20*var(--u))}.pk{height:calc(32*var(--u))}.pk .bn,.pk i:not(.bn){width:calc(56*var(--u));height:calc(6*var(--u))}
+ .ry .rb{height:calc(17*var(--u))}.tag.rch{font-size:calc(16*var(--u));line-height:calc(26*var(--u))}.is-live .keys .key{min-height:calc(92*var(--u));font-size:calc(34*var(--u))}.is-live .key small{font-size:calc(13.5*var(--u))}
+}
 /* 平板横放：左右两家的位置窄，字和牌都收一点，名字不能被庄字压住 */
 @media(min-width:1000px) and (max-width:1100px){header .seat:is(.p1,.p3){--w:23px;padding:6px 4px}.seat.p1{margin:0 2px 0 20px}.seat.p3,.n3 .seat.p2{margin:0 20px 0 2px}.seat:is(.p1,.p3) .nm,.n3 .seat.p2 .nm{font-size:16px;gap:6px}.seat:is(.p1,.p3) .zh,.n3 .seat.p2 .zh{font-size:13px;line-height:20px;padding:0 4px}.seat:is(.p1,.p3) .pt,.n3 .p2 .pt{font-size:35px}.seat:is(.p1,.p3) .sub{font-size:14px}.seat:is(.p1,.p3) .sub .n{font-size:16px}.ry .rb{height:12px}}
 /* 矮一点的电脑屏幕：四个大键要留在第一屏 */
