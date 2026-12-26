@@ -236,18 +236,19 @@ function gameIO(b,io,names,g){
     else if(q.type=='chombo'){q.p=io.p(r?.p,2);const l=opt(r?.ri0,v=>list(v,2));if(l)q.ri0=l}
     else{q.d=[...Array(n)].map((_,i)=>hun(r?.d[i]));const t=opt(r?.to,v=>({k:u(v?.k),honba:u(v?.honba),sticks:u(v?.sticks)}));if(t)q.to=t}
     return q});
-  // 最后可能还有两个标记：不知道座位、不知道时刻（贴进来的旧账）。没有就什么都不写，以前的链接也没有
-  const e=io.end((g?.ns?1:0)|(g?.nt?2:0));if(e&1)o.ns=true;if(e&2)o.nt=true;
+  // 最后可能还有三个标记：不知道座位、不知道时刻（贴进来的旧账）、有点出来的牌。没有就什么都不写，以前的链接也没有
+  const Q=g?.rounds.flatMap(r=>r.w||[])||[],e=io.end((g?.ns?1:0)|(g?.nt?2:0)|(Q.some(w=>w.tl)?4:0));if(e&1)o.ns=true;if(e&2)o.nt=true;
+  if(e&4)o.rounds.flatMap(r=>r.w||[]).forEach((x,i)=>{if(!B(Q[i]?.tl))return;const q=g?tlP(Q[i].tl):null;if(g&&!q)throw 0;const m=[...Array(io.p(q?.m.length,3))].map((_,j)=>({k:'skga'[io.p('skga'.indexOf(q?.m[j].k),2)],t:io.p(q?.m[j].t,6)})),l=q&&[...q.h].sort((a,b)=>a-b),h=[...Array(Math.max(0,13-3*m.length))].map((_,j)=>io.p(l?.[j],6));x.tl=tlS({h,w:io.p(q?.w,6),m})});
   return{p:P,g:o}}
 function gameOut(s){
   const a=[...s].map(c=>A64.indexOf(c)),b=a.slice(2);if(a.includes(-1)||a.length<9||a[0]*64+a[1]!=sum12(b))throw Error('链接不完整');let i=0;
   const bit=()=>{if(i>=b.length*6)throw Error('链接不完整');const x=b[Math.floor(i/6)]>>(5-i%6)&1;i++;return x},p=(_,n)=>{let x=0;while(n--)x=x*2+bit();return x},u=()=>{let x=0,m=1,k;do{k=bit();x+=p(0,4)*m;m*=16}while(k&&m<2**60);return x};
-  const end=()=>b.length*6-i>2&&bit()?p(0,2):0,o=gameIO(b,{p,u,end});delete o.g.v;return o}
+  const end=()=>b.length*6-i>3&&bit()?p(0,3):0,o=gameIO(b,{p,u,end});delete o.g.v;return o}
 // 不在乎先后、空的和没有的算一样，用来核对写进去的和读出来的
 const tidy=x=>Array.isArray(x)?x.map(tidy):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,tidy(x[k])]).filter(([,v])=>v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))):x;
 function gameIn(names,g){
   try{const b=[],p=(v,n)=>{if(!(Number.isInteger(v)&&v>=0&&v<2**n))throw 0;for(let i=n-1;i>=0;i--)b.push(Math.floor(v/2**i)%2);return v},u=v=>{if(!(Number.isSafeInteger(v)&&v>=0))throw 0;let x=v;do{const q=x%16;x=Math.floor(x/16);p(x?1:0,1);p(q,4)}while(x);return v};
-    gameIO(b,{p,u,end:v=>v?(p(1,1),p(v,2)):0},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
+    gameIO(b,{p,u,end:v=>v?(p(1,1),p(v,3)):0},names,g);while(b.length%6)b.push(0);const a=[];for(let i=0;i<b.length;i+=6)a.push(parseInt(b.slice(i,i+6).join(''),2));
     const h=sum12(a),s=[h>>6,h&63,...a].map(x=>A64[x]).join(''),o=gameOut(s),{status,ri,...q}=g;
     return JSON.stringify(tidy(o))==JSON.stringify(tidy({p:names,g:{...q,seats:q.seats.map((_,i)=>i)}}))?s:null}catch{return null}}
 /* 二维码：字节模式、L 级纠错、版本 1–15（最长 520 字节，够放一场的链接）。返回 0/1 方阵，太长返回 null */
@@ -312,6 +313,16 @@ function handY({h,w,m=[],ts,rw=0,sw=0,ex=[],dora=0,n=4},rule){
       if(K.length==4)y.push('对对和');if(dark==3)y.push('三暗刻');if(G==3)y.push('三杠子');if(S.length&&isYao(p)&&K.every(isYao)&&S.every(x=>x%9==0||x%9==6))y.push(hz?'混全带幺九':'纯全带幺九');
       see(y,[],fu)}}
   return best||(form?{no:1}:null)}
+/* 点出来的那手牌存成一小段字：手里的|和的那张|吃碰杠，例如 234m445566p4588s|3s|kC s1s aE */
+const tlS=({h,w,m=[]})=>{const l=[...h].sort((a,b)=>a-b);return[l.map((t,i)=>t<27&&l[i+1]<27&&Math.floor(l[i+1]/9)==Math.floor(t/9)?TN[t][0]:TN[t]).join(''),TN[w],...(m.length?[m.map(x=>x.k+TN[x.t]).join(' ')]:[])].join('|')};
+// 读回来，张数或写法不对就是 null
+function tlP(s){if(typeof s!='string'||s.length>60)return null;const[a,b,c='']=s.split('|'),h=[],w=TN.indexOf(b);if(!/^([1-9]+[mps]|[ESWNPFC])*$/.test(a)||w<0)return null;
+  for(const q of a.match(/[1-9]+[mps]|[A-Z]/g)||[])q.length<2?h.push(TN.indexOf(q)):[...q.slice(0,-1)].forEach(d=>h.push(TN.indexOf(d+q.at(-1))));
+  const m=c.split(' ').filter(Boolean).map(x=>({k:x[0],t:TN.indexOf(x.slice(1))}));if(m.some(x=>!'skga'.includes(x.k)||x.t<0||x.k=='s'&&(x.t>26||x.t%9>6))||h.length+m.length*3!=13)return null;
+  const n=Array(34).fill(0);for(const t of[...h,w])n[t]++;for(const x of m)if(x.k=='s')for(const i of[0,1,2])n[x.t+i]++;else n[x.t]+=x.k=='k'?3:4;return n.some(x=>x>4)?null:{h,w,m}}
+// 牌和记下的役、番、符还对得上（记完又手动改过的就对不上了）
+const SITY=['立直','两立直','一发','岭上开花','抢杠','海底摸月','河底捞鱼','天和','地和'];
+function tlOk(w,o,rule){const q=tlP(w.tl);if(!q)return false;const r=handY({...o,...q,ex:(w.yaku||[]).filter(y=>SITY.includes(y)),dora:w.dora||0},rule);return!!r&&!r.no&&r.han==w.han&&(r.han>4||r.fu==w.fu)&&!!r.open==!!w.open&&[...r.yaku].sort()+''==[...w.yaku||[]].sort()+''}
 // 差一张和牌时，听哪些牌（自己已经用掉四张的不算）
 const waitH=o=>TN.map((_,t)=>t).filter(t=>!(o.n==3&&t>0&&t<8)&&handY({...o,w:t},{}));
 

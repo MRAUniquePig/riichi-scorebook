@@ -64,8 +64,8 @@ async function restore(t,said){let b;took=null;try{b=JSON.parse(t)}catch{}
       const d={name:n,ts:Number(p.ts)||Date.now(),...(p.off?{off:true}:{})};await W('players/'+p.id,d);map[p.id]=p.id;if(!players.some(q=>q.id==p.id))players.push({...d,id:p.id});a++}
     for(const g0 of b.games){const g=okId(g0?.id)&&fit(g0);if(!g){x++;continue}const d={...strip(g),seats:g.seats.map(s=>map[s]||s)},o=games.find(q=>q.id==g.id);
       // 点开链接存、这里那一份还没打完：换手机记的那一桌回来了，用记得多的
-      if(o?.status=='live'&&said&&LS&&(b.games.length<2||grown(o,d))){if(!grown(o,d))took={id:g.id,x:strip(o)};await W('games/'+g.id,d);put({...d,id:g.id});c++;continue}
-      if(o){if(eq(o)!=eq({...d,id:g.id}))y++;continue}
+      if(o?.status=='live'&&said&&LS&&(b.games.length<2||grown(o,d))){if(!grown(o,d))took={id:g.id,x:strip(o)};const e=fillTl(d,o);await W('games/'+g.id,e);put({...e,id:g.id});c++;continue}
+      if(o){if(eq(bare(o))!=eq(bare({...d,id:g.id})))y++;continue}
       // 对上过的不再对第二次。这里只录了结果、那边有逐局经过的，把经过补进来
       const q=dupOf(d,had);if(q){had.delete(q.id);if(!q.rounds?.length&&d.rounds?.length&&same(fit(q)?.rule,d.rule)&&q.len==d.len){const{id:_,ns,nt,...o}=q,m={...o,...(nt?{ts:d.ts}:{}),seats:d.seats,rounds:d.rounds,final:d.final};await W('games/'+q.id,m);put({...m,id:q.id})}z++;continue}
       // 同样几个人、前后不到二十分钟开的，多半也是同一场，只是有一局记得不一样：两份都留，请人看一眼
@@ -135,7 +135,8 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
   edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,fq,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w){const st=replay(cut(g,at)).st,n=g.mode;for(const w of r.w)if(w.tl&&!tlOk(w,{ts:r.type=='tsumo',rw:Math.floor(st.k/n)%4,sw:(w.p-st.k%n+n)%n,n},g.rule))delete w.tl}
+    if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,fq,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const fx=S.fx==g.id&&g.id,was=fx&&fin(g,replay(g)),sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     if(at==null)S.hand.sent=(g.rounds||[]).length; // 存上的那一刻就收起面板，不拿新场况再画一遍
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};

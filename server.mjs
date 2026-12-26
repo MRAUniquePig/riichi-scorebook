@@ -84,7 +84,7 @@ const at = (i, n) => Number.isInteger(i) && i >= 0 && i < n, set = (a, n) => a =
 const small = x => Number.isInteger(x) && x >= 0 && x < 200;
 const ruleOk = (r, n) => !!r && num(r.start) && r.start > 0 && num(r.ret) && Array.isArray(r.uma) && r.uma.length === n && r.uma.every(num) && str(r.name ?? '', 60) && str(r.tie ?? '', 20) && typeof (r.kiri ?? false) === 'boolean' && typeof (r.dbl ?? false) === 'boolean' && num(r.goal ?? 0);
 const taskOk = t => t == null || (Array.isArray(t) && t.length < 10 && new Set(t).size === t.length && t.every(y => str(y, 19)));
-const winOk = (w, r, n) => !!w && at(w.p, n) && (r.type !== 'ron' || w.p !== r.loser) && small(w.han) && w.han > 0 && small(w.fu ?? 0) && small(w.dora ?? 0) && (w.yaku == null || (Array.isArray(w.yaku) && w.yaku.length <= 40 && w.yaku.every(y => str(y, 19)))) && (w.pao == null || (at(w.pao, n) && w.pao !== w.p)) && taskOk(w.tk);
+const winOk = (w, r, n) => !!w && at(w.p, n) && (r.type !== 'ron' || w.p !== r.loser) && small(w.han) && w.han > 0 && small(w.fu ?? 0) && small(w.dora ?? 0) && (w.yaku == null || (Array.isArray(w.yaku) && w.yaku.length <= 40 && w.yaku.every(y => str(y, 19)))) && (w.pao == null || (at(w.pao, n) && w.pao !== w.p)) && str(w.tl ?? '', 60) && taskOk(w.tk);
 const toOk = (t, n) => t == null || (typeof t === 'object' && at(t.k, 4 * n) && at(t.honba, 100) && at(t.sticks, 100));
 const roundOk = (r, n) => !!r && typeof r === 'object' && set(r.riichi, n) && set(r.tenpai, n) && set(r.nagashi, n) && set(r.ri0, n) && str(r.note ?? '', 400) && str(r.why ?? '', 19) && (
   r.type === 'abort' || r.type === 'draw' || (r.type === 'chombo' && at(r.p, n)) || (r.type === 'adj' && Array.isArray(r.d) && r.d.length === n && r.d.every(num) && toOk(r.to, n))

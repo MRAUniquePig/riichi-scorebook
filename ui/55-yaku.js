@@ -53,7 +53,7 @@ const EXH={
 const SIG={断幺九:'5p',场风:'E',自风:'S',白:'P',发:'F',中:'C',混老头:'9s',小三元:'F',混一色:'N',国士无双:'1s',大三元:'C',小四喜:'N',大四喜:'E',字一色:'P',绿一色:'F',清老头:'1m',九莲宝灯:'9m',国士无双十三面:'9p',四暗刻单骑:'9s',纯正九莲宝灯:'9s'},sig1=n=>T(SIG[n]||EXH[n][2]);
 // 把写法拆成 [牌, 是否横放]
 const xTiles=t=>{const o=[];let b=[];for(const c of t.replace('_',''))if(/\d/.test(c))b.push([c,0]);else if(c=='*')(b.length?b:o).at(-1)[1]=1;else if(/[mps]/.test(c)){o.push(...b.map(x=>[x[0]+c,x[1]]));b=[]}else o.push([c,0]);return o};
-const xT=([c,s])=>s?`<span class="tl sd"><i class="t${c}"></i></span>`:T(c);
+const xT=([c,s])=>s?`<span class="tl sd"><i class="t${c}"></i></span>`:c=='#'?BK:T(c);
 // 一副例牌：手牌、和牌张、副露三段。--u 是总宽相当于几张牌
 function xHand(n){const[h,m,w,cap]=EXH[n],M=m.split(' ').filter(Boolean),u=xTiles(h).length+1+M.reduce((a,x)=>a+xTiles(x).reduce((b,t)=>b+(t[1]?1.34:1),0),0);
   return`<div class="xh ${cap=='荣和'?'':'cp'}" style="--u:${u.toFixed(2)};--g:${Math.ceil(u)+8+M.length*6}" role="img" aria-label="${n}的例牌"><span>${xTiles(h).map(xT).join('')}</span><span class="w">${T(w)}${cap=='荣和'?'':`<em>${cap}</em>`}</span>${M.map(x=>`<span>${x[0]=='_'?BK+xTiles(x).slice(2).map(xT).join('')+BK:xTiles(x).map(xT).join('')}</span>`).join('')}</div>`}

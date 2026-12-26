@@ -44,6 +44,10 @@ const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s)
 const flow=async(u,T)=>{const r=new Blob([u]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value:v}=await r.read();if(done)return new Uint8Array(await new Blob(a).arrayBuffer());if((n+=v.length)>3e5){r.cancel().catch(()=>{});throw 0}a.push(v)}};
 // 一场是 #s-c…；一晚几场是 #s-d…，每场一段，中间用点隔开。没打完、交给别的手机接着记的是 #s-e…，见 57-pass.js
 const url0=()=>location.origin+location.pathname,link1=(...l)=>{const s=l.map(g=>gameIn(g.seats.map(nm),g));return s.every(Boolean)&&url0()+(l.length>1?'#s-d':'#s-c')+s.join('.')};
+// 去掉记下的牌：比较两份时不算不一样（对方可能是旧版本，没有这一项），二维码装不下时也先舍掉它
+const bare=g=>({...g,rounds:(g.rounds||[]).map(r=>Array.isArray(r.w)?{...r,w:r.w.map(({tl,...w})=>w)}:r)});
+// 换成对方那一份时，前面几局这里记过牌、那边没有的，补回去
+const fillTl=(d,o)=>({...d,rounds:(d.rounds||[]).map((r,i)=>{const q=o.rounds?.[i],s=x=>JSON.stringify(tidy(bare({rounds:[x]})));return Array.isArray(r.w)&&q?.w&&s(r)==s(q)?{...r,w:r.w.map((w,j)=>!w.tl&&q.w[j].tl?{...w,tl:q.w[j].tl}:w)}:r})});
 async function pack(...l){return link1(...l)||packJ(l)}
 async function packJ(l){const o=l.map(g=>({p:g.seats.map(nm),g:{...g,seats:g.seats.map((_,i)=>i)}})),u=new TextEncoder().encode(JSON.stringify({v:1,...(l.length>1?{l:o}:o[0])}));let z;try{z='z'+b64(await flow(u,CompressionStream))}catch{z='j'+b64(u)}return url0()+'#s-'+z}
 const strip2=({status,ri,...g})=>g,okId=x=>typeof x=='string'&&/^[\w-]{1,64}$/.test(x);

@@ -11,12 +11,16 @@ function bpAdd(t,k=bp.md){const c=bpC(),N=bpN();if(k=='h')return N<14&&c[t]<4?{h
   const h=[...bp.h],mv=N+3>14;if(k=='s'){for(const x of need){if(mv||c[x]>3){const i=h.lastIndexOf(x);if(i<0)return null;h.splice(i,1)}}}
   else{const q=bp.h.filter(x=>x==t).length;if(mv||c[t]+need.length>4){if(!q||c[t]>q||mv&&q<3)return null;for(let i=0;i<Math.min(q,need.length);i++)h.splice(h.lastIndexOf(t),1)}}
   return h.length+bp.m.length*3+3>14?null:{h,m:[...bp.m,{k,t}]}}
+// 一组吃碰杠：横放的那张画在左边或中间，暗杠扣两张
+const mldL=({k,t})=>{const c=TN[t];return k=='a'?[['#',0],[c,0],[c,0],['#',0]]:k=='s'?[1,0,0].map((s,j)=>[TN[t+j],s]):k=='k'?[[c,0],[c,1],[c,0]]:[[c,0],[c,1],[c,0],[c,0]]},mldT=m=>mldL(m).map(xT).join('');
+// 记下的那手牌摆成一排：手里的、和的那张、吃碰杠
+function tlV(s,x=''){const q=tlP(s);if(!q)return'';const u=q.h.length+1+q.m.reduce((a,m)=>a+(m.k=='a'?4:m.k=='g'?4.34:3.34),0),l=[...q.h].sort((a,b)=>a-b);return`<div class="xh tlv ${x}" style="--u:${u.toFixed(2)};--g:${Math.ceil(u)+8+q.m.length*6}" role="img" aria-label="手牌 ${l.map(tN).join('')}，和${tN(q.w)}${q.m.map(m=>`，${{s:'吃',k:'碰',g:'明杠',a:'暗杠'}[m.k]}${tN(m.t)}`).join('')}">${q.h.length?`<span>${l.map(t=>T(TN[t])).join('')}</span>`:''}<span>${T(TN[q.w])}</span>${q.m.map(m=>`<span>${mldT(m)}</span>`).join('')}</div>`}
 const bpT=(t,v,l,x='')=>`<button data-a="bp" data-v="${v}" aria-label="${l}" ${x}>${T(TN[t])}</button>`;
 function bpDraw(){
   if(bp.w&&(!lg()||!S.hand||curW()!==bp.w))return $('#dlg').close(); // 开着的时候，这一桌在别处被作废或者结算了
   const d=$('#dlg'),a=document.activeElement,at=d.contains(a)&&a.dataset.a=='bp'?a.dataset.v:'',{w,ts,h,m,n,md,ex}=bp,N=bpN(),full=N==14,last=h.length-1,rl=w?lg().rule:rule(n),ri=bpR(),open=m.some(x=>x.k!='a');
   const wait=N==13?waitH(bpO()):[],r=bp.r=full?handY({...bpO(),h:h.slice(0,-1),w:h[last]},rl):null,ok=r&&!r.no,so=h.map((_,i)=>i).filter(i=>!full||i<last).sort((i,j)=>h[i]-h[j]);
-  const meld=({k,t},i)=>{const c=TN[t],l=k=='s'?[1,0,0].map((s,j)=>[TN[t+j],s]):k=='k'?[[c,0],[c,1],[c,0]]:[[c,0],[c,1],[c,0],[c,0]];return`<button data-a="bp" data-v="m,${i}" aria-label="${{s:'吃',k:'碰',g:'明杠',a:'暗杠'}[k]}${tN(t)}，点一下拿掉"><span class="xh s">${k=='a'?BK+T(c)+T(c)+BK:l.map(xT).join('')}</span></button>`};
+  const meld=({k,t},i)=>`<button data-a="bp" data-v="m,${i}" aria-label="${{s:'吃',k:'碰',g:'明杠',a:'暗杠'}[k]}${tN(t)}，点一下拿掉"><span class="xh s">${mldT({k,t})}</span></button>`;
   const kan=m.some(x=>x.k=='g'||x.k=='a'),xs=[...(open?[]:ri?['两立直','一发']:['立直','两立直','一发']),...(ts?[...(kan||n==3?['岭上开花']:[]),'海底摸月',...(m.length||ri?[]:[bp.sw?'地和':'天和'])]:['抢杠','河底捞鱼'])],rz=ri||ex.some(x=>/立直/.test(x));
   const say=ok?'':full?r?`凑成了，但是没有役，不能和。${open||rz?'':'立直了的话，点上面的“立直”。'}`:'这样凑不成四组加一对。看看是不是点错了一张，或者漏标了杠':N==13?wait.length?`听${wait.map(tN).join('、')}。再点和的那张`:'这 13 张还没听牌，看看是不是点错了一张':N?`还差 ${14-N} 张，最后点和的那张`:'把和的那手牌点出来，最后点和的那张';
   d.setAttribute('aria-label','按牌算番');
@@ -31,7 +35,7 @@ function bpDraw(){
   if(at)(d.querySelector(`[data-v="${at}"]:not(:disabled)`)||d.querySelector('.bpk button:not(:disabled)'))?.focus()}
 const BA={
   bpo:v=>{const w=v?null:curW(),g=w&&lg();if(!v&&!w)return;const n=g?g.mode:mode(),st=g&&replay(cut(g,S.hand.at)).st,D=st?st.k%n:0,ts=w?S.hand.type=='tsumo':!!bp&&!bp.w&&bp.ts;
-    if(!bp||bp.w!==w||bp.ts!=ts||bp.n!=n)bp={w,ts,n,h:[],m:[],md:'h',ex:[],dora:w?.dora||0,rw:0,sw:0};if(g){bp.D=D;bp.rw=Math.floor(st.k/n)%4;bp.sw=(w.p-D+n)%n}if(bpR()){bp.m=bp.m.filter(x=>x.k=='a');bp.ex=bp.ex.filter(x=>x!='立直')}
+    if(!bp||bp.w!==w||bp.ts!=ts||bp.n!=n){const q=w?.tl&&tlP(w.tl);bp={w,ts,n,h:q?[...q.h,q.w]:[],m:q?q.m:[],md:'h',ex:q?(w.yaku||[]).filter(y=>SITY.includes(y)):[],dora:w?.dora||0,rw:0,sw:0}}if(g){bp.D=D;bp.rw=Math.floor(st.k/n)%4;bp.sw=(w.p-D+n)%n}if(bpR()){bp.m=bp.m.filter(x=>x.k=='a');bp.ex=bp.ex.filter(x=>x!='立直')}
     bpDraw();const d=$('#dlg');if(!d.open)d.showModal();hSync()},
   bp:v=>{const[a,x]=v.split(','),{h}=bp,full=bpN()==14;if(a=='a'){const q=bpAdd(+x);if(!q)return;Object.assign(bp,q);bp.md='h';if(bp.m.some(y=>y.k!='a'))bp.ex=bp.ex.filter(y=>!/立直|一发|^[天地]和$/.test(y));if(bp.m.length)bp.ex=bp.ex.filter(y=>!/^[天地]和$/.test(y))}
     else if(a=='r')bp.h=full?[...h.filter((_,i)=>i!=x),h[x]]:h.filter((_,i)=>i!=x);
@@ -40,5 +44,5 @@ const BA={
     else if(a=='k')bp.md=x;else if(a=='z'){bp.h=[];bp.m=[];bp.ex=[];bp.dora=0;bp.md='h'}else if(a=='d')bp.dora=Math.max(0,Math.min(20,bp.dora+ +x));
     else if(a=='x'){const ym=/^[天地]和$/;bp.ex=bp.ex.includes(x)?bp.ex.filter(y=>y!=x):[...bp.ex.filter(y=>!clash(x,y,bp.n)&&!ym.test(x)&&!ym.test(y)),x];if(!bpR()&&!bp.ex.some(y=>/立直/.test(y)))bp.ex=bp.ex.filter(y=>y!='一发')}
     else if(a=='ts'){bp.ts=!!+x;bp.ex=bp.ex.filter(y=>/立直|一发/.test(y))}else bp[a]=(bp[a]+1)%(a=='sw'?bp.n:4);bpDraw()},
-  bpg:()=>{const{w,r}=bp;if(!S.hand||curW()!==w||!r||r.no)return $('#dlg').close();if(r.yaku.some(y=>/立直/.test(y))&&!S.ri.includes(w.p)){if(poor(w.p))return;mark(w.p,true)}$('#dlg').close();
-    Object.assign(w,{yaku:r.yaku,open:r.open,dora:r.dora,han:r.han,fu:r.fu,fs:true,fq:true});delete w.tk;S.hand.yk=S.hand.ym=false;if(w.han<5&&!cmf(S.hand).includes(w.fu))S.hand.mf=true}};
+  bpg:()=>{const{w,r,h}=bp;if(!S.hand||curW()!==w||!r||r.no)return $('#dlg').close();if(r.yaku.some(y=>/立直/.test(y))&&!S.ri.includes(w.p)){if(poor(w.p))return;mark(w.p,true)}$('#dlg').close();
+    Object.assign(w,{yaku:r.yaku,open:r.open,dora:r.dora,han:r.han,fu:r.fu,fs:true,fq:true,tl:tlS({h:h.slice(0,-1),w:h.at(-1),m:bp.m})});delete w.tk;S.hand.yk=S.hand.ym=false;if(w.han<5&&!cmf(S.hand).includes(w.fu))S.hand.mf=true}};
