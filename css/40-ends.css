@@ -97,3 +97,4 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .mgq{flex:1 1 100%;font-size:15px}
 /* 1024 宽的窗口再去掉滚动条：成绩表、大点数各收一点 */
 @media(min-width:1000px) and (max-width:1060px){.day thead th:first-child{width:112px}.end .hero .t{font-size:90px}}
+@media(max-width:345px){.lvc{gap:12px 10px}.lvc .con{--z:14.6px;width:90px;height:90px}.lvc .con strong{font-size:19px}.lvc .fi:has(em) strong{font-size:16px}.lvc li{gap:6px;--w:15px}.lvc li>span{gap:5px;min-width:0}.lvc li b{font-size:18px}}

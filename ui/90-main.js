@@ -46,7 +46,7 @@ async function invite(){
   let L=[],lan=true;try{({links:L,lan}=await(await fetch('api/links')).json())}catch{}
   if(!/^(localhost|127\.|\[::1\])/.test(location.host)){const u=location.origin+location.pathname;L=[u,...L.filter(x=>x!=u)]}
   const d=$('#dlg');d.setAttribute('aria-label','邀请朋友');
-  const show=i=>{const u=L[i],m=u&&qrCode(u),n=m&&m.length;d.innerHTML=`<h2>邀请朋友一起记</h2>${m?`<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="打开战绩本的二维码" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path fill="#1c2434" d="${m.map((r,y)=>r.map((c,x)=>c?`M${x} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`:''}${u?`<p>${lan?'让朋友连上同一个 Wi-Fi，':'让朋友'}用手机相机扫一下就能打开，不用注册，也不用装东西。</p>${L.length>1?`<label class="f">扫了打不开，换一个地址试试<select id="lk">${opts(L.map((x,j)=>[j,new URL(x).host]),i)}</select></label>`:''}<p class="lk">${esc(u)}</p>`:'<p>这台电脑没有连上网络，朋友暂时打不开。连上 Wi-Fi 后再试。</p>'}<p class="dim sm">拿到链接的人都能记分和修改，只发给一起打牌的朋友。</p><div class="row">${u?'<button class="go grow" id="cpl">复制链接</button>':''}<button data-a="dx" ${u?'':'class="grow"'}>关闭</button></div>`;
+  const show=i=>{const u=L[i],m=u&&qrCode(u);d.innerHTML=`<h2>邀请朋友一起记</h2>${m?qrS(m,'打开战绩本的二维码'):''}${u?`<p>${lan?'让朋友连上同一个 Wi-Fi，':'让朋友'}用手机相机扫一下就能打开，不用注册，也不用装东西。</p>${L.length>1?`<label class="f">扫了打不开，换一个地址试试<select id="lk">${opts(L.map((x,j)=>[j,new URL(x).host]),i)}</select></label>`:''}<p class="lk">${esc(u)}</p>`:'<p>这台电脑没有连上网络，朋友暂时打不开。连上 Wi-Fi 后再试。</p>'}<p class="dim sm">拿到链接的人都能记分和修改，只发给一起打牌的朋友。</p><div class="row">${u?'<button class="go grow" id="cpl">复制链接</button>':''}<button data-a="dx" ${u?'':'class="grow"'}>关闭</button></div>`;
     $('#cpl')?.addEventListener('click',async e=>{const b=e.target;b.textContent=await copy(u)?'已复制':'复制不了，请长按上面的链接'});$('#lk')?.addEventListener('change',e=>show(+e.target.value))};
   show(0);d.showModal();hSync()}
 // 导入：只补缺少的，不动已有的。认“下载备份”的文件，也认联机版 data 文件夹里的 scorebook.json
@@ -59,7 +59,10 @@ async function restore(t,said){let b;try{b=JSON.parse(t)}catch{}
     // 编号一样，或者名字一样，就是同一个人。备份里两个同名的人不能并成一个，不然会一个人坐两家
     for(const p of b.players){const n=nameIn(p?.name);if(!n||!okId(p.id))continue;const q=players.find(q=>q.id==p.id)||players.find(q=>q.name==n&&!ids.has(q.id)&&!got.has(q.id));if(q){map[p.id]=q.id;got.add(q.id);continue}
       const d={name:n,ts:Number(p.ts)||Date.now(),...(p.off?{off:true}:{})};await W('players/'+p.id,d);map[p.id]=p.id;if(!players.some(q=>q.id==p.id))players.push({...d,id:p.id});a++}
-    for(const g0 of b.games){const g=okId(g0?.id)&&fit(g0);if(!g){x++;continue}const d={...strip(g),seats:g.seats.map(s=>map[s]||s)},o=games.find(q=>q.id==g.id);if(o){if(eq(o)!=eq({...d,id:g.id}))y++;continue}
+    for(const g0 of b.games){const g=okId(g0?.id)&&fit(g0);if(!g){x++;continue}const d={...strip(g),seats:g.seats.map(s=>map[s]||s)},o=games.find(q=>q.id==g.id);
+      // 点开链接存、这里那一份还没打完：换手机记的那一桌回来了，用记得多的
+      if(o?.status=='live'&&said&&LS&&d.rounds.length>=(o.rounds||[]).length){await W('games/'+g.id,d);put({...d,id:g.id});c++;continue}
+      if(o){if(eq(o)!=eq({...d,id:g.id}))y++;continue}
       // 对上过的不再对第二次。这里只录了结果、那边有逐局经过的，把经过补进来
       const q=dupOf(d,had);if(q){had.delete(q.id);if(!q.rounds?.length&&d.rounds?.length&&same(fit(q)?.rule,d.rule)&&q.len==d.len){const{id:_,...o}=q,m={...o,seats:d.seats,rounds:d.rounds,final:d.final};await W('games/'+q.id,m);put({...m,id:q.id})}z++;continue}
       // 同样几个人、前后不到二十分钟开的，多半也是同一场，只是有一局记得不一样：两份都留，请人看一眼
@@ -79,7 +82,7 @@ const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fu
 // 换到役种页时滚到面板顶上，番数、副露、宝牌都看得到
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
 const names=x=>{const s=nz(x).replace(/[ \t]+/g,' ').trim(),a=s.split(/[、，,;；\n]+/).map(y=>y.trim()).filter(Boolean),b=s.split(' ');return[...new Set(a.length<2&&b.length>2&&b.filter(y=>/[\u3040-\u30ff\u3400-\u9fff]/.test(y)).length>1?b:a)]};
-const A={...dexA,...CA,...EA,...HA,...TA,...SA,...FA,...MA,
+const A={...dexA,...CA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
   sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0){setTimeout(()=>$('.winds')?.getBoundingClientRect().top<0&&scrollTo({top:0,behavior:noMove()?'auto':'smooth'}));return swapIn=v}const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
@@ -181,7 +184,7 @@ let own='';const twinOf=(a,f,ms=18e4)=>{const k=g=>g.mode+(g.task?'t':'')+[...g.
 function twin(){const a=lg();if(!a||a.rounds?.length||S.hand||S.form||own==a.id)return;const o=twinOf(a,g=>g.id<a.id||g.rounds?.length>0);if(!o)return;
   S.live=o.id;S.ri=[];syncRi();toast('有人同时开了这一桌，已合到同一场');if(mine==a.id){mine='';db.doc('games/'+a.id).delete().catch(()=>{})}}
 const rows=()=>done().flatMap(g=>{if(g.task){const q=tkR(g);return g.seats.map((p,i)=>({时间:day(g.ts)+' '+hm(g.ts),类型:'任务麻将',局数:'',座位:WIND[i],雀士:nm(p),点数:g.final[i],顺位:q.rank[i],得分:'',备注:g.note||''}))}const s=settle(g.final,g.rule);return s.order.map(i=>({时间:day(g.ts)+' '+hm(g.ts),类型:g.mode==4?'四麻':'三麻',局数:g.len=='east'?'东风':'半庄',座位:WIND[i],雀士:nm(g.seats[i]),点数:g.final[i],顺位:s.rank[i],得分:s.pt[i],备注:g.note||''}))});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','shotme','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump','fc','fco'].includes(a))render();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','shotme','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump','fc','fco','give'].includes(a))render();
   if(a=='addp'&&!S.nw&&[...Array(S.mode)].some((_,i)=>!S.seats[i]))$('#nw')?.focus()});
 document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.target.files?.[0];if(!f)return;if(f.size>5e7){e.target.value='';return toast('这个文件太大，不是战绩本的备份')}const t=await f.text().catch(()=>'');e.target.value='';await restore(t);render()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')e.preventDefault(),e.repeat||A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))isTouch()?$('#nw')?.blur():$('[data-a=start]')?.focus()}); // 坐满了就收起键盘，露出“开始记分”

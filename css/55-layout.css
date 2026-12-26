@@ -25,7 +25,7 @@ header{padding-top:var(--sat)}body::before{content:"";position:fixed;inset:0 0 a
 /* 对局中 */
 .last em,.ds em{white-space:nowrap}
 .is-live #band{padding-bottom:14px}.is-live header{padding-bottom:26px}
-.keys{padding-bottom:16px}.fin{justify-content:space-between}
+.keys{padding-bottom:16px}.fin{justify-content:space-between;gap:8px 2px}.fin .tx{padding-inline:7px}
 header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;--bs:none;border-radius:0;padding:4px 2px 0;border-top:1px solid var(--line);margin-bottom:-8px;color:var(--ink);font-size:15px}.pan>.mo:first-child{border:0;padding-top:0}.mo::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--dim);border-width:1.75px 1.75px 0 0;transform:rotate(45deg)}
 /* 逐局经过往下翻时，各家的名字留在顶上 */
 .hist>:first-child{position:sticky;top:var(--sat);z-index:2;background:var(--paper) 0 0/160px,var(--bg);padding-top:8px;margin-top:-8px;box-shadow:0 1px 0 var(--line)}
