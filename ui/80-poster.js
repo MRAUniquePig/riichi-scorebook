@@ -27,6 +27,8 @@ async function pen(H,serif){
     medal:(n,X,Y,d)=>{const C=[['#f8df92','#c78c1c','#523503'],['#f4f7fb','#98a7bf','#26324a'],['#f3c4a0','#b0683a','#3d1a04']][n-1],r=d/2,a=X+r,b=Y+r,disc=(q,f)=>{const g=x.createLinearGradient(a-r*.45*f,b-r*f,a+r*.45*f,b+r*f);g.addColorStop(0,C[0]);g.addColorStop(1,C[1]);x.fillStyle=g;x.beginPath();x.arc(a,b,r*q,0,7);x.fill()};x.save();
       if(C){x.shadowColor='#151b2599';x.shadowBlur=d*.16;x.shadowOffsetX=d*.03;x.shadowOffsetY=d*.08;disc(1,1);x.shadowColor='#0000';disc(.83,-1);disc(.78,1)}else{x.strokeStyle='#8fa1c2';x.lineWidth=d*.045;x.beginPath();x.arc(a,b,r*.93,0,7);x.stroke()}x.restore();
       const s=d*(n>9?.46:.6),w=p.wid(n,'n',s);p.t(n,a-w/2,b+s*.35,'n',s,{f:C?C[2]:PC.d})},
+    // 各顺位次数的横条
+    bar:(d,X,Y,w,h)=>{const n=d.reduce((a,b)=>a+b,0)||1,C=['#fff','#a9c2f0','#6c86b8','#ee6f4e'],l=d.map((v,i)=>[v,C[i==d.length-1?3:i]]).filter(q=>q[0]),W=w-(l.length-1)*4;x.save();x.beginPath();x.roundRect(X,Y,w,h,h/2);x.clip();let a=X;for(const[v,c]of l){x.fillStyle=c;x.fillRect(a,Y,W*v/n,h);a+=W*v/n+4}x.restore()},
     foot:(Y,s='')=>{p.line(Y);const w=p.t('日麻战绩本',PX,Y+58,'s',30,{f:PC.d});if(s)p.t(s,PW-PX,Y+56,'t',24,{f:PC.f,al:'r',mw:PW-2*PX-w-40});return Y+116},
     // 图上的二维码：朋友长按图片就能点进来看每一局。只有网址是公开的才放
     qr:(Y,...l)=>{const u=LS&&!DEMO&&/^https?:/.test(location.protocol)&&link1(...l),m=u&&qrCode(u);if(!m)return Y;const n=m.length,k=Math.max(4,Math.floor(268/(n+8))),W=(n+8)*k,X=PX;p.line(Y);Y+=34;x.fillStyle='#fffefa';x.beginPath();x.roundRect(X,Y,W,W,20);x.fill();x.fillStyle='#131d33';m.forEach((r,j)=>r.forEach((c,i)=>{if(c)x.fillRect(X+(i+4)*k,Y+(j+4)*k,k,k)}));
@@ -87,12 +89,29 @@ async function pDay(k,gs){
   if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${hm(G(B.back.g).ts)} 那场一度落后，还是拿下了一位`,'b']);
   if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${hm(G(B.lo.g).ts)} 那场的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${hm(G(B.hi.g).ts)} 那场的终局点数`,'b']);
   y=p.qr(p.facts(y,f),...gs);return out(p,p.foot(y),dn(k),'战绩-'+k)}
+/* 个人：名次章和总得分最大，往下是顺位、累计得分、几项比率、称号、最大和牌、常和的役 */
+async function pMe(id){
+  const gs=filt(),all=stats(gs),P=all.find(q=>q.id==id);if(!P)return;const mine=gs.filter(g=>g.seats.includes(id)),o=stylePool(all,id),b=styleX(gs,id).big,T=nick(P,all),yk=Object.entries(P.yk).sort((a,b)=>b[1]-a[1]),rk=1+all.filter(q=>q.pt>P.pt).length;
+  const s=span(),D=t=>dn(dkey(t)).split(' ')[0],a0=D(mine[0].ts),a1=D(mine.at(-1).ts),when=S.ft=='all'?a0==a1?a0:`${a0}到${a1}`:s.t,p=await pen(2300,'雀士战绩'+T.map(t=>t.t+(TZ[t.t]||'')).join('')+(b?hlx(b.w,b.g.rule):'')+(yk[0]?.[0]||'')),{x}=p;let y=112;
+  const dw=p.t('雀士战绩',PX,y,'s',44);p.t(`${mode()==4?'四麻':'三麻'}${S.fl?{south:'半庄',east:'东风'}[S.fl]:''}　${when}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
+  p.medal(rk,PX,y+66,230);const X=PX+280,mw=PW-X-PX,k=T[0]?p.wid(T[0].t,'s',40)+24:0,nw=p.t(nm(id),X,y+120,'b',70,{mw:mw-k});if(k)p.t(T[0].t,X+nw+24,y+118,'s',40,{f:PC.d});
+  p.t(sg(P.pt),X-6,y+274,'n',180,{mw,f:P.pt<0?PC.n:PC.w});p.t(`${P.n} 场，平均 ${av(P.rs,P.n,2)}位，${all.length} 人里第 ${rk}`,X,y+332,'t',31,{f:PC.d,mw});y+=384;
+  p.bar(P.r.slice(0,P.m),PX,y,PW-2*PX,24);{const w=(PW-2*PX)/P.m;P.r.slice(0,P.m).forEach((v,i)=>{const Z=PX+w*i;x.fillStyle=['#fff','#a9c2f0','#6c86b8','#ee6f4e'][i+1==P.m?3:i];x.beginPath();x.roundRect(Z,y+50,22,22,6);x.fill();p.t(`${i+1}位 ${v} 次`,Z+34,y+71,'t',28,{f:PC.d,mw:w-44})})}y+=112;
+  // 累计得分：三场以上才看得出走势
+  if(mine.length>2){p.line(y);let c=0;const v=[0,...mine.map(g=>c+=settle(g.final,g.rule).pt[g.seats.indexOf(id)])],lo=Math.min(...v),hi=Math.max(...v),T0=y+84,B=y+330,R=PW-PX-14,Xc=i=>PX+(R-PX)*i/(v.length-1),Yc=q=>B-(B-T0)*(q-lo)/((hi-lo)||1);p.t('累计得分',PX,y+50,'t',27,{f:PC.f});
+    x.lineJoin=x.lineCap='round';x.beginPath();v.forEach((q,i)=>x[i?'lineTo':'moveTo'](Xc(i),Yc(q)));x.lineTo(R,Yc(0));x.lineTo(PX,Yc(0));x.closePath();x.fillStyle='#a9c2f026';x.fill();
+    x.setLineDash([3,9]);x.strokeStyle='#ffffff52';x.lineWidth=2;x.beginPath();x.moveTo(PX,Yc(0));x.lineTo(R,Yc(0));x.stroke();x.setLineDash([]);x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();v.forEach((q,i)=>x[i?'lineTo':'moveTo'](Xc(i),Yc(q)));x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(R,Yc(v.at(-1)),12,0,7);x.fill();
+    const h=v.indexOf(hi);if(h&&h<v.length-1){const t='最高 '+sg(hi),w=p.wid(t,'t',26);p.t(t,Math.max(PX+136,Math.min(R-w,Xc(h)-w/2)),Yc(hi)-20,'t',26,{f:PC.d})}y+=372}
+  // 逐局记过的看攻守，只录结果的看点数
+  p.line(y);{const f=(n,a,b,c,d,w=p1)=>[n,b?w(a/b):'—',d?'同伴 '+w(c/d):''],K=P.hands?[f('和牌率',P.win,P.hands,o.win,o.hands),f('放铳率',P.deal,P.hands,o.deal,o.hands),f('立直率',P.ri,P.hands,o.ri,o.hands),f('平均打点',P.wp,P.win,o.wp,o.win,i0)]:[['场均得分',sg(P.pt/P.n),''],['被飞',P.bust+' 次',''],['最高点数',nf(P.hi),''],['最低点数',nf(P.lo),'']],w=(PW-2*PX)/4;K.forEach(([n,v,c],i)=>{const Z=PX+w*i;p.t(n,Z,y+50,'t',27,{f:PC.f});p.t(v,Z,y+116,'n',62,{mw:w-20});if(c)p.t(c,Z,y+156,'t',26,{f:PC.d,mw:w-16})});y+=P.hands?186:150}
+  const F=[];for(const t of T)F.push(['打法',t.t,Y=>{const c=TZ[t.t]||t.t[0],w=84,X=PW-PX-w,q=62,k=p.wid(c,'s',q);p.tile(-1,X,Y+22,w);p.t(c,X+(w-k)/2,Y+99,'s',q,{f:'#2b2e32'});return w},t.why]);if(b)F.push(['最大和牌',hlx(b.w,b.g.rule),nf(b.pts),`${D(b.g.ts)} ${b.k}，${b.t=='tsumo'?'自摸':nm(b.from)+' 放铳'}${b.w.yaku?.length?'，'+b.w.yaku.join('、'):''}`]);
+  if(yk[0])F.push(['最常和的役',yk[0][0],Y=>{const c=p.t('次',PW-PX,Y+108,'t',32,{al:'r',f:PC.d});return c+12+p.t(yk[0][1],PW-PX-c-12,Y+110,'n',72,{al:'r'})},yk.length>1?'其次是'+yk.slice(1,4).map(([n,c])=>`${n} ${c} 次`).join('、'):'']);
+  y=p.facts(y,F);return out(p,p.foot(y),nm(id),'战绩-'+nm(id).replace(/[\\/:*?"<>|]/g,'')+'-'+day(Date.now()))}
 /* 排行：rows 每项 {r 名次,t 名字,s 说明,v 数值,neg,d 各顺位次数} */
 async function poster(title,sub,rows,name){
   const p=await pen(520+rows.length*176+260,title),{x}=p,mx=Math.max(1,...rows.map(r=>r.d?.length||0));let y=134;p.t(title,PX,y,'s',76,{mw:PW-2*PX});p.t(sub,PX,y+58,'t',32,{f:PC.d,mw:PW-2*PX});y+=104;
-  const bar=(d,X,Y,w,h)=>{const n=d.reduce((a,b)=>a+b,0)||1,C=['#fff','#a9c2f0','#6c86b8','#ee6f4e'],l=d.map((v,i)=>[v,C[i==d.length-1?3:i]]).filter(q=>q[0]),W=w-(l.length-1)*4;x.save();x.beginPath();x.roundRect(X,Y,w,h,h/2);x.clip();let a=X;for(const[v,c]of l){x.fillStyle=c;x.fillRect(a,Y,W*v/n,h);a+=W*v/n+4}x.restore()};
   rows.forEach((r,i)=>{const top=!i,H=top?286:166,w=top?150:78,X=PX+(top?192:112),m=y+(top?118:70);if(i)p.line(y);p.medal(r.r,PX+(top?4:0),y+(top?58:45),w);
-    const vw=p.t(r.v,PW-PX,m+(top?26:12),'n',top?132:68,{al:'r',f:r.neg?PC.n:PC.w});p.t(r.t,X,m-(top?12:8),'b',top?64:42,{mw:PW-PX-X-vw-36});if(r.s)p.t(r.s,X,m+(top?36:30),'t',top?30:26,{f:PC.d,mw:PW-PX-X-vw-36});if(r.d)bar(r.d,X,m+(top?72:52),PW-PX-X,top?20:14);y+=H});
+    const vw=p.t(r.v,PW-PX,m+(top?26:12),'n',top?132:68,{al:'r',f:r.neg?PC.n:PC.w});p.t(r.t,X,m-(top?12:8),'b',top?64:42,{mw:PW-PX-X-vw-36});if(r.s)p.t(r.s,X,m+(top?36:30),'t',top?30:26,{f:PC.d,mw:PW-PX-X-vw-36});if(r.d)p.bar(r.d,X,m+(top?72:52),PW-PX-X,top?20:14);y+=H});
   if(rows[0]?.d){p.line(y);let X=PX;['#fff','#a9c2f0','#6c86b8','#ee6f4e'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
   return out(p,p.foot(y),title,name)}
 const pRank=()=>{const m=met(),l=board();if(!l.length)return;return poster('日麻排行',`${m[0]}，${mode()==4?'四麻':'三麻'}，${span().t}，${filt().length} 场${fewT(l)}`,l.map((p,i)=>({r:i+1,t:nm(p.id),s:`${p.n} 场，平均 ${av(p.rs,p.n,2)}位`,v:mv(p,m),neg:['pt','avg'].includes(S.sort)&&p.pt<0,d:p.r.slice(0,p.m)})),'排行-'+day(Date.now()))};
