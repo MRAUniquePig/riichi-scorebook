@@ -92,7 +92,7 @@ async function pDay(k,gs){
 /* 个人：名次章和总得分最大，往下是顺位、累计得分、几项比率、称号、最大和牌、常和的役 */
 async function pMe(id){
   const gs=filt(),all=stats(gs),P=all.find(q=>q.id==id);if(!P)return;const mine=gs.filter(g=>g.seats.includes(id)),o=stylePool(all,id),b=styleX(gs,id).big,T=nick(P,all),yk=Object.entries(P.yk).sort((a,b)=>b[1]-a[1]),rk=1+all.filter(q=>q.pt>P.pt).length;
-  const s=span(),D=t=>dn(dkey(t)).split(' ')[0],a0=D(mine[0].ts),a1=D(mine.at(-1).ts),when=S.ft=='all'?a0==a1?a0:`${a0}到${a1}`:s.t,p=await pen(2300,'雀士战绩'+T.map(t=>t.t+(TZ[t.t]||'')).join('')+(b?hlx(b.w,b.g.rule):'')+(yk[0]?.[0]||'')),{x}=p;let y=112;
+  const s=span(),D=t=>dn(dkey(t)).split(' ')[0],yr=t=>dkey(t).slice(0,4),z=mine.at(-1).ts,a0=D(mine[0].ts),a1=(yr(z)!=yr(mine[0].ts)&&!D(z).includes('年')?yr(z)+'年':'')+D(z),when=S.ft=='all'?a0==a1?a0:`${a0}到${a1}`:s.t,p=await pen(2300,'雀士战绩'+T.map(t=>t.t+(TZ[t.t]||'')).join('')+(b?hlx(b.w,b.g.rule):'')+(yk[0]?.[0]||'')),{x}=p;let y=112;
   const dw=p.t('雀士战绩',PX,y,'s',44);p.t(`${mode()==4?'四麻':'三麻'}${S.fl?{south:'半庄',east:'东风'}[S.fl]:''}　${when}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
   p.medal(rk,PX,y+66,230);const X=PX+280,mw=PW-X-PX,k=T[0]?p.wid(T[0].t,'s',40)+24:0,nw=p.t(nm(id),X,y+120,'b',70,{mw:mw-k});if(k)p.t(T[0].t,X+nw+24,y+118,'s',40,{f:PC.d});
   p.t(sg(P.pt),X-6,y+274,'n',180,{mw,f:P.pt<0?PC.n:PC.w});p.t(`${P.n} 场，平均 ${av(P.rs,P.n,2)}位，${all.length} 人里第 ${rk}`,X,y+332,'t',31,{f:PC.d,mw});y+=384;
@@ -100,7 +100,7 @@ async function pMe(id){
   // 累计得分：三场以上才看得出走势
   if(mine.length>2){p.line(y);let c=0;const v=[0,...mine.map(g=>c+=settle(g.final,g.rule).pt[g.seats.indexOf(id)])],lo=Math.min(...v),hi=Math.max(...v),T0=y+84,B=y+330,R=PW-PX-14,Xc=i=>PX+(R-PX)*i/(v.length-1),Yc=q=>B-(B-T0)*(q-lo)/((hi-lo)||1);p.t('累计得分',PX,y+50,'t',27,{f:PC.f});
     x.lineJoin=x.lineCap='round';x.beginPath();v.forEach((q,i)=>x[i?'lineTo':'moveTo'](Xc(i),Yc(q)));x.lineTo(R,Yc(0));x.lineTo(PX,Yc(0));x.closePath();x.fillStyle='#a9c2f026';x.fill();
-    x.setLineDash([3,9]);x.strokeStyle='#ffffff52';x.lineWidth=2;x.beginPath();x.moveTo(PX,Yc(0));x.lineTo(R,Yc(0));x.stroke();x.setLineDash([]);x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();v.forEach((q,i)=>x[i?'lineTo':'moveTo'](Xc(i),Yc(q)));x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(R,Yc(v.at(-1)),12,0,7);x.fill();
+    x.setLineDash([3,9]);x.strokeStyle='#ffffff52';x.lineWidth=2;x.beginPath();x.moveTo(PX,Yc(0));x.lineTo(R,Yc(0));x.stroke();x.setLineDash([]);x.strokeStyle='#fff';x.lineWidth=v.length>150?4:7;x.beginPath();v.forEach((q,i)=>x[i?'lineTo':'moveTo'](Xc(i),Yc(q)));x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(R,Yc(v.at(-1)),12,0,7);x.fill();
     const h=v.indexOf(hi);if(h&&h<v.length-1){const t='最高 '+sg(hi),w=p.wid(t,'t',26);p.t(t,Math.max(PX+136,Math.min(R-w,Xc(h)-w/2)),Yc(hi)-20,'t',26,{f:PC.d})}y+=372}
   // 逐局记过的看攻守，只录结果的看点数
   p.line(y);{const f=(n,a,b,c,d,w=p1)=>[n,b?w(a/b):'—',d?'同伴 '+w(c/d):''],K=P.hands?[f('和牌率',P.win,P.hands,o.win,o.hands),f('放铳率',P.deal,P.hands,o.deal,o.hands),f('立直率',P.ri,P.hands,o.ri,o.hands),f('平均打点',P.wp,P.win,o.wp,o.win,i0)]:[['场均得分',sg(P.pt/P.n),''],['被飞',P.bust+' 次',''],['最高点数',nf(P.hi),''],['最低点数',nf(P.lo),'']],w=(PW-2*PX)/4;K.forEach(([n,v,c],i)=>{const Z=PX+w*i;p.t(n,Z,y+50,'t',27,{f:PC.f});p.t(v,Z,y+116,'n',62,{mw:w-20});if(c)p.t(c,Z,y+156,'t',26,{f:PC.d,mw:w-16})});y+=P.hands?186:150}
