@@ -12,6 +12,7 @@ function render(){dirty=must=false;const v=view();if(v!=rv0){ry0=scrollY;rv0=v}c
   const f=document.activeElement,key=f&&f!=document.body?(f.id?'#'+CSS.escape(f.id):f.dataset.a?`[data-a="${f.dataset.a}"]`+(f.dataset.v==null?':not([data-v])':`[data-v="${CSS.escape(f.dataset.v)}"]`):''):'',ms=$('#met')?.scrollLeft;
   let b,m;try{[b,m]=v.startsWith('s-')?vGuest(v):v.startsWith('p-')?vPlayer(v.slice(2)):v.startsWith('g-')?(gd?vGame(gd):noGame(v.slice(2))):v=='rank'?vRank():/^yaku/.test(v)?vYaku(v):v=='log'?vLog():/^rules/.test(v)?vRules(v):S.form?vForm():g?vLive(g):vPlay()}
   catch(e){dOff=true;[b,m]=lost('这里打不开','战绩都还在，没有改动。先下载一份备份，再刷新试试','rules-b','去备份');setTimeout(()=>{throw e})}
+  document.body.classList.toggle('bare',!m&&!err); // Safari 不会随内容重算 :has(:empty)，由这里说
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;
   if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();
   // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
@@ -139,6 +140,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   sh:()=>navigator.share(SH).catch(()=>{}),shotgs:()=>pDay(dkey(guest.gs[0].ts),guest.gs.filter(g=>!g.task)),plog:v=>{S.fp=v;location.hash='log'},
   shotg:v=>GG(v).task?pTask(GG(v)):pGame(GG(v)),shotday:v=>pDay(v,done().filter(g=>!g.task&&dkey(g.ts)==v)),shotrank:()=>pRank(),
   dl:async()=>{try{await dls.save({filename:shot.n,data:shot.b})}catch(e){if(e?.code!='declined')toast('这里不能直接保存，请长按或右键图片')}},dx:()=>$('#dlg').close(),
+  svr:async()=>{if(rLeft&&await save('settings/main',{...conf,...rLeft},'规则已保存')){conf={...conf,...rLeft};rLeft=null}},
   saverule:async v=>{const n=+v,r=ruleIn(n),no=ruleBad(n,r);if(no)return toast(no);const c={...conf,['r'+n]:r};if(await save('settings/main',c,'规则已保存')){conf=c;delete S.rd[n]}},
   rn:v=>S.rn=v,rnsave:async v=>{const n=$('#rn').value.trim(),p=pl(v);if(!n)return toast('先写名字');const o=players.find(q=>q.id!=v&&q.name==n);if(o){const c=games.filter(g=>g.seats.includes(v)&&g.seats.includes(o.id)).length;if(c)return toast(`已经有 ${n} 了，他们同桌打过 ${c} 场，不是同一个人`);return S.mg={a:v,b:o.id}}if(await save('players/'+v,{...strip(p),name:n},'已改名')){players=players.map(q=>q.id==v?{...q,name:n}:q);S.rn=''}},
   off:async v=>{const p=pl(v),x={...p,off:!p.off};if(await save('players/'+v,strip(x)))players=players.map(q=>q.id==v?x:q)},
@@ -173,9 +175,11 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+t.datase
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else return S[k]=v,render();dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
+// 改了规则没点保存就走开：提一句，点一下就存上。没填对的不提
+let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){const r=ruleOf(S.rd[n]);if(!ruleBad(n,r)&&JSON.stringify(ruleOf(rule(n)))!=JSON.stringify(r))c['r'+n]=r}const k=Object.keys(c);if(!k.length)return;rLeft=c;setTimeout(()=>toast(`改过的${k.length>1?'':k[0]=='r4'?'四麻':'三麻'}规则还没有保存`,['svr','保存',''],12000))}
 // 从一场、一位雀士退回列表时，回到刚才看的地方
 const trl=[];if('scrollRestoration'in history)history.scrollRestoration='manual';
-let nvt;addEventListener('hashchange',e=>{const ov=e.oldURL?.split('#')[1]||'play',bk=trl.at(-1)?.v==view()&&/-/.test(ov)?trl.at(-1).y:0;if(rv0!=view()){ry0=scrollY;rv0=view()}trl.at(-1)?.v==view()?trl.pop():trl.push({v:ov,y:ry0});if(trl.length>30)trl.shift();S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp=S.mo='';S.two=null;if($('#dlg').open)$('#dlg').close();clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,bk)});
+let nvt;addEventListener('hashchange',e=>{const ov=e.oldURL?.split('#')[1]||'play',bk=trl.at(-1)?.v==view()&&/-/.test(ov)?trl.at(-1).y:0;if(rv0!=view()){ry0=scrollY;rv0=view()}trl.at(-1)?.v==view()?trl.pop():trl.push({v:ov,y:ry0});if(trl.length>30)trl.shift();S.del='';S.fix='';if(view()!='rules-p')S.mg=null;if(!/^rules/.test(view())){if(/^rules/.test(ov))ruleLeft();S.rd={};S.imp=''}if(!/^(log|g-)/.test(view()))S.fp=S.mo='';S.two=null;if($('#dlg').open)$('#dlg').close();clearTimeout(nvt);document.body.classList.add('nv');if(Date.now()-tAt>500&&!$('#toast button'))$('#toast').textContent='';nvt=setTimeout(()=>document.body.classList.remove('nv'),760);render();scrollTo(0,bk)});
 new ResizeObserver(()=>players&&games&&charts()).observe(app);
 document.addEventListener('visibilitychange',()=>{awake(document.body.classList.contains('is-live'));if(!document.hidden&&fly)soft()});
 addEventListener('claude:export',e=>{if(view()=='log'&&games)e.detail.setRows('#glist',rows())});

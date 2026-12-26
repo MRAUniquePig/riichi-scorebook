@@ -9,7 +9,7 @@ function ruleEg(n,r){const t=r.start*n,no=ruleBad(n,r);if(no)return`<p class="ne
   const k=t/(n==4?1e5:105e3),sc=(n==4?[48200,26900,17400]:[52300,33900]).map(x=>Math.round(x*k/100)*100);sc.push(t-sc.reduce((a,b)=>a+b,0));
   const s=settle(sc,r),oka=(r.ret-r.start)*n/1000,g=x=>sg(x,x%1?1:0),w=[4,3].map((h,i)=>nf(c100(base(h,i?60:30,r.kiri)*4)));
   return`<h3>举个例子</h3><table><tbody>${sc.map((x,i)=>`<tr><td>${T(i+1+'m')}</td><td class="n">${nf(x)}</td><td class="sm dim">${sg((x-r.ret)/1000)} <span>马点</span> ${g(r.uma[i])}${!i&&oka?` <span>头名</span> ${g(oka)}`:''}</td><td class="n ${cls(s.pt[i])}">${sg(s.pt[i])}</td></tr>`).join('')}</tbody></table>
-  <p class="sm dim">${oka?`头名 ${g(oka)}：每家交的 ${nf(r.ret-r.start)} 点归一位。`:'没有返点，一位不另外加分。'}子家 30符4番荣和 ${w[0]} 点，60符3番 ${w[1]} 点。<a class="ln" href="#yaku-pt">番符点数表</a></p>`}
+  <p class="sm dim">${oka?`头名 ${g(oka)}：每家交的 ${nf(r.ret-r.start)} 点归一位。`:'返点和起始点数一样，一位不另外加分。'}子家 30符4番荣和 ${w[0]} 点，60符3番 ${w[1]} 点。<a class="ln" href="#yaku-pt">番符点数表</a></p>`}
 document.addEventListener('input',e=>{const m=/^(pre|start|ret|goal|uma|tie|kiri|dbl|nofly|nocnt|noab)([34])(?:_\d)?$/.exec(e.target.id);if(m)setTimeout(()=>{const n=+m[2],r=ruleIn(n),el=$('#eg'+n);if(!el)return;el.innerHTML=ruleEg(n,r);if(m[1]!='pre')$('#pre'+n).value=preOf(n,r);
   S.rd[n]=ruleRaw(n)},0)}); // 没保存的先记着，页面刷新时不丢
 // 雀魂段位场的规则，逐条写给同桌的人看

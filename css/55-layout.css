@@ -52,7 +52,7 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
  .ntb{display:flex;flex-direction:column;justify-content:space-between}.lob:not(.duo) .winds{width:100%}.lob.duo .winds.mini{margin-inline:auto;width:100%;--w:78px}.lob.duo .cta{grid-template-columns:1.6fr 1fr 1fr;gap:12px;width:100%}.lob.duo .cta button{margin:0;min-height:58px}.duo .seg button{padding-inline:16px}
  .card>.spec{gap:18px 24px}.spec dd{font-size:19px}.chips{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
  /* 对局中：牌桌固定在左边，右边一列是面板和本场经过 */
- .is-live header{flex:1 0 auto;padding-bottom:32px}.is-live .sheet:has(main:empty){display:none}.is-live #band{padding-bottom:0}
+ .is-live header{flex:1 0 auto;padding-bottom:32px}.is-live #band{padding-bottom:0}
  .live{display:grid;grid-template-columns:minmax(0,7fr) minmax(420px,5fr);gap:36px;align-items:start}.tb{position:sticky;top:12px}.rt{display:grid;gap:20px;padding-top:10px;container:card/inline-size}.mb{padding-top:10px}
  .gm{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.gm>div{position:sticky;top:24px}.gm>div>:last-child{flex:none}
  .eg{padding:18px}main .card>.go{width:auto;min-width:200px}
