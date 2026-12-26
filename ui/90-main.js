@@ -137,7 +137,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const g=lg(),n=g?.rounds?.length;if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...(l.riichi||l.ri0||[])]}});
-    if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`)}},
+    if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`,['redo','恢复',''],8000)}},
   redo:async()=>{const g=lg(),q=g&&un(g);if(!q)return;hush=true;const x=await save('games/'+g.id,()=>{const c=lg();return!c||(c.rounds||[]).length!=q.n?null:{...strip(c),rounds:[...(c.rounds||[]),q.r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.filter(o=>o!=q));S.hand=null;syncRi()}},
   finish:()=>{const g=lg();if(g.task)return tkFin();const sc=endSc(g);S.form={kind:'finish',id:g.id,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:sc.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};scrollTo(0,0)},
   quick:()=>{const n=S.mode;S.form={kind:'new',mode:n,len:S.len,rule:rule(n),seats:[...Array(n)].map((_,i)=>S.seats[i]||''),sc:Array(n).fill(''),date:'',note:''};scrollTo(0,0)},

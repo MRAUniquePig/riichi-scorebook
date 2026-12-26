@@ -92,7 +92,7 @@ node test/sw.mjs
 | `ui/` | 各个页面，按文件名顺序拼接；`05-store.js` 管浏览器存储和分享链接 |
 | `css/` | 样式；主要的颜色在 `00-base.css` 开头 |
 | `web/` | 图标、离线脚本、演示数据 |
-| `art/bake.py` | 渲染全部贴图（牌、按键、桌框、机芯、点棒、台布），生成 `tiles.css`（需要 numpy、scipy、Pillow）。网页版拼页面时再拆成两份：`docs/tiles.css` 是一打开就要用的，`docs/more.css` 随后补上 |
+| `art/bake.py` | 渲染全部贴图（牌、按键、桌框、机芯、点棒、台布），生成 `tiles.css`（需要 numpy、scipy、Pillow）。网页版拼页面时再拆成三份：`docs/tiles.css` 是一打开就要用的，`docs/more.css`（书法字和名次用的牌）、`docs/rest.css`（其余）随后依次补上 |
 | `art/fonts.py` | 取回两种字体里用到的字，生成 `web/fonts.css`，拼页面时和贴图并在一起。标题要用新字时，先加进 `web/fonts.txt` 再跑（要联网） |
 | `art/render.py` | 上面用的小渲染器：一盏灯、几种材料 |
 | `server.mjs` | 联机版的服务端 |
