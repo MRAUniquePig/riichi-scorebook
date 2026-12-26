@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="72840ba05a">
+<meta name="ver" content="277e21f254">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -29,7 +29,7 @@
 (function(){var u='more.css?v=2d7ae23a29',n=0,K='riichi-scorebook/~mv',has=false;try{has=localStorage.getItem(K)=='2d7ae23a29'}catch(e){}
 var L='<link id="more" rel="stylesheet" href="'+u+'">';
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write(L);
-(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-72840ba05a').then(function(c){return c.put(u,k)}).catch(function(){})])})
+(function go(){fetch(u).then(function(r){if(!r.ok)throw 0;var k=r.clone();return Promise.all([r.text(),window.caches&&caches.open('riichi-scorebook-277e21f254').then(function(c){return c.put(u,k)}).catch(function(){})])})
 .then(function(a){var e=document.createElement('style');e.id='more';e.textContent=a[0];document.head.appendChild(e);dispatchEvent(new Event('more'));try{localStorage.setItem(K,'2d7ae23a29')}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -1219,9 +1219,9 @@ function fxWin(g,x,again){
   fxEnd();const e=document.createElement('div');e.className=`fxw l${lv} w-${{ron:'ron',tsumo:'tsumo'}[r.type]||(r.type=='chombo'?'cb':'draw')}`;e.style.cssText=`--vx:${V[0]};--vy:${V[1]};--T:${ms}ms`;
   e.innerHTML=`<i class="bg"></i><div class="pg ${pg2?'sw':''}">${h}</div>${pg2?`<i class="bg b2"></i><div class="pg pgb"><span class="wt">${wind(Math.floor(st.k/n)%4)}</span><strong>${kn(st,n)}</strong><p class="sb">${ext?`<em>${extN(g)}</em>`:last?'<em>最后一局</em>':''}庄家 ${N(st.k%n)}</p>${last?stand(g,st):''}</div>`:''}`;
   fxl.append(e);if(pg2)ms+=last?2600:1250;fxt=setTimeout(fxEnd,ms);return ms}
-const pv1=x=>{const s=nz(x).replace(/[,\s]/g,'');if(s===''||s==='-')return null;const v=Number(s);return Number.isFinite(v)?v:NaN},fFull=()=>S.form.sc.some(x=>typeof x!='number'&&Math.abs(pv1(x))>=2000),fHun=(x,full=fFull())=>typeof x=='number'||!full;
-function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.map(x=>{const q=pv1(x);return q===null?q:fHun(x,full)?Math.round(q*1e4)/100:q}),e=v.filter(x=>x===null).length,bad=v.map((x,i)=>x!==null&&(!Number.isInteger(x)||x%100)?i:-1).filter(i=>i>=0);
-  if(bad.length)return{msg:full?'有一格写了完整点数，这几格也要写完整':'点数要是 100 的整数倍',bad};
+const pv1=x=>{const s=nz(x).replace(/[,\s]/g,'');if(s===''||s==='-')return null;return/^[+-]?\d*\.?\d+$/.test(s)?Number(s):NaN},fFull=()=>S.form.sc.some(x=>typeof x!='number'&&Math.abs(pv1(x))>=2000),fHun=(x,full=fFull())=>typeof x=='number'||!full;
+function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.map(x=>{const q=pv1(x);return q===null?q:fHun(x,full)?Math.round(q*1e4)/100:q}),e=v.filter(x=>x===null).length,far=x=>Math.abs(x)>999900,bad=v.map((x,i)=>x!==null&&(!Number.isInteger(x)||x%100||far(x))?i:-1).filter(i=>i>=0);
+  if(bad.length)return{msg:v.some(far)?'有一格数字太大，看看是不是多打了几位':full?'有一格写了完整点数，这几格也要写完整':'点数要是 100 的整数倍',bad};
   const s=v.reduce((a,b)=>a+(b||0),0);
   if(e>1)return{msg:e==n?`填${n==4?'三':'两'}家就行，最后一家自动补齐`:`还有 ${e} 家，剩一家时自动补齐`};
   if(e==1){const i=v.indexOf(null),a=tot-s;v[i]=a;return{v,auto:i,odd:a<-20000||v.some(x=>x>tot)?`${nm(f.seats[i])||WIND[i]+'家'} 补出来是 ${nf(a)}，请核对前面填的`:''}}

@@ -1,8 +1,8 @@
 /* ---------- 点数表单 ---------- */
 // 输入以百点为单位（368 即 36,800）。只要有一格手写的数到了 2000，就当大家写的都是完整点数。程序预填的是数字类型，永远是百点
-const pv1=x=>{const s=nz(x).replace(/[,\s]/g,'');if(s===''||s==='-')return null;const v=Number(s);return Number.isFinite(v)?v:NaN},fFull=()=>S.form.sc.some(x=>typeof x!='number'&&Math.abs(pv1(x))>=2000),fHun=(x,full=fFull())=>typeof x=='number'||!full;
-function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.map(x=>{const q=pv1(x);return q===null?q:fHun(x,full)?Math.round(q*1e4)/100:q}),e=v.filter(x=>x===null).length,bad=v.map((x,i)=>x!==null&&(!Number.isInteger(x)||x%100)?i:-1).filter(i=>i>=0);
-  if(bad.length)return{msg:full?'有一格写了完整点数，这几格也要写完整':'点数要是 100 的整数倍',bad};
+const pv1=x=>{const s=nz(x).replace(/[,\s]/g,'');if(s===''||s==='-')return null;return/^[+-]?\d*\.?\d+$/.test(s)?Number(s):NaN},fFull=()=>S.form.sc.some(x=>typeof x!='number'&&Math.abs(pv1(x))>=2000),fHun=(x,full=fFull())=>typeof x=='number'||!full;
+function fVals(){const f=S.form,n=f.mode,tot=f.rule.start*n,full=fFull(),v=f.sc.map(x=>{const q=pv1(x);return q===null?q:fHun(x,full)?Math.round(q*1e4)/100:q}),e=v.filter(x=>x===null).length,far=x=>Math.abs(x)>999900,bad=v.map((x,i)=>x!==null&&(!Number.isInteger(x)||x%100||far(x))?i:-1).filter(i=>i>=0);
+  if(bad.length)return{msg:v.some(far)?'有一格数字太大，看看是不是多打了几位':full?'有一格写了完整点数，这几格也要写完整':'点数要是 100 的整数倍',bad};
   const s=v.reduce((a,b)=>a+(b||0),0);
   if(e>1)return{msg:e==n?`填${n==4?'三':'两'}家就行，最后一家自动补齐`:`还有 ${e} 家，剩一家时自动补齐`};
   if(e==1){const i=v.indexOf(null),a=tot-s;v[i]=a;return{v,auto:i,odd:a<-20000||v.some(x=>x>tot)?`${nm(f.seats[i])||WIND[i]+'家'} 补出来是 ${nf(a)}，请核对前面填的`:''}}
