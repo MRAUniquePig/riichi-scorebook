@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="fe44574479">
+<meta name="ver" content="20037862a6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-fe44574479').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-20037862a6').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -257,9 +257,10 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}.ptb button:disabled{opacity:1;color:#8a93a373;font-weight:400;pointer-events:none}
 header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 header .pan .foot .go.go{min-height:54px;padding:5px 8px 12px;line-height:22px;white-space:nowrap}header .pan .foot .go:disabled{padding-block:8px}.foot .go span{display:flex;justify-content:center;align-items:baseline;gap:12px}.foot .go b{font-weight:600}.foot .go .n{font-size:20px;line-height:1}.foot .go small{display:block;font-size:13px;line-height:15px;font-weight:400}@media(max-width:389px){.foot .go span{gap:8px;font-size:17px}.foot .go .n{font-size:18px}}
-.yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
+.yr{flex-wrap:nowrap}.yr button:not(.yb0){flex:none;white-space:nowrap;font-size:15px}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -6px}.ptb+.lim{margin-top:0}header .pan .lim button{border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;font-size:15px}.lim b{font:400 19px/1 var(--kai);-webkit-text-stroke:var(--fat)}.lim .n{color:var(--dim);font-size:15px}.lim [aria-pressed=true] .n{color:#fff}
 @media(hover:hover){header .pan :is(.ptb,.lim) button:hover:not([aria-pressed=true]){background:var(--tint)}}
+header .pan .ptb button.hl{background:var(--tint);color:var(--ink)}.ptb .fu.on .n{color:var(--pos)}
 header .pan .yb0{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;background:var(--tint)}.yb0 b{font-weight:600}.yb0 span{flex:none;color:var(--dim);font-size:14px}
 .g6{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr))}.g6 button{padding:4px 1px;white-space:nowrap;font-family:var(--num);font-size:17px;-webkit-text-stroke:0}
 .pan .yh{flex-wrap:nowrap;align-items:center}.dora{flex-wrap:nowrap;gap:6px;font-size:15px}.dora .n{font-size:24px;min-width:1.3em;text-align:center}.dora button{width:48px;padding:0;font-size:20px}
@@ -293,7 +294,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
  .ptb.ptb{grid-template-columns:36px repeat(4,minmax(0,1fr))}.ptb .fu{padding-left:2px;font-size:12px}.ptb .fu .n{font-size:15px}.ptb .fu small{font-size:11px;white-space:nowrap}header .pan .ptb button{font-size:16px}header .pan .ptb.nr button{white-space:normal;line-height:1.1}
  .lim b{font-size:15px}header .pan .lim .n{font-size:13px}
  .foot{gap:8px}.foot button:first-child{padding-inline:10px}header .pan .foot .go.go{white-space:normal;font-size:16px}.foot .go span{flex-wrap:wrap;gap:0 7px}.foot .go .n{font-size:17px}
- .g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pan .yh{flex-wrap:wrap}.yh :is(button,.aka){white-space:nowrap}.dora button{width:42px}.yr{flex-wrap:wrap}
+ .g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pan .yh{flex-wrap:wrap}.yh :is(button,.aka){white-space:nowrap}.dora button{width:42px}.yr{flex-wrap:wrap}header .pan .yr .yb0{flex:1 0 100%}.yr button{white-space:nowrap}
  .ri{gap:4px}.ri button{padding:4px 2px;font-size:13px}
 }
 .hw{display:inline-grid;place-items:center;flex:none;width:21px;height:32px;padding-bottom:4px;border-radius:3px;background-size:100% 100%;box-shadow:0 0 0 .5px #1a212c26,0 1px 2px #1a212c40;font:400 16px/1 var(--kai);color:#2b2e32;-webkit-text-stroke:var(--fat)}.hw.r{color:#c3272f}.hw.t{color:#0b6b3a}.hw.d{color:#1d2f86}
@@ -508,6 +509,14 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .qj{display:flex;align-items:center;gap:12px;--w:22px}
 .eg{--w:22px;padding-block:4px}.eg>*+*{margin-top:8px}.eg td{padding:6px 5px;font-size:18px}.eg td:first-child{width:30px}.eg td.sm{font:600 14px/1.4 var(--num);-webkit-text-stroke:0}.eg td span:not(.tl){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:13px;-webkit-text-stroke:0}.eg tr:first-child{border:0}.eg td:last-child{font-size:21px}
 [data-chart] svg:focus:not(:focus-visible){outline:0}[data-chart] .nu{font:600 14px/1 var(--num);font-variant-numeric:tabular-nums;font-size-adjust:ch-width .509}
+.fcd{display:grid;gap:12px}.fcd .h{gap:12px}.fcd .h span{text-align:end}.fcd .fct i{flex:1}
+.fck th,.fck td{padding:4px 3px}.fck th{font-size:13px;color:var(--dim)}.fck th:not(:first-child),.fck td:not(:first-child){text-align:center;width:92px}.fck td{border:0}.fck td:first-child{gap:10px;min-height:52px;white-space:nowrap;padding-left:0}
+#dlg .fck button{width:100%;min-height:44px;padding:4px 2px;font:600 19px/1 var(--num);white-space:nowrap}#dlg .fck button small{font:400 13px/1 "PingFang SC",sans-serif}#dlg .fck button:disabled{opacity:.35}
+.fcr{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;gap:8px}.fcr>span{font-size:14px;color:var(--dim)}.fcr button{padding-inline:12px}
+.fcf{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.fcf p{min-height:58px;display:flex;align-items:center;gap:4px}.fcf p small{flex:1;color:var(--dim);line-height:19px}.fcf p .n{font-size:36px;line-height:1.1}.fcf .row{margin-top:6px;flex-wrap:nowrap}.fcf .go{flex:1}
+@media(max-width:345px){.yr{flex-wrap:wrap}header .pan .yr .yb0{flex:1 0 100%}.fck .xh{display:none}.fck td:first-child{min-height:46px}.fcf .row button{padding-inline:12px}}
+@media(max-width:480px){.yb0 .wd{display:none}}
+@supports selector(:has(*)){@media(max-height:500px) and (min-width:560px){dialog:has(.fcd){width:min(760px,calc(100vw - 32px))}.fcd{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 24px;align-items:start}.fcd>.h{grid-column:1/-1}.fcd>.fck{grid-row:2/6}.fcd>.fcf{position:static;margin:0;padding:0;box-shadow:none}.fcf p{min-height:44px}.fck td:first-child{min-height:48px}}}
 main.in{padding-inline:12px}
 main .card,.yl li{background:var(--paper) 0 0/160px,var(--bg);border-radius:20px;padding:18px;box-shadow:0 0 0 .5px light-dark(#1a212c12,#ffffff0f),0 1px 3px light-dark(#1a212c12,#0000);container:card/inline-size}
 main>p,main>.row,.acts{padding-inline:8px}
@@ -655,6 +664,9 @@ function base(h,f,kiri){
   const b=f*2**(h+2);return b>=2000||(kiri&&b==1920)?2000:b;
 }
 const fuOk=(h,f,ts)=>f==20?ts&&h>=2:f==25?h>=(ts?3:2):!(ts&&h==1&&f==110);
+const FUK=[2,4,4,8,8,16,16,32];
+function fuSum({k,pr,wt,open,ts}){const s=[0,2,4,6].map(i=>k[i]*FUK[i]+k[i+1]*FUK[i+1]),x=s.reduce((a,b)=>a+b)+pr+(wt?2:0);if(!x&&ts&&!open)return{l:[['平和自摸，固定',20]],n:20,f:20};
+  const l=[['底符',20],['门清荣和',!open&&!ts?10:0],['自摸',ts?2:0],...['碰','暗刻','明杠','暗杠'].map((t,i)=>[t,s[i]]),['雀头',pr],['听牌',wt?2:0]].filter(q=>q[1]),n=l.reduce((a,q)=>a+q[1],0);return{l,n,f:n==20?30:Math.min(110,Math.ceil(n/10)*10)}}
 const FST=[{o:0},{o:1},...[2,4].flatMap(v=>[0,1].flatMap(o=>[{v,o,q:0},{v,o,q:1}]))],FLM=new Map();
 function fuLow(w,ts,shut,n=4){
   const Y=[...(w.yaku||[])].sort(),key=[Y,!!w.open,!!ts,!!shut,n==3]+'';if(FLM.has(key))return FLM.get(key);
@@ -1144,14 +1156,14 @@ function vHand(g,st){
   if(other)b+=`<div class="wrap">${[['abort','途中流局'],['chombo','错和'],['adj','手动调整']].map(([k,t])=>chip('ht',k,t,h.type==k)).join('')}</div>`;
   if(win){
     if(h.w.length>1)b+=`<div class="wrap">${h.w.map((x,i)=>chip('cur',i,N(x.p)+(x.han?' 的番符':' 选番'),i==cur)).join('')}</div>`;
-    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60,70],fx=yk?fuFix(w):0;
+    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60],fx=yk?fuFix(w):0,cnt=x=>`<button data-a="fco" ${x?'disabled':''}>数符</button>`;
     if(!yk)b+=ptab(g,st,v,w,h);
     else if(!h.ym){const off=!v.han||v.han>4,all=h.mf||(!off&&!fx&&!few.includes(v.fu));
-      b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
+      b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${cnt(off||fx)}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
     const mf=yk||h.mf||(v.han&&v.han<5&&!cmf(h).includes(v.fu))?'':`<button data-a="mf">${h.type=='tsumo'?50:60}符以上</button>`;
     if(g.task&&w)b+=tkRow(g,w);
-    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span>自动加番</span></button>${mf}</div>`;
-    else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span>${w.yaku?.length?'改役种':'自动加番'}</span></button>${mf}</div>`;
+    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span class="wd">自动加番</span></button>${cnt(1)}${mf}</div>`;
+    else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span ${w.yaku?.length?'':'class="wd"'}>${w.yaku?.length?'改役种':'自动加番'}</span></button>${cnt(w.han>4)}${mf}</div>`;
     }
   if(h.type=='draw'){const T=[...new Set([...h.tenpai,...S.ri])];
     b+=`<div class="wrap">${h.nm?'':chip('tall',1,'全员听牌',T.length==n)+chip('tall','','全员未听',!T.length)}${chip('nm','','流局满贯',h.nm)}</div>`;
@@ -1162,14 +1174,14 @@ function vHand(g,st){
   if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>${h.type=='ron'&&S.ri.includes(h.loser)?`<p class="dim sm">立直宣言牌被荣和，立直不成立：在这里取消${N(h.loser)}的立直，不收立直棒。</p>`:h.type=='ron'&&h.w.length&&h.loser!=null&&h.w.length<n-1?'<p class="dim sm">一炮多响就接着点下一位。点错了再点一次取消。</p>':''}`;
   const ok=w?.han,all=ok&&h.type=='tsumo'&&paoN(w,g.rule)*13>=w.han,pay=!ok?'':all?N(w.pao)+' 包牌 '+nf(apply({...st,honba:0,sticks:0},{type:'tsumo',w:[w]},n,g.rule).wins[0].pts):payTxt(w,h.type,st.k%n,n,g.rule);voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
-  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
+  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?w?.fq?'选番':'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
   <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button></div>`;
 }
 const cmf=h=>h.type=='tsumo'?[30,40,25,20]:[30,40,50,25];
 function ptab(g,st,v,w,h){
   const ts=h.type=='tsumo',D=st.k%g.mode,dl=w?.p==D,P=(k,f)=>{const b=base(k,f,g.rule.kiri),q=x=>c100(x);return!ts?nf(q(b*(dl?6:4))):dl?nf(q(b*2)):q(b)+'/'+q(b*2)},cm=cmf(h),all=h.mf||(v.han&&v.han<5&&!cm.includes(v.fu)),l=all?[...FU.slice(2),25,...(ts?[20]:[])]:cm;
-  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button ${tkBad(w,k,f)?'disabled':''} class="${f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
+  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu ${v.fq&&!v.han&&v.fu==f?'on':''}"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button ${tkBad(w,k,f)?'disabled':''} class="${v.fq&&!v.han&&v.fu==f?'hl':f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
   <div class="lim ${w&&(ts||h.loser!=null)?'':'wt'}">${HAN.slice(4).map(([k,t])=>`<button data-a="han" data-v="${k}" aria-pressed="${v.han==k}"><b>${t}</b><span class="n">${P(k,30).replace('/','/<wbr>')}</span></button>`).join('')}</div>`}
 function yaku(w,g,st){const on=y=>(w.yaku||[]).includes(y),n=g.mode,D=st.k%n,rz=S.ri.includes(w.p)||on('立直')||on('两立直'),ic={白:T('P'),发:T('F'),中:T('C'),场风:wind(Math.floor(st.k/n)%4),自风:wind((w.p-st.k%n+n)%n)},G={},db=g.rule.dbl;
   for(const y of YK)if(y[1]>12==!!S.hand.ym&&(on(y[0])||(!(w.open&&!y[2])&&yOk(y[0],w,S.hand,D)&&!(n==3&&y[0]=='三色同顺')&&(db||!(y[1]>13&&!y[2])))))(G[y[1]>13&&!db?13:w.open?y[2]:y[1]]??=[]).push(y[0]);
@@ -1434,13 +1446,12 @@ function vPts(){
     return`<td class="${mg(b)?'mg':''}">${ro?`<b class="n">${payTxt(w,'ron',0,n,R)}</b>`:'<b class="n na">—</b>'}<small class="n">${ts?payTxt(w,'tsumo',0,n,R).replace('每家 ','').replace(' / ','/'):'—'}</small></td>`};
   const tb=l=>`<table class="fu"><thead><tr><th></th>${[1,2,3,4].map(h=>`<th>${h}番</th>`).join('')}</tr></thead><tbody>${l.map(f=>`<tr><th scope="row"><b class="n">${f}</b> 符</th>${[1,2,3,4].map(h=>cell(h,f)).join('')}</tr>`).join('')}</tbody></table>`;
   const lim=HAN.filter(x=>x[0]>4&&x[0]<(R.dbl?27:14)).map(([h,t],i,a)=>{const w={p:q?0:1,han:h,fu:30},to=a[i+1]?.[0]-1;return`<tr><td><b class="lm">${t}</b><small>${h==5?'5番，或表里的色块':h>13?'大四喜、四暗刻单骑等':h>12?'13番以上':h==to?h+' 番':`${h}–${to}番`}</small></td><td><b class="n">${payTxt(w,'ron',0,n,R)}</b></td><td class="n">${payTxt(w,'tsumo',0,n,R).replace('每家 ','').replace(' / ','/')}</td></tr>`}).join('');
-  const set=(k,t)=>`<span class="xh s">${k.map(xT).join('')}</span><span>${t}</span>`,B='<span class="tl bk"></span>';
   return`<div class="cols"><section class="card"><div class="h"><h2>番符点数</h2><div class="row">${chip('yd','','子家',!q)}${chip('yd',1,'庄家',q)}</div></div>
   <p class="dim sm">大字是荣和，小字是自摸时${q?'每家付的点':n==4?'子家/庄家各付的点':'子家/庄家各付的点（自摸损）'}。色块是满贯${R.kiri?'，30符4番、60符3番按切上满贯算':'，现在的规则不切上'}。</p>
   ${tb(FU.filter(f=>f<80))}<details><summary>80符以上</summary>${tb(FU.filter(f=>f>70))}</details></section>
   <div><section class="card"><h2>满贯以上</h2><table class="fu li"><thead><tr><th></th><th>荣和</th><th>自摸${q?'，每家':''}</th></tr></thead><tbody>${lim}</tbody></table><p class="dim sm">每本场：荣和加 ${(n-1)*100}，自摸每家加 100。现在按${n==4?'四麻':'三麻'}规则，在<a class="ln" href="#rules-${n}">设置</a>里改。</p></section>
-  <section class="card"><h2>怎么数符</h2><ul class="fs"><li><b class="n">20</b>底符，每副牌都有</li><li><b class="n">+10</b>门清荣和</li><li><b class="n">+2</b>自摸（平和自摸不加，固定 20符）</li><li><b class="n">+2</b>嵌张、边张、单骑听牌</li><li><b class="n">+2</b>雀头是役牌；又是场风又是自风的算 +4</li><li><b class="n">25</b>七对子固定，不再加</li></ul>
-  <table class="ks"><thead><tr><th>刻子和杠子</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${[[[['5p',0],['5p',1],['5p',0]],'碰',2,4],[[['5p',0],['5p',0],['5p',0]],'暗刻',4,8],[[['5p',0],['5p',1],['5p',0],['5p',0]],'明杠',8,16],[null,'暗杠',16,32]].map(([k,t,a,b])=>`<tr><td>${k?set(k,t):`<span class="xh s">${B+T('5p')+T('5p')+B}</span><span>${t}</span>`}</td><td class="n">+${a}</td><td class="n">+${b}</td></tr>`).join('')}</tbody></table>
+  <section class="card"><div class="h"><h2>怎么数符</h2><button data-a="fco" data-v="p">点几下帮我数</button></div><ul class="fs"><li><b class="n">20</b>底符，每副牌都有</li><li><b class="n">+10</b>门清荣和</li><li><b class="n">+2</b>自摸（平和自摸不加，固定 20符）</li><li><b class="n">+2</b>嵌张、边张、单骑听牌</li><li><b class="n">+2</b>雀头是役牌；又是场风又是自风的算 +4</li><li><b class="n">25</b>七对子固定，不再加</li></ul>
+  <table class="ks"><thead><tr><th>刻子和杠子</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${FKP.map((t,i)=>`<tr><td>${t}</td><td class="n">+${FUK[i*2]}</td><td class="n">+${FUK[i*2+1]}</td></tr>`).join('')}</tbody></table>
   <p class="dim sm">加起来个位进到整十。荣和凑成的刻子按碰算；吃碰过又一符没加的，荣和按 30符。</p></section></div></div>`}
 const dexA={yd:v=>S.yd=v};
 const H0=60,N0=10;
@@ -1550,6 +1561,29 @@ function vYaku(v){
   return[`<p class="crumb"><a href="#rank">排行</a></p><div class="hd yhd"><div><h2>役种图鉴</h2><p>${all?`大家一共和过 ${all} 种，还有 ${YK.length-all} 种扣着`:'记和牌时选上役种，和过的会在这里翻开'}</p></div><div class="yt">${YG.map(g=>{const q=g[2]&&YK.filter(g[2]);return`<a href="#yaku-${g[0]}" ${g[0]==tab?'aria-current="true"':''}>${g[1]}<small class="n">${q?q.filter(y=>B[y[0]]).length+' / '+q.length:'番符表'}</small></a>`}).join('')}</div></div>
   ${l.length?`<div class="ys ${fl?'fp':''}" aria-hidden="true">${l.map(y=>B[y[0]]?sig1(y[0]):BK).join('')}</div>`:''}`,
   tab=='pt'?vPts():`<ol class="yl">${l.map(y=>{const b=B[y[0]],n=y[0];return`<li id="y${YK.indexOf(y)}" class="${b?'':'no'} ${y==f?'at':''}"><div class="yh"><h3>${n}</h3><span class="sm">${yHan(y)}</span>${b?`<span class="yn"><i class="zh">和</i><b class="n">${b.n}</b> 次</span>`:'<span class="yn">还没人和过</span>'}</div><p class="sm">${EXH[n][4]}</p>${xHand(n)}${b?`<p class="sm yw">${got(b)}</p>`:''}</li>`}).join('')}</ol><p class="dim sm">牌是例子，单独放的那张是和牌张，横放的是吃碰杠来的。这里算的是四麻、三麻所有打完的对局。</p>`]}
+let fc=null;
+const FKP=[['碰',[0,1,0]],['暗刻',[0,0,0]],['明杠',[0,1,0,0]],['暗杠',null]].map(([t,l])=>`<span class="xh s">${l?l.map(s=>xT(['5p',s])).join(''):'<span class="tl bk"></span>'+T('5p')+T('5p')+'<span class="tl bk"></span>'}</span><span>${t}</span>`);
+const fcLock=()=>fc.w?fc.w.open?true:shut(fc.w)?false:null:null,
+  fcOpen=()=>fcLock()??(fc.k[4]+fc.k[5]||fc.k[0]+fc.k[1]>(fc.ts?0:1)?true:fc.o);
+function fcSum(){const o=fcOpen(),a=fuSum({...fc,open:!!o});return o==null&&a.f!=fuSum({...fc,open:true}).f?{ask:1,...a}:a}
+const fcBad=f=>{const w=fc.w,x=w?.yaku?.length&&fuFix(w),m=w?.yaku?.length?fuMin(w):0;return x?f!=x&&`选了${x==25?'七对子':'平和'}，固定 ${x}符`:f<m&&`选的役至少有 ${m}符，看看是不是漏了一组`};
+function fcDraw(){
+  const d=$('#dlg'),a=document.activeElement,at=d.contains(a)&&a.dataset.a=='fc'?a.dataset.v:'',{k,pr,wt,ts,w}=fc,lk=fcLock(),o=fcOpen(),N=k.reduce((x,y)=>x+y),R=fcSum(),bad=!R.ask&&fcBad(R.f),forced=lk==null&&fc.o!==true&&o===true;
+  const cell=i=>{const n=k[i],no=!n&&(N>3||lk===false&&(i==4||i==5||i<2&&(ts||k[0]+k[1]>0)));return`<td><button data-a="fc" data-v="k,${i}" aria-pressed="${n>0}" ${no?'disabled':''} aria-label="${['碰','暗刻','明杠','暗杠'][i>>1]}，${i%2?'幺九和字牌':'2 到 8'}，每组 ${FUK[i]} 符，现在 ${n} 组">${n?`<small>${n} 组</small> +${n*FUK[i]}`:'+'+FUK[i]}</button></td>`};
+  d.setAttribute('aria-label','数符');
+  d.innerHTML=`<div class="fcd"><div class="h"><h2>数符</h2><span class="dim sm">${[w?`${esc(nm(lg().seats[w.p]))} ${ts?'自摸':'荣和'}`:'',ts?'':'刚荣和凑成的刻子算碰'].filter(Boolean).join('，')}</span></div>
+  <div class="wrap fct">${chip('fc','o,0','门清',o===false,lk!=null&&o||forced?'disabled':'')}${chip('fc','o,1','有副露',o===true,lk===false?'disabled':'')}${w?'':`<i></i>${chip('fc','ts,0','荣和',!ts)}${chip('fc','ts,1','自摸',ts)}`}</div>
+  <table class="ks fck"><thead><tr><th>有几组，点几下</th><th>2 到 8</th><th>1、9、字牌</th></tr></thead><tbody>${FKP.map((t,i)=>`<tr><td>${t}</td>${cell(i*2)}${cell(i*2+1)}</tr>`).join('')}</tbody></table>
+  <div class="fcr"><span>雀头</span><div class="wrap">${chip('fc','pr,2','役牌 +2',pr==2)}${chip('fc','pr,4','又是场风又是自风 +4',pr==4)}</div></div>
+  <div class="fcr"><span>听牌</span><div class="wrap">${chip('fc','wt,1','嵌张、边张、单骑 +2',!!wt)}</div></div>
+  <div class="fcf"><p>${R.ask?'先选门清还是有副露':`<small>${bad?bad+'。':''}${R.l.map(([t,x])=>`${t} ${x}`).join(' + ')}${R.l.length>1?` = ${R.n}`:''}</small><b class="n">${R.f}</b>符`}</p><div class="row">${w?`<button class="go" data-a="fcg" ${R.ask||bad?'disabled':''}>${R.ask?'用这个符数':`用 ${R.f}符`}</button>`:''}<button data-a="fc" data-v="z,0" ${N+pr+(wt?1:0)?'':'disabled'}>清零</button><button data-a="dx">${w?'取消':'关闭'}</button></div></div></div>`;
+  if(at)d.querySelector(`[data-v="${at}"]`)?.focus()}
+const CA={
+  fco:v=>{const w=v?null:curW(),ts=w?S.hand.type=='tsumo':fc&&!fc.w?fc.ts:false;if(!v&&!w)return;
+    if(!fc||fc.w!==w||fc.ts!=ts)fc={k:Array(8).fill(0),pr:0,wt:0,o:null,w,ts};fcDraw();const d=$('#dlg');if(!d.open)d.showModal();hSync()},
+  fc:v=>{const[a,x]=v.split(','),n=+x;if(a=='k'){const N=fc.k.reduce((p,q)=>p+q),i=n,one=fcLock()===false&&i<2;fc.k[i]=fc.k[i]&&(N>3||one)?0:fc.k[i]+1}
+    else if(a=='z')fc={...fc,k:Array(8).fill(0),pr:0,wt:0,o:null};else if(a=='pr'||a=='wt')fc[a]=fc[a]==n?0:n;else if(a=='o'){if(fcLock()==null)fc.o=!!n}else fc.ts=!!n;fcDraw()},
+  fcg:()=>{const{w}=fc,f=fcSum().f,h=S.hand,ts=fc.ts;if(!h||curW()!==w)return $('#dlg').close();$('#dlg').close();w.fu=f;w.fs=w.fq=true;if(w.han&&w.han<5&&(!fuOk(w.han,f,ts)||tkBad(w,w.han,f)))w.han=0;if(!cmf(h).includes(f))h.mf=true;offY(w)}};
 const RQ=(n,k)=>$('#'+k+n)?.value??'',RN=x=>{const s=nz(x).replace(/[,\s]/g,'');return s?Number(s):NaN};
 const ruleRaw=n=>Object.fromEntries(RK.map(k=>[k,k=='uma'?[...Array(n)].map((_,i)=>RQ(n+'_'+i,k)):RQ(n,k)])),ruleOf=d=>({start:RN(d.start),ret:RN(d.ret),uma:(Array.isArray(d.uma)?d.uma:String(d.uma).split(' ')).map(RN),goal:String(d.goal??'').trim()?RN(d.goal):0,tie:d.tie,kiri:!!d.kiri,dbl:!!d.dbl,...Object.fromEntries(['nofly','nocnt','noab'].filter(k=>d[k]).map(k=>[k,true]))}),ruleIn=n=>ruleOf(ruleRaw(n));
 function ruleBad(n,r){
@@ -1785,7 +1819,7 @@ const oddF=w=>{if(!w.han||w.han>4||!S.ri.includes(w.p))return;const ts=S.hand.ty
 const reY=w=>{const h=yakuHan(w,lg()?.rule);if(h){w.han=h;const m=fuMin(w);if(fuFix(w)||!w.fs||w.fu<m)w.fu=m;if(w.han<5&&!fuOk(w.han,w.fu,S.hand.type=='tsumo'))w.fu=30}};
 const toPan=()=>setTimeout(()=>{const r=$('.pan')?.getBoundingClientRect();if(r&&(innerWidth<900||r.top<0))scrollTo(0,scrollY+r.top-8-(parseFloat(getComputedStyle(document.body,'::before').height)||0))});
 const names=x=>{const s=nz(x).replace(/[ \t]+/g,' ').trim(),a=s.split(/[、，,;；\n]+/).map(y=>y.trim()).filter(Boolean),b=s.split(' ');return[...new Set(a.length<2&&b.length>2&&b.filter(y=>/[\u3040-\u30ff\u3400-\u9fff]/.test(y)).length>1?b:a)]};
-const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
+const A={...dexA,...CA,...EA,...HA,...TA,...SA,...FA,...MA,
   go:v=>{location.hash=v},mode:v=>{S.task=v=='t';S.mode=+v||4;S.fm=0},len:v=>S.len=v,
   sit:v=>{if(!v||v==swapIn)return swapIn='';const s=[...S.seats];for(let i=0;i<4;i++)s[i]??='';const i=s.slice(0,S.mode).indexOf(v);if(i>=0)s[i]='';else{const e=s.slice(0,S.mode).indexOf('');if(e<0){setTimeout(()=>$('.winds')?.getBoundingClientRect().top<0&&scrollTo({top:0,behavior:noMove()?'auto':'smooth'}));return swapIn=v}const o=s.indexOf(v);if(o>=0)s[o]='';s[e]=v;sat=e}S.seats=s},
   unsit:v=>{const q=swapIn;swapIn='';if(q)sat=+v;S.seats=S.seats.map((x,i)=>i==v?q:x==q?'':x)},
@@ -1831,7 +1865,7 @@ const A={...dexA,...EA,...HA,...TA,...SA,...FA,...MA,
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
   edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,fq,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const fx=S.fx==g.id&&g.id,was=fx&&fin(g,replay(g)),sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]}
     if(at==null)S.hand.sent=(g.rounds||[]).length;
     const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
@@ -1877,7 +1911,7 @@ let own='';const twinOf=(a,f,ms=18e4)=>{const k=g=>g.mode+(g.task?'t':'')+[...g.
 function twin(){const a=lg();if(!a||a.rounds?.length||S.hand||S.form||own==a.id)return;const o=twinOf(a,g=>g.id<a.id||g.rounds?.length>0);if(!o)return;
   S.live=o.id;S.ri=[];syncRi();toast('有人同时开了这一桌，已合到同一场');if(mine==a.id){mine='';db.doc('games/'+a.id).delete().catch(()=>{})}}
 const rows=()=>done().flatMap(g=>{if(g.task){const q=tkR(g);return g.seats.map((p,i)=>({时间:day(g.ts)+' '+hm(g.ts),类型:'任务麻将',局数:'',座位:WIND[i],雀士:nm(p),点数:g.final[i],顺位:q.rank[i],得分:'',备注:g.note||''}))}const s=settle(g.final,g.rule);return s.order.map(i=>({时间:day(g.ts)+' '+hm(g.ts),类型:g.mode==4?'四麻':'三麻',局数:g.len=='east'?'东风':'半庄',座位:WIND[i],雀士:nm(g.seats[i]),点数:g.final[i],顺位:s.rank[i],得分:s.pt[i],备注:g.note||''}))});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','shotme','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump'].includes(a))render();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.tagName=='TR'&&e.target.closest('a')))return;const a=b.dataset.a;if($('#toast button')||$('#toast').textContent=='已记下')$('#toast').textContent='';await A[a]?.(b.dataset.v);if(!['dl','dx','inv','shotg','shotday','shotrank','shotme','copyg','csv','json','fx','link','linkday','sh','shotgs','xd','jump','fc','fco'].includes(a))render();
   if(a=='addp'&&!S.nw&&[...Array(S.mode)].some((_,i)=>!S.seats[i]))$('#nw')?.focus()});
 document.addEventListener('change',async e=>{const f=e.target.id=='bkf'&&e.target.files?.[0];if(!f)return;if(f.size>5e7){e.target.value='';return toast('这个文件太大，不是战绩本的备份')}const t=await f.text().catch(()=>'');e.target.value='';await restore(t);render()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.isComposing)return;if(t.id=='nw')e.preventDefault(),e.repeat||A.addp().then(()=>{render();if(view()=='play'&&!S.form&&!S.nw&&[...Array(S.mode)].every((_,i)=>S.seats[i]))isTouch()?$('#nw')?.blur():$('[data-a=start]')?.focus()});

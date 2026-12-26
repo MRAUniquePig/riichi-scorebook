@@ -62,3 +62,12 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 /* 规则举例 */
 .eg{--w:22px;padding-block:4px}.eg>*+*{margin-top:8px}.eg td{padding:6px 5px;font-size:18px}.eg td:first-child{width:30px}.eg td.sm{font:600 14px/1.4 var(--num);-webkit-text-stroke:0}.eg td span:not(.tl){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:13px;-webkit-text-stroke:0}.eg tr:first-child{border:0}.eg td:last-child{font-size:21px}
 [data-chart] svg:focus:not(:focus-visible){outline:0}[data-chart] .nu{font:600 14px/1 var(--num);font-variant-numeric:tabular-nums;font-size-adjust:ch-width .509}
+/* 数符的弹窗：刻子、杠子一格一格点，算式和按钮贴在底下。算式留着三行的高，点的时候弹窗不会跳 */
+.fcd{display:grid;gap:12px}.fcd .h{gap:12px}.fcd .h span{text-align:end}.fcd .fct i{flex:1}
+.fck th,.fck td{padding:4px 3px}.fck th{font-size:13px;color:var(--dim)}.fck th:not(:first-child),.fck td:not(:first-child){text-align:center;width:92px}.fck td{border:0}.fck td:first-child{gap:10px;min-height:52px;white-space:nowrap;padding-left:0}
+#dlg .fck button{width:100%;min-height:44px;padding:4px 2px;font:600 19px/1 var(--num);white-space:nowrap}#dlg .fck button small{font:400 13px/1 "PingFang SC",sans-serif}#dlg .fck button:disabled{opacity:.35}
+.fcr{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;gap:8px}.fcr>span{font-size:14px;color:var(--dim)}.fcr button{padding-inline:12px}
+.fcf{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 20px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}.fcf p{min-height:58px;display:flex;align-items:center;gap:4px}.fcf p small{flex:1;color:var(--dim);line-height:19px}.fcf p .n{font-size:36px;line-height:1.1}.fcf .row{margin-top:6px;flex-wrap:nowrap}.fcf .go{flex:1}
+@media(max-width:345px){.yr{flex-wrap:wrap}header .pan .yr .yb0{flex:1 0 100%}.fck .xh{display:none}.fck td:first-child{min-height:46px}.fcf .row button{padding-inline:12px}}
+@media(max-width:480px){.yb0 .wd{display:none}}
+@supports selector(:has(*)){@media(max-height:500px) and (min-width:560px){dialog:has(.fcd){width:min(760px,calc(100vw - 32px))}.fcd{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 24px;align-items:start}.fcd>.h{grid-column:1/-1}.fcd>.fck{grid-row:2/6}.fcd>.fcf{position:static;margin:0;padding:0;box-shadow:none}.fcf p{min-height:44px}.fck td:first-child{min-height:48px}}}

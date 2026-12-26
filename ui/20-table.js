@@ -123,15 +123,15 @@ function vHand(g,st){
   if(other)b+=`<div class="wrap">${[['abort','途中流局'],['chombo','错和'],['adj','手动调整']].map(([k,t])=>chip('ht',k,t,h.type==k)).join('')}</div>`;
   if(win){
     if(h.w.length>1)b+=`<div class="wrap">${h.w.map((x,i)=>chip('cur',i,N(x.p)+(x.han?' 的番符':' 选番'),i==cur)).join('')}</div>`;
-    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60,70],fx=yk?fuFix(w):0;
+    const v=w||S.dft||(S.dft={han:0,fu:30}),yk=w&&h.yk,few=[30,40,50,60],fx=yk?fuFix(w):0,cnt=x=>`<button data-a="fco" ${x?'disabled':''}>数符</button>`;
     // 符数的位置固定不动，这一手不可能的置灰
     if(!yk)b+=ptab(g,st,v,w,h);
     else if(!h.ym){const off=!v.han||v.han>4,all=h.mf||(!off&&!fx&&!few.includes(v.fu)); // 这一行一直占着位置，选役时下面的列表才不会跳
-      b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
+      b+=`<div class="g6">${(all?[...FU.slice(2),25,20]:fx==25||fx==20?[fx,...few]:few).map(f=>chip('fu',f,f+'符',!off&&v.fu==f,off||(fx?f!=fx:f<fuMin(w)||!fuOk(v.han,f,h.type=='tsumo'))?'disabled':'')).join('')}${cnt(off||fx)}${all||fx==25||fx==20?'':`<button data-a="mf" ${off?'disabled':''}>更多</button>`}</div>`}
     const mf=yk||h.mf||(v.han&&v.han<5&&!cmf(h).includes(v.fu))?'':`<button data-a="mf">${h.type=='tsumo'?50:60}符以上</button>`;
     if(g.task&&w)b+=tkRow(g,w);
-    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span>自动加番</span></button>${mf}</div>`;
-    else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span>${w.yaku?.length?'改役种':'自动加番'}</span></button>${mf}</div>`;
+    if(!w)b+=`<div class="row yr"><button class="yb0 grow" disabled><b>按役种算番</b><span class="wd">自动加番</span></button>${cnt(1)}${mf}</div>`;
+    else b+=yk?yaku(w,g,st):`<div class="row yr"><button class="yb0 grow" data-a="yk"><b>${w.yaku?.length?esc(w.yaku.join('、')):'按役种算番'}</b><span ${w.yaku?.length?'':'class="wd"'}>${w.yaku?.length?'改役种':'自动加番'}</span></button>${cnt(w.han>4)}${mf}</div>`;
     }
   if(h.type=='draw'){const T=[...new Set([...h.tenpai,...S.ri])];
     b+=`<div class="wrap">${h.nm?'':chip('tall',1,'全员听牌',T.length==n)+chip('tall','','全员未听',!T.length)}${chip('nm','','流局满贯',h.nm)}</div>`;
@@ -142,7 +142,7 @@ function vHand(g,st){
   if(!['chombo','adj'].includes(h.type))b+=`<div class="ri" style="--n:${n}">立直${g.seats.map((p,i)=>chip('ri',i,N(i),S.ri.includes(i))).join('')}</div>${h.type=='ron'&&S.ri.includes(h.loser)?`<p class="dim sm">立直宣言牌被荣和，立直不成立：在这里取消${N(h.loser)}的立直，不收立直棒。</p>`:h.type=='ron'&&h.w.length&&h.loser!=null&&h.w.length<n-1?'<p class="dim sm">一炮多响就接着点下一位。点错了再点一次取消。</p>':''}`;
   const ok=w?.han,all=ok&&h.type=='tsumo'&&paoN(w,g.rule)*13>=w.han,pay=!ok?'':all?N(w.pao)+' 包牌 '+nf(apply({...st,honba:0,sticks:0},{type:'tsumo',w:[w]},n,g.rule).wins[0].pts):payTxt(w,h.type,st.k%n,n,g.rule);voice(`${head}${ok?`，${hlx(w,g.rule)}，${pay}`:''}${bad&&r!=head?'，'+r:''}`);
   const wn=h.w.map(x=>N(x.p)).join('、'),fp=ok?esc(hlx(w,g.rule)):'',sp=!win?null:h.type=='ron'?[['和牌',h.w.length>1?h.w.length+' 家':wn],['放铳',h.loser==null?'':N(h.loser)],['番符',fp]]:[['自摸',wn],['番符',fp]],at=sp?.findIndex(x=>!x[1]);
-  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
+  return`${h.at!=null?`<p class="edt">正在修改 ${kn(st,n)}${S.fx?'，终局点数会跟着重算':''}</p>`:''}${sp?`<ol class="stp" aria-hidden="true">${sp.map(([t,v],i)=>`<li class="${v?'ok':i==at?'now':''}"><small>${t}</small><b>${v||(t=='番符'?w?.fq?'选番':'选一格':'点座位')}</b></li>`).join('')}</ol>`:`<p class="say"><span>${head}</span></p>`}${b}
   <input id="hnote" data-c="hnote" maxlength="60" value="${esc(h.note)}" placeholder="备注（可不填）" aria-label="备注" style="width:100%">
   <div class="foot"><button data-a="hand" data-v="">取消</button><button class="go" data-a="commit" ${bad?'disabled':''}>${goT(g,st,r,fp,pay)}</button></div>`;
 }
@@ -151,7 +151,7 @@ function vHand(g,st){
 const cmf=h=>h.type=='tsumo'?[30,40,25,20]:[30,40,50,25];
 function ptab(g,st,v,w,h){
   const ts=h.type=='tsumo',D=st.k%g.mode,dl=w?.p==D,P=(k,f)=>{const b=base(k,f,g.rule.kiri),q=x=>c100(x);return!ts?nf(q(b*(dl?6:4))):dl?nf(q(b*2)):q(b)+'/'+q(b*2)},cm=cmf(h),all=h.mf||(v.han&&v.han<5&&!cm.includes(v.fu)),l=all?[...FU.slice(2),25,...(ts?[20]:[])]:cm;
-  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button ${tkBad(w,k,f)?'disabled':''} class="${f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
+  return`<div class="ptb ${ts&&!dl?'nr':''} ${w&&(ts||h.loser!=null)?'':'wt'}"><span></span>${[1,2,3,4].map(k=>`<span>${k}番</span>`).join('')}${l.map(f=>`<span class="fu ${v.fq&&!v.han&&v.fu==f?'on':''}"><b class="n">${f}</b>符${{20:'<small>平和</small>',25:'<small>七对子</small>'}[f]||''}</span>${[1,2,3,4].map(k=>fuOk(k,f,ts)?`<button ${tkBad(w,k,f)?'disabled':''} class="${v.fq&&!v.han&&v.fu==f?'hl':f==30||f==40?'':'lo'}" data-a="hf" data-v="${k},${f}" aria-pressed="${v.han==k&&v.fu==f}" aria-label="${k}番${f}符，${P(k,f)} 点">${P(k,f).replace('/','/<wbr>')}</button>`:'<i></i>').join('')}`).join('')}</div>
   <div class="lim ${w&&(ts||h.loser!=null)?'':'wt'}">${HAN.slice(4).map(([k,t])=>`<button data-a="han" data-v="${k}" aria-pressed="${v.han==k}"><b>${t}</b><span class="n">${P(k,30).replace('/','/<wbr>')}</span></button>`).join('')}</div>`}
 function yaku(w,g,st){const on=y=>(w.yaku||[]).includes(y),n=g.mode,D=st.k%n,rz=S.ri.includes(w.p)||on('立直')||on('两立直'),ic={白:T('P'),发:T('F'),中:T('C'),场风:wind(Math.floor(st.k/n)%4),自风:wind((w.p-st.k%n+n)%n)},G={},db=g.rule.dbl;
   // 役满和普通役分开两页，不会把役满误点成 1 番

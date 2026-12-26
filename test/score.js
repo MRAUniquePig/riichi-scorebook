@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
+const {reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}=new Function(c+';return{reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -44,6 +44,9 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
  for(let q=0;q<20000;q++){const n=q%2?4:3,u=[...Array(n)].map(()=>x(401)-200);u[n-1]-=u.reduce((a,b)=>a+b);const ru={start:25000,ret:25000+x(3)*2500,uma:u.map(v=>v/10),tie:q%3?'split':'seat'},sc=[...Array(n)].map(()=>25000+(x(7)-3)*100);sc[n-1]=25000*n-sc.slice(0,-1).reduce((a,b)=>a+b);
   const s=settle(sc,ru);sc.forEach((v,i)=>{const g=ru.tie=='split'?s.order.map((_,m)=>m).filter(m=>sc[s.order[m]]==v):[s.rank[i]-1];eq(Math.round(s.pt[i]*10),T((v-ru.ret)/100*g.length+g.reduce((a,m)=>a+u[m]+(m?0:(ru.ret-25000)*n/100),0),g.length)||0)})}
  const ru={...defRule(4),uma:[15.3,4.9,-5.1,-15.1]},gs=[...Array(400)].map(()=>{const f=[1,2,3].map(()=>x(500)*100);return{mode:4,rule:ru,seats:['a','b','c','d'],rounds:[],final:[...f,1e5-f.reduce((a,b)=>a+b)]}});for(const p of stats(gs))eq(p.pt,gs.reduce((a,g)=>a+Math.round(settle(g.final,ru).pt['abcd'.indexOf(p.id)]*10),0)/10)}
+// 数符：k 是碰、暗刻、明杠、暗杠，各分中张和幺九
+for(const[k,pr,wt,open,ts,f]of[[[0,0,0,0,0,0,0,0],0,0,0,0,30],[[0,0,0,0,0,0,0,0],0,0,0,1,20],[[0,0,0,0,0,0,0,0],0,0,1,0,30],[[0,0,0,0,0,0,0,0],0,0,1,1,30],[[0,0,0,0,0,0,0,0],2,0,0,1,30],[[0,0,0,0,0,0,0,0],4,1,0,0,40],
+ [[1,0,1,0,0,0,0,0],0,1,0,0,40],[[0,0,0,1,0,0,0,0],0,0,0,0,40],[[0,0,0,0,0,0,0,1],0,0,0,1,60],[[0,0,0,0,0,0,0,1],0,0,0,0,70],[[0,0,0,0,0,2,0,0],0,0,1,0,60],[[2,0,0,0,0,0,0,0],0,0,1,0,30],[[0,0,0,2,0,0,0,1],4,1,0,0,90],[[0,0,0,0,0,0,0,3],4,1,0,0,110]])eq([k+'',pr,wt,open,ts,fuSum({k,pr,wt,open:!!open,ts:!!ts}).f],[k+'',pr,wt,open,ts,f]);
 // 手动调整连场况一起改：打到一半才开始记
 {const o=ap({type:'adj',d:[6200,-6300,-3000,2100],to:{k:5,honba:1,sticks:1}});eq(o.st,{k:5,honba:1,sticks:1,sc:[31200,18700,22000,27100]});eq(ap({type:'adj',d:[100,-100,0,0]},{...s0,k:3,honba:2,sticks:1}).st,{k:3,honba:2,sticks:1,sc:[25100,24900,25000,25000]});
  const g={mode:4,len:'south',rule:defRule(4),seats:['a','b','c','d'],rounds:[{type:'adj',d:[7000,-3000,-2000,-2000],to:{k:7,honba:0,sticks:0}}]};eq(fin(g,replay(g)),'');g.rounds.push({type:'ron',w:[W(0,1)],loser:1,riichi:[]});eq(fin(g,replay(g)),'end')}

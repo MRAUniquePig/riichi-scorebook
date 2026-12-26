@@ -101,9 +101,10 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 header .pan .ptb button,header .pan .lim button{background:none;border-radius:0;padding:0;min-height:41px;font:600 19px/1 var(--num);font-variant-numeric:tabular-nums;-webkit-text-stroke:0}.ptb.nr{grid-template-columns:46px repeat(4,minmax(0,1fr))}.ptb.nr button{font-size:clamp(14.5px,4.05vw,16px)!important;letter-spacing:-.03em}header .pan .ptb button.lo{color:var(--dim)}.ptb button:disabled{opacity:1;color:#8a93a373;font-weight:400;pointer-events:none}
 header .pan :is(.ptb,.lim) button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--sel) 88%,#000),var(--sel) 30%);color:#fff;border-color:#0000;border-radius:10px}
 header .pan .foot .go.go{min-height:54px;padding:5px 8px 12px;line-height:22px;white-space:nowrap}header .pan .foot .go:disabled{padding-block:8px}.foot .go span{display:flex;justify-content:center;align-items:baseline;gap:12px}.foot .go b{font-weight:600}.foot .go .n{font-size:20px;line-height:1}.foot .go small{display:block;font-size:13px;line-height:15px;font-weight:400}@media(max-width:389px){.foot .go span{gap:8px;font-size:17px}.foot .go .n{font-size:18px}}
-.yr{flex-wrap:nowrap}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
+.yr{flex-wrap:nowrap}.yr button:not(.yb0){flex:none;white-space:nowrap;font-size:15px}.yr button:last-child:not(.yb0){flex:none;font-size:15px}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -6px}.ptb+.lim{margin-top:0}header .pan .lim button{border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;font-size:15px}.lim b{font:400 19px/1 var(--kai);-webkit-text-stroke:var(--fat)}.lim .n{color:var(--dim);font-size:15px}.lim [aria-pressed=true] .n{color:#fff}
 @media(hover:hover){header .pan :is(.ptb,.lim) button:hover:not([aria-pressed=true]){background:var(--tint)}}
+header .pan .ptb button.hl{background:var(--tint);color:var(--ink)}.ptb .fu.on .n{color:var(--pos)}
 header .pan .yb0{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;background:var(--tint)}.yb0 b{font-weight:600}.yb0 span{flex:none;color:var(--dim);font-size:14px}
 /* 役种：按番数分行，役牌带牌面 */
 .g6{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr))}.g6 button{padding:4px 1px;white-space:nowrap;font-family:var(--num);font-size:17px;-webkit-text-stroke:0}
@@ -140,7 +141,7 @@ header .pan .tp button[aria-pressed=true]{background:var(--sel)}.tp button:disab
  .ptb.ptb{grid-template-columns:36px repeat(4,minmax(0,1fr))}.ptb .fu{padding-left:2px;font-size:12px}.ptb .fu .n{font-size:15px}.ptb .fu small{font-size:11px;white-space:nowrap}header .pan .ptb button{font-size:16px}header .pan .ptb.nr button{white-space:normal;line-height:1.1}
  .lim b{font-size:15px}header .pan .lim .n{font-size:13px}
  .foot{gap:8px}.foot button:first-child{padding-inline:10px}header .pan .foot .go.go{white-space:normal;font-size:16px}.foot .go span{flex-wrap:wrap;gap:0 7px}.foot .go .n{font-size:17px}
- .g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pan .yh{flex-wrap:wrap}.yh :is(button,.aka){white-space:nowrap}.dora button{width:42px}.yr{flex-wrap:wrap}
+ .g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pan .yh{flex-wrap:wrap}.yh :is(button,.aka){white-space:nowrap}.dora button{width:42px}.yr{flex-wrap:wrap}header .pan .yr .yb0{flex:1 0 100%}.yr button{white-space:nowrap}
  .ri{gap:4px}.ri button{padding:4px 2px;font-size:13px}
 }
 /* ---------- 本场经过 ---------- */
