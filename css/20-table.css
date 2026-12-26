@@ -92,6 +92,9 @@ body:not(.is-hand) .mat .seat:is(.p0,.p2) .pw:has(.rch){position:relative}body:n
 .abw.abw{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px}.abw button{padding-inline:2px;font-size:15px;white-space:nowrap}
 .edt{font-size:14px;color:var(--dim)}header .pan .wt.wt button,.wt.wt b{color:var(--dim)}
 .gd{counter-reset:g;display:grid;gap:14px}.gd li{counter-increment:g;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;font-size:15px}.gd li::before{content:counter(g);grid-row:1/3;font:600 26px/1 var(--num);color:var(--k1);padding-top:2px;-webkit-text-stroke:0}.gd b{font-weight:600}.gd span{color:var(--dim);font-size:14px}
+/* 手动调整 */
+.adj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.adj input{width:100%;font:600 20px/1.2 var(--num);-webkit-text-stroke:0}.adj input::placeholder{font-weight:400}.adt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border-top:1px solid var(--line);padding-top:12px}.adt .f{display:flex;align-items:center;gap:8px;flex:1 0 100%}.adt select{flex:1}
+.stq{display:flex;align-items:center;gap:6px;flex:1 0 auto;font-size:14px;color:var(--dim)}.stq span{margin-right:auto;white-space:nowrap}.stq .n{min-width:1.2em;text-align:center;font-size:22px;color:var(--ink)}.stq button{flex:none;width:42px;padding:0;font-size:20px}
 /* 点数表：像印在纸上的表，只有选中的一格是实的 */
 .ptb{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));align-items:center;margin-inline:-6px}.ptb>*{border-top:1px solid var(--line)}.ptb>:nth-child(-n+5){border:0;font-size:13px;line-height:20px;color:var(--dim);text-align:center}
 .ptb .fu{align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;padding-left:6px;font-size:13px;line-height:1.25;color:var(--dim)}.ptb .fu .n{font-size:18px;color:var(--ink)}.ptb .fu small{flex-basis:100%;font-size:11.5px;line-height:1.1}.ptb>i{align-self:stretch}

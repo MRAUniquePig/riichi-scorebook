@@ -86,15 +86,17 @@ function tkStats(gs){const P=Object.create(null);for(const g of gs){const R=repl
 const okAt=(i,n)=>Number.isInteger(i)&&i>=0&&i<n,okSet=(a,n)=>a==null||(Array.isArray(a)&&new Set(a).size==a.length&&a.every(i=>okAt(i,n)));
 const okRule=(r,n)=>!!r&&r.start>0&&[r.start,r.ret].every(Number.isFinite)&&Array.isArray(r.uma)&&r.uma.length==n&&r.uma.every(Number.isFinite)&&(r.goal==null||Number.isFinite(r.goal));
 const okTask=t=>t==null||(Array.isArray(t)&&t.length<10&&new Set(t).size==t.length&&t.every(y=>TASK.includes(y)));
+// 手动调整时一起改的场况
+const okTo=(t,n)=>t==null||(typeof t=='object'&&okAt(t.k,4*n)&&okAt(t.honba,100)&&okAt(t.sticks,100));
 const okRound=(r,n)=>!!r&&okSet(r.riichi,n)&&okSet(r.tenpai,n)&&okSet(r.nagashi,n)&&okSet(r.ri0,n)&&(r.note==null||typeof r.note=='string')&&(r.why==null||(typeof r.why=='string'&&r.why.length<20))&&(r.type=='abort'||r.type=='draw'||(r.type=='chombo'&&okAt(r.p,n))
-  ||(r.type=='adj'&&Array.isArray(r.d)&&r.d.length==n&&r.d.every(Number.isFinite))
+  ||(r.type=='adj'&&Array.isArray(r.d)&&r.d.length==n&&r.d.every(Number.isFinite)&&okTo(r.to,n))
   ||((r.type=='ron'?okAt(r.loser,n):r.type=='tsumo'&&r.w?.length==1)&&Array.isArray(r.w)&&r.w.length>0&&r.w.length<n&&new Set(r.w.map(w=>w?.p)).size==r.w.length&&r.w.every(w=>!!w&&okAt(w.p,n)&&(r.type!='ron'||w.p!=r.loser)
     &&w.han>0&&[w.han,w.fu??0,w.dora??0].every(x=>Number.isInteger(x)&&x>=0&&x<200)&&(w.yaku==null||(Array.isArray(w.yaku)&&w.yaku.every(y=>typeof y=='string'&&y.length<20)))&&(w.pao==null||(okAt(w.pao,n)&&w.pao!=w.p))&&okTask(w.tk))));
 const init=(n,rule)=>({k:0,honba:0,sticks:0,sc:Array(n).fill(rule.start)});
 function apply(st,r,n,rule){
   const s={...st,sc:[...st.sc]},D=st.k%n,d=Array(n).fill(0),wins=[],ri=r.riichi||[];
   const mv=(a,b,x)=>{d[a]-=x;d[b]+=x};
-  if(r.type=='adj'){r.d.forEach((x,i)=>d[i]+=x)}
+  if(r.type=='adj'){r.d.forEach((x,i)=>d[i]+=x);if(r.to){s.k=r.to.k;s.honba=r.to.honba;s.sticks=r.to.sticks}}
   else if(r.type=='chombo'){for(let p=0;p<n;p++)if(p!=r.p)mv(r.p,p,r.p==D||p==D?4000:2000)}
   else{
     ri.forEach(p=>{d[p]-=1000;s.sticks++});

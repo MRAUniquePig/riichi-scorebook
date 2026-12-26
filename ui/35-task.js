@@ -30,7 +30,7 @@ function vTask(g){const R=replay(g),h=R.h,e=tkEnd(g,R),W=e&&e.s>=0?e.s:-1,rv=rev
 const big1=(g,h)=>{let b=null;h.forEach((x,i)=>{for(const q of x.wins)if(!b||q.pts>b.q.pts)b={i,x,q}});return b&&`<li><h3>最大和牌</h3><p><strong>${kn(b.x.b,g.mode)}</strong><b class="n">${nf(b.q.pts)}</b></p><p class="dim sm">${esc(bigTxt(g,b))}<br>${esc([hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、'))}</p><button class="tx" data-a="jump" data-v="${b.i}">看这一局</button></li>`};
 // 提前收摊要再点一次确认；分出胜负了直接结算
 async function tkFin(){const g=lg(),R=replay(g),k='end'+g.id,s0=sig(g);if(!tkEnd(g,R)&&S.del!=k)return S.del=k;
-  if(await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=s0)return null;const{ri,...r}=strip(c);return{...r,final:[...replay(c).st.sc],status:'done'}},'已保存')){S.seats=[...g.seats];S.del='';S.live='';S.ri=[];S.hand=null;S.fp='';finG={id:g.id};location.hash='g-'+g.id}}
+  if(await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=s0)return null;const{ri,...r}=strip(c);return{...r,final:[...replay(c).st.sc],status:'done'}})){S.seats=[...g.seats];S.del='';S.live='';S.ri=[];S.hand=null;S.fp='';finG={id:g.id};location.hash='g-'+g.id}}
 const taskTxt=g=>{const R=replay(g),e=tkEnd(g,R),s=e?.s==1?1:0;return`${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}\n${tkSay(g,R,e)}\n`+[s,1-s].map(q=>`${duo(g,q)}：过了 ${R.tk[q].length} 个${R.tk[q].length?`（${R.tk[q].map(x=>x.t).join('、')}）`:''}`).join('\n')+'\n'+g.seats.map((p,i)=>nm(p)+' '+nf(g.final[i])).join('，')};
 // 个人页的一块：几胜几负，五个任务各过了几次
 const tkGs=()=>done().filter(g=>g.task&&inT(g));

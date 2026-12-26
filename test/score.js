@@ -44,6 +44,9 @@ eq(settle([30000,30000,20000,20000],ML).pt,[30,30,-30,-30]);
  for(let q=0;q<20000;q++){const n=q%2?4:3,u=[...Array(n)].map(()=>x(401)-200);u[n-1]-=u.reduce((a,b)=>a+b);const ru={start:25000,ret:25000+x(3)*2500,uma:u.map(v=>v/10),tie:q%3?'split':'seat'},sc=[...Array(n)].map(()=>25000+(x(7)-3)*100);sc[n-1]=25000*n-sc.slice(0,-1).reduce((a,b)=>a+b);
   const s=settle(sc,ru);sc.forEach((v,i)=>{const g=ru.tie=='split'?s.order.map((_,m)=>m).filter(m=>sc[s.order[m]]==v):[s.rank[i]-1];eq(Math.round(s.pt[i]*10),T((v-ru.ret)/100*g.length+g.reduce((a,m)=>a+u[m]+(m?0:(ru.ret-25000)*n/100),0),g.length)||0)})}
  const ru={...defRule(4),uma:[15.3,4.9,-5.1,-15.1]},gs=[...Array(400)].map(()=>{const f=[1,2,3].map(()=>x(500)*100);return{mode:4,rule:ru,seats:['a','b','c','d'],rounds:[],final:[...f,1e5-f.reduce((a,b)=>a+b)]}});for(const p of stats(gs))eq(p.pt,gs.reduce((a,g)=>a+Math.round(settle(g.final,ru).pt['abcd'.indexOf(p.id)]*10),0)/10)}
+// 手动调整连场况一起改：打到一半才开始记
+{const o=ap({type:'adj',d:[6200,-6300,-3000,2100],to:{k:5,honba:1,sticks:1}});eq(o.st,{k:5,honba:1,sticks:1,sc:[31200,18700,22000,27100]});eq(ap({type:'adj',d:[100,-100,0,0]},{...s0,k:3,honba:2,sticks:1}).st,{k:3,honba:2,sticks:1,sc:[25100,24900,25000,25000]});
+ const g={mode:4,len:'south',rule:defRule(4),seats:['a','b','c','d'],rounds:[{type:'adj',d:[7000,-3000,-2000,-2000],to:{k:7,honba:0,sticks:0}}]};eq(fin(g,replay(g)),'');g.rounds.push({type:'ron',w:[W(0,1)],loser:1,riichi:[]});eq(fin(g,replay(g)),'end')}
 // 随机守恒
 for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd=[];const x=m=>Math.floor(Math.random()*m);
  for(let i=0;i<14;i++){const ri=[...Array(n).keys()].filter(()=>x(4)==0),l=x(n),t=['ron','tsumo','draw','abort','chombo'][x(5)];let ws=[...Array(n).keys()].filter(p=>p!=l&&x(2)).map(p=>W(p,1+x(13)));if(!ws.length)ws=[W((l+1)%n,3)];
