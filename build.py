@@ -15,7 +15,7 @@ i=h.index('</script>',h.index('<script id="core">'))+9
 open('dist/t/index.html','w').write(h[:i]+r('test/mock.html')+f'<script src="seed.js?{time.time()}"></script>'+h[i:])
 for f in('test/seed.js','test/sweep.html'):open('dist/t/'+f[5:],'w').write(r(f).replace('@@KAI@@',r('web/fonts.txt').strip()))
 js=[m for m in re.findall(r'<script(?: id="core")?>(.*?)</script>',h,re.S)];open('dist/check.js','w').write('\n'.join(js));subprocess.run(['node','--check','dist/check.js'],check=True)
-subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test/yaku.js'],check=True);print(len(h.encode()),'字节')
+subprocess.run(['node','test/score.js'],check=True);subprocess.run(['node','test/yaku.js'],check=True);subprocess.run(['node','test/old.js'],check=True);print(len(h.encode()),'字节')
 # GitHub Pages 版：多了图标、离线和演示数据
 import hashlib;W='docs/';os.makedirs(W,exist_ok=True);H=lambda b:hashlib.sha256(b).hexdigest()[:10];rb=lambda f:open(f,'rb').read()
 # 贴图拆成三份：一打开就用得上的留在 tiles.css；书法字和名次、首页要用的几张牌放 more.css，紧接着下；其余的牌面和底纹放 rest.css，最后下。页面不等后两份

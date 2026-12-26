@@ -1,0 +1,21 @@
+// 贴旧账的随机测试（node test/old.js 种子 打印几份错的 做几份）：真实的一叠对局按随机排版写成文字，再认回来。只要存下来的和原来的不一样，就是“悄悄存错”
+const fs=require('fs');const c=fs.readFileSync(__dirname+'/../dist/index.html','utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const{oldRows,oldFit,oldMarks,PRE,settle}=new Function(c+';return{oldRows,oldFit,oldMarks,PRE,settle}')();const NOW=+new Date(2026,11,27,12);
+let sd=+process.argv[2]||5;const R=()=>(sd=sd*48271%2147483647)/2147483647,X=n=>Math.floor(R()*n),pk=l=>l[X(l.length)],P=p=>R()<p;
+const NAMES=['小林','阿哲','老周','Mia','大鹏','南风','Tom','王姐','K','小七','Leo','李四'];const r=PRE[4][0];
+const stat={};let wrong=0,lost=0,tot=0,shown=0;const T0=Date.now();
+for(let it=0;it<(+process.argv[4]||3000)&&Date.now()-T0<45000;it++){
+  const nn=pk([4,4,4,5,6]),K=[...NAMES].sort(()=>R()-.5).slice(0,nn),ng=1+X(14),fm=pk(['full','th','hun','qian','pt','ptp','both']),lay=pk(['tab','tab','csv','ws','pair','pairnl']),df=pk(['ymd','ymd-','cn','md','mdcn','md.','mdw','mdz','none','ymdhm','mmdd']);
+  if(fm=='both'&&!/pair/.test(lay))continue;if(lay=='ws'&&(nn>4||df=='ymdhm'))continue;if(df=='mmdd'&&!/tab|csv/.test(lay))continue;if(df=='md.'&&!/tab|csv/.test(lay))continue;if(lay=='csv'&&fm=='th')continue;
+  let t=+new Date(2026,X(12),1+X(20));if(t>NOW)t-=365*864e5;const step=pk([0,3,7,20]),merge=P(.3)&&/tab|csv/.test(lay),wk=P(.2)&&/tab|csv/.test(lay)&&df!='none',idx=P(.2)&&/tab|csv/.test(lay),sum=pk([0,0,'合计','合計','总分','本月合计','','Total']),talk=P(.15),truth=[],L=[];
+  const s={tab:'\t',csv:',',ws:' '}[lay];if(s)L.push([...(idx?['序号']:[]),...(df!='none'?['日期']:[]),...(wk?['星期']:[]),...K].join(s));let last='';const S=K.map(()=>0);let ok=1;
+  for(let i=0;i<ng;i++){const d=new Date(t);if(+d>NOW)break;const sel=K.map((_,j)=>j).sort(()=>R()-.5).slice(0,4).sort((a,b)=>a-b),a=[...Array(3)].map(()=>X(480)*100-3000),f=[...a,100000-a.reduce((x,y)=>x+y,0)],pt=settle(f,r).pt;if(f[3]<-2e4||/^pt/.test(fm)&&new Set(f).size<4||pt.every(x=>Math.abs(x)<1)){ok=0;break}
+    const y=d.getFullYear(),m=d.getMonth()+1,q=d.getDate(),w='日一二三四五六'[d.getDay()],p2=x=>String(x).padStart(2,'0'),ds={ymd:`${y}/${m}/${q}`,'ymd-':`${y}-${p2(m)}-${p2(q)}`,cn:`${y}年${m}月${q}日`,md:`${m}/${q}`,mdcn:`${m}月${q}日`,'md.':`${m}.${q}`,mdw:`${m}/${q}(${w})`,mdz:`${m}/${q} 周${w}`,none:'',ymdhm:`${y}/${m}/${q} ${19+X(4)}:${p2(X(60))}`,mmdd:p2(m)+p2(q)}[df];
+    const W=j=>{const v=f[j],g=pt[j];return fm=='full'?String(v):fm=='th'?(v<0?'-':'')+Math.abs(v).toLocaleString('en-US'):fm=='hun'?String(v/100):fm=='qian'?String(v/1000):fm=='pt'?String(g):fm=='ptp'?(g<0?'':'+')+g.toFixed(1):`${v}(${g<0?'':'+'}${g})`};sel.forEach((k,j)=>S[k]+=pt[j]);
+    if(s){const row=K.map(()=>'');sel.forEach((k,j)=>row[k]=W(j));L.push([...(idx?[i+1]:[]),...(df!='none'?[merge&&ds==last?'':ds]:[]),...(wk?['周'+w]:[]),...row].join(s))}
+    else{const it=sel.map((k,j)=>K[k]+(fm=='full'||fm=='th'||fm=='ptp'||fm=='both'?pk(['',' ',':']):' ')+W(j));L.push(lay=='pair'?[ds,...it].filter(Boolean).join(pk([' ','，','  '])):(ds&&ds!=last?ds+'\n':'')+it.join(' '))}
+    last=ds;truth.push([df=='none'?'':`${y}/${m}/${q}`,...sel.map((k,j)=>[K[k],f[j]]).sort().map(x=>x.join('='))].join(' '));if(talk&&P(.2))L.push(pk(['今天手气真好','（大鹏迟到）','下次一定赢回来！','12月战绩']));if(P(.7))t+=step*864e5}
+  if(!ok||!truth.length)continue;if(sum!==0&&s&&truth.length>1&&nn==4)L.push([...(idx?['']:[]),...(df!='none'?[sum]:[]),...(wk?['']:[]),...S.map(x=>+x.toFixed(1))].join(s));
+  const txt=L.join('\n'),rows=oldRows(txt,NOW),g=rows.filter(x=>!x.err),mk=oldMarks(g,r),out=[],bad=rows.filter(x=>x.err).length;g.forEach((x,i)=>{if(mk[i])return;const o=oldFit(x.v,r);if(o.err)return;out.push([x.day?x.day.join('/'):'',...x.names.map((n,i)=>[n,o.final[o.o?o.o.indexOf(i):i]]).sort().map(x=>x.join('='))].join(' '))});
+  const need=[...truth];let w=0;for(const o of out){const k=need.indexOf(o);if(k<0)w++;else need.splice(k,1)}tot+=truth.length;wrong+=w;lost+=need.length;const k=[lay,fm,df].join(' ');if(w||need.length){stat[k]=(stat[k]||0)+1;if(shown++<(+process.argv[3]||5))console.log('———',k,'多存错',w,'没认出',need.length,'标红',bad,'\n'+txt.slice(0,700),'\n少：',need.slice(0,2),'\n错：',out.filter(x=>!truth.includes(x)).slice(0,2),rows.filter(x=>x.err).slice(0,2).map(x=>x.err),mk.filter(Boolean).slice(0,2))}}
+if(wrong||lost){console.error({场:tot,悄悄存错:wrong,没认出:lost},stat);process.exit(1)}console.log(`旧账 ok：随机 ${tot} 场，写成各种样子都认得回来`)
