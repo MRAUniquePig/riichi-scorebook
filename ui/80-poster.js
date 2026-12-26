@@ -74,7 +74,7 @@ async function pDay(k,gs){
   if(!gs.length)return;const R=gs.map(g=>settle(g.final,g.rule)),P=Object.create(null);gs.forEach((g,j)=>g.seats.forEach((q,i)=>{const e=P[q]??={pt:0,r:Array(gs.length).fill(0),w:0};e.pt+=R[j].pt[i];e.r[j]=R[j].rank[i];if(R[j].rank[i]==1)e.w++}));
   const l=Object.entries(P).sort((a,b)=>b[1].pt-a[1].pt),n=gs.length,per=n<=10?n:Math.ceil(n/Math.ceil(n/10)),rows=Math.ceil(n/per),p=await pen(900+l.length*(150+rows*80)+800,'东南西北一二三四局本场'),[dd,wk]=dn(k).split(' ');let y=134;
   const a=p.t(dd,PX,y,'s',76);p.t(`${wk||''}　${n} 场`,PX+a+28,y,'t',34,{f:PC.d});
-  const[w0,q0]=l[0],tw=n<=3?124:Math.min(124,(PW-2*PX)/Math.min(n,7)-14),pr=Math.max(1,Math.floor((PW-2*PX+14)/(tw+14)));
+  const[w0,q0]=l[0],wn=q0.r.filter(Boolean).length,pr=Math.ceil(wn/Math.ceil(wn/8)),tw=Math.min(124,(PW-2*PX+14)/pr-14); // 八场以内一行，再多就分匀，不剩一张在下一行
   y+=54;const mine=q0.r.filter(Boolean),info=`${mine.length} 场，一位 ${q0.w} 次`,big=(a,b,k,w)=>p.wid(nm(w0),'b',k)+p.wid(sg(q0.pt),'n',a)+36>w?b:a;if(mine.length<3){const X=PX+mine.length*152+24,nw=p.t(sg(q0.pt),PW-PX,y+158,'n',big(150,112,60,PW-PX-X),{al:'r'});mine.forEach((r,i)=>p.tile(r,PX+i*152,y+12,132));p.t(nm(w0),X,y+100,'b',70,{mw:PW-PX-X-nw-36,min:36});p.t(info,X,y+152,'t',30,{f:PC.d});y+=246}else{const ns=big(190,136,70,PW-2*PX),nw=p.wid(sg(q0.pt),'n',ns);p.t(nm(w0),PX,y+104,'b',82,{mw:PW-2*PX-nw-50,min:44});p.t(info,PX,y+158,'t',31,{f:PC.d});p.t(sg(q0.pt),PW-PX,y+158,'n',ns,{al:'r'});y+=206;
   mine.forEach((r,i)=>p.tile(r,PX+(i%pr)*(tw+14),y+Math.floor(i/pr)*(tw*1.34+30),tw));y+=Math.ceil(mine.length/pr)*(tw*1.34+30)+30}
   const x1=PW-PX-190,cw=Math.min(74,(x1-PX-250)/per),x0=x1-per*cw,t=Math.min(52,cw-8),rh=t*1.34+16;
