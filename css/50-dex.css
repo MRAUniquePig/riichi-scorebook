@@ -94,3 +94,7 @@ details{margin-top:0!important}summary{cursor:pointer;list-style:none;min-height
 .tlv{--w:min(23px,330px/var(--u),(var(--cq) - var(--g)*1px)/var(--u));margin-top:8px}.ym .tlv{grid-column:1/-1}.mx .tlv{flex:1 0 100%}.hist .tln{grid-column:1/-1;text-align:start;font-size:13px;line-height:18px;color:var(--dim);margin-bottom:-4px}.hist .tlv{grid-column:1/-1;--w:min(19px,300px/var(--u),(var(--cq) - var(--g)*1px)/var(--u));margin:-2px 0 7px}
 @container card (min-width:620px){.hist .tlv{order:9;margin:-4px 0 2px 103px}.hist .tln{order:9;margin:-2px 0 -4px 103px}}
 @supports not (overflow:clip){.river{clip-path:inset(-30px 0)}}
+/* 360、375 宽：这两排按钮各占一行，不折 */
+@media(min-width:346px) and (max-width:389px),(max-height:500px) and (min-width:560px) and (max-width:720px){.yr:not(.yy){gap:5px}header .pan .yr:not(.yy) button:not(.yb0){padding-inline:9px;font-size:14px}header .pan .yr:not(.yy) .yb0{padding-inline:12px;white-space:nowrap}main>.fin{gap:4px;padding-inline:0;justify-content:space-between}main>.fin>button{padding-inline:12px;font-size:15px}main>.fin>.tx{padding-inline:6px}}
+@media(max-width:335px){.opt .seg button{padding-inline:7px;font-size:15px;white-space:nowrap}.ks :is(th,td){white-space:nowrap;padding-inline:4px}.ks td:first-child{gap:8px}.ks .xh{--w:17px}.hero.hero h2{font-size:26px}.card th{white-space:nowrap;letter-spacing:-.02em}.nm2{overflow-wrap:anywhere}}
+@media(max-height:500px) and (min-width:560px) and (max-width:655px){.yr.yr{flex-wrap:wrap}header .pan .yr.yr.yr .yb0{flex:1 0 100%}.lost.lost h2,.hd.hd h2{font-size:30px}}

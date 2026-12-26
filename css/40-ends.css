@@ -105,3 +105,4 @@ details summary{cursor:pointer;color:var(--dim);padding:10px 0;font-size:15px;li
 .olf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hd+.lob{padding-top:14px}
 .olm summary{min-height:44px;display:flex;align-items:center;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.acts>p{flex-basis:100%;margin:0}
+.kmu{display:flex;align-items:center;gap:14px;margin-top:10px}.kmu .up{flex:none;--w:26px}
