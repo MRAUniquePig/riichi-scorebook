@@ -82,7 +82,7 @@ async function save(path,data,msg){
 const why=e=>({invalid_argument:'没有保存：你只有查看权限，请让拥有者邀请你为编辑者',quota_exceeded:'没有保存：存储空间已满',conflict:OT+'刚改过，已换成最新的，请看一下再记',ri:'立直刚有变化，请核对后再点一次',gone:'没有保存：链接已经换了，请再要一次新链接',offline:'网络不通，没有保存。连上后再点一次',bad:'没有保存：内容不对，请刷新后再试'})[e?.code]||(LS?'没有保存，请刷新后再试':'没有保存，请检查网络后重试');
 // 立直标记存在对局里，所有手机同步。连着点几下也按顺序存；这一局已经被记掉就作罢，不能算到下一局
 let rq=Promise.resolve(),rw=0,later=()=>{};
-const syncRi=()=>{const g=lg();if(g&&!rw&&S.hand?.at==null)S.ri=[...(g.ri||[])]};
+const syncRi=()=>{const g=lg();if(g&&!rw&&S.hand?.at==null){const b=S.ri;S.ri=[...(g.ri||[])];S.hand?.w?.forEach(w=>{if(b.includes(w.p)!=S.ri.includes(w.p))riW(w)})}};
 function mark(i,on=!S.ri.includes(i)){
   if(on==S.ri.includes(i))return;S.ri=tog(S.ri,i);if(S.hand?.at!=null)return;const id=S.live,n=(lg()?.rounds||[]).length,cur=()=>games.find(g=>g.id==id&&g.status=='live');rw++;
   rq=rq.then(async()=>{for(let k=0;k<4;k++){const g=cur();if(!g||!db)return;if((g.rounds||[]).length!=n){if(on)toast('这一局刚刚记完了，立直没有加上');return}

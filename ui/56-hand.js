@@ -35,7 +35,8 @@ function bpDraw(){
   if(at)(d.querySelector(`[data-v="${at}"]:not(:disabled)`)||d.querySelector('.bpk button:not(:disabled)'))?.focus()}
 const BA={
   bpo:v=>{const w=v?null:curW(),g=w&&lg();if(!v&&!w)return;const n=g?g.mode:mode(),st=g&&replay(cut(g,S.hand.at)).st,D=st?st.k%n:0,ts=w?S.hand.type=='tsumo':!!bp&&!bp.w&&bp.ts;
-    if(!bp||bp.w!==w||bp.ts!=ts||bp.n!=n){const q=w?.tl&&tlP(w.tl);bp={w,ts,n,h:q?[...q.h,q.w]:[],m:q?q.m:[],md:'h',ex:q?(w.yaku||[]).filter(y=>SITY.includes(y)):[],dora:w?.dora||0,rw:0,sw:0}}if(g){bp.D=D;bp.rw=Math.floor(st.k/n)%4;bp.sw=(w.p-D+n)%n}if(bpR()){bp.m=bp.m.filter(x=>x.k=='a');bp.ex=bp.ex.filter(x=>x!='立直')}
+    // 算过的从记下的牌重新摆；摆到一半关掉的接着摆。面板上已经选了的立直、一发、海底、宝牌，以面板上的为准
+    const q=w?.tl&&tlP(w.tl);if(q||!bp||bp.w!==w||bp.ts!=ts||bp.n!=n)bp={w,ts,n,h:q?[...q.h,q.w]:[],m:q?q.m:[],md:'h',ex:[],dora:0,rw:0,sw:0};if(w?.yaku?.length){bp.ex=w.yaku.filter(y=>SITY.includes(y));bp.dora=w.dora||0}if(g){bp.D=D;bp.rw=Math.floor(st.k/n)%4;bp.sw=(w.p-D+n)%n}if(bpR()){bp.m=bp.m.filter(x=>x.k=='a');bp.ex=bp.ex.filter(x=>x!='立直')}else if(!bp.ex.some(y=>/立直/.test(y)))bp.ex=bp.ex.filter(y=>y!='一发');bp.ex=bp.ex.map(y=>/^[天地]和$/.test(y)?bp.sw?'地和':'天和':y);
     bpDraw();const d=$('#dlg');if(!d.open)d.showModal();hSync()},
   bp:v=>{const[a,x]=v.split(','),{h}=bp,full=bpN()==14;if(a=='a'){const q=bpAdd(+x);if(!q)return;Object.assign(bp,q);bp.md='h';if(bp.m.some(y=>y.k!='a'))bp.ex=bp.ex.filter(y=>!/立直|一发|^[天地]和$/.test(y));if(bp.m.length)bp.ex=bp.ex.filter(y=>!/^[天地]和$/.test(y))}
     else if(a=='r')bp.h=full?[...h.filter((_,i)=>i!=x),h[x]]:h.filter((_,i)=>i!=x);

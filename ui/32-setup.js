@@ -3,7 +3,9 @@
 function setTo(f){const to=f.s0.map(p=>f.seats.indexOf(p)),free=()=>[...to.keys()].filter(j=>!to.includes(j));to.forEach((j,i)=>{if(j<0&&free().includes(i))to[i]=i});to.forEach((j,i)=>{if(j<0)to[i]=free()[0]});return to}
 const setMv=f=>f.seats.some((p,i)=>p!=f.s0[i]&&f.s0.includes(p)); // 有没有人换了位子
 const setR=f=>f.rv=='k'?f.rule:f.rv=='c'?rule(f.mode):{...PRE[f.mode][+f.rv]};
-const setG=(f,g)=>{const to=f.by=='s'?[...f.s0.keys()]:setTo(f);return{...g,seats:[...f.seats],len:f.len,rule:setR(f),rounds:(g.rounds||[]).map(r=>reseat(r,to)),ri:(g.ri||[]).map(i=>to[i])}};
+// 哪几局的场风自风变了、照牌重算过，存完说一声
+const chT=({g,ch})=>ch.length?`${ch.map(i=>stT(replay(g).h[i].b,g.mode)).join('、')}换了风，照那手牌重算了`:'';
+const setF=(f,g)=>{const to=f.by=='s'?[...f.s0.keys()]:setTo(f);return tlFix(g,{...g,seats:[...f.seats],len:f.len,rule:setR(f),rounds:(g.rounds||[]).map(r=>reseat(r,to)),ri:(g.ri||[]).map(i=>to[i])})},setG=(f,g)=>setF(f,g).g;
 function setOut(){const f=S.form,g=games.find(x=>x.id==f.id),q=fSeat(),e=$('#fm');if(!g||!e)return;$('#fsave').disabled=q.miss||!!q.dup.length;const k=(g.rounds||[]).length,mv=k&&setMv(f);$('#setby').hidden=!mv;
   const sv=$('#fsave');sv.innerHTML='保存';if(q.miss)return e.textContent='还有人没选';const a=setG(f,g),st=replay(a).st,nw=f.seats.filter(p=>!f.s0.includes(p)),same0=JSON.stringify(canon([a.seats,a.rule,a.len]))==JSON.stringify(canon([g.seats,g.rule,g.len]));if(k&&!same0)sv.innerHTML=`<span>保存</span><small>改完是${stT(st,g.mode)}</small>`;
   e.innerHTML=!k?'还没记过，直接改就行。':same0?`已经记了 ${k} 局。`:`<span>改完是${stT(st,g.mode)}，${a.seats.map((p,i)=>`<span class="nb">${esc(nm(p))} <b class="n">${nf(st.sc[i])}</b>${i<g.mode-1?'，':nw.length?'。':''}</span>`).join('')}${nw.length?`<span class="nb">前面 ${k} 局也算 ${nw.map(p=>esc(nm(p))).join('、')} 的</span>`:''}</span>`;dSave()}
@@ -15,7 +17,7 @@ function vSet(f){const g=games.find(x=>x.id==f.id),n=f.mode,cu=rule(n),name=f.ru
   <p id="fm" role="status"></p><div class="two"><button data-a="cancelform">取消</button><button class="go" id="fsave" data-a="saveset">保存</button></div></section>`]}
 const SA={setg:()=>{const g=lg();S.form={kind:'set',id:g.id,sig:sig(g),mode:g.mode,task:g.task,len:g.len,rule:g.rule,seats:[...g.seats],s0:[...g.seats],by:'p',rv:'k'};S.hand=null;scrollTo(0,0)},
   setby:v=>{S.form.by=v},setlen:v=>{S.form.len=v},
-  saveset:async()=>{const f=S.form;if(!seatsOk(f.seats,f.mode))return;if(await save('games/'+f.id,()=>{const c=games.find(g=>g.id==f.id);return!c||c.status!='live'||sig(c)!=f.sig?null:setG(f,strip(c))},'已改好')){S.form=null;S.seats=[...f.seats];S.len=f.len;unTo(undone.filter(q=>q.id!=f.id));syncRi();scrollTo(0,0)}}};
+  saveset:async()=>{const f=S.form;let ch='';if(!seatsOk(f.seats,f.mode))return;if(await save('games/'+f.id,()=>{const c=games.find(g=>g.id==f.id);return!c||c.status!='live'||sig(c)!=f.sig?null:(q=>(ch=chT(q),q.g))(setF(f,strip(c)))},'已改好')){if(ch)toast('已改好。'+ch,null,8000);S.form=null;S.seats=[...f.seats];S.len=f.len;unTo(undone.filter(q=>q.id!=f.id));syncRi();scrollTo(0,0)}}};
 /* ---------- 结算以后改某一局 ---------- */
 // S.fx 是正在改的那一场。改完、取消都回到成绩单
 const unfix=()=>{const id=S.fx;S.fx='';if(id&&id==S.live){S.live='';location.hash='g-'+id}};

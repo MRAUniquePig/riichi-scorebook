@@ -105,13 +105,13 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{if(S.fx)return endHand();S.live='';S.hand=null;S.ri=[];offTab()},
   diff:()=>{diff=!diff},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
-  ri:v=>{if(!S.ri.includes(+v)&&poor(+v))return;mark(+v);if(!S.ri.includes(+v))noRi(S.hand?.w.find(w=>w.p==v));four()},
+  ri:v=>{const w=S.hand?.w?.find(w=>w.p==v);if(!S.ri.includes(+v)){if(poor(+v))return;if(w?.open&&w.yaku?.length)return toast(nm(lg().seats[v])+' 这手副露了，不能立直')}mark(+v);riW(w);four()},
   // 选四家立直就把没放棒子的几家补上；改选别的，再把补的收回来
   why:v=>{const h=S.hand,n=lg().mode;for(const i of h.add||[])mark(i,false);h.add=[];h.why=h.why==v?'':v;if(h.why!=AB[4][0])return;const l=[...Array(n).keys()].filter(i=>!S.ri.includes(i));if(l.some(poor))return h.why='';h.add=l;l.forEach(i=>mark(i,true))},
   ab4:async()=>{A.hand('abort');await A.commit()},pao:v=>{const w=curW();w.pao=w.pao==+v?null:+v},iam:v=>{me=v;try{localStorage.setItem('me',me)}catch{}},
   seat:v=>{const h=S.hand,i=+v,W=()=>{const d=S.dft;S.dft=null;return{han:0,fu:30,...d,p:i}};
     if(!h||h.type=='abort'||h.type=='adj')A.ri(i);
-    else if(h.type=='tsumo'){h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i,...(h.w[0].tk?{tk:h.w[0].tk.filter(t=>!tkHad({p:i}).includes(t))}:{}),...(h.w[0].yaku?{yaku:h.w[0].yaku.map(y=>/^[天地]和$/.test(y)?replay(cut(lg(),h.at)).st.k%lg().mode==i?'天和':'地和':y)}:{})}:W()];if(!S.ri.includes(i))noRi(h.w[0])}
+    else if(h.type=='tsumo'){const k=okT(h.w[0]);h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i,...(h.w[0].tk?{tk:h.w[0].tk.filter(t=>!tkHad({p:i}).includes(t))}:{}),...(h.w[0].yaku?{yaku:h.w[0].yaku.map(y=>/^[天地]和$/.test(y)?replay(cut(lg(),h.at)).st.k%lg().mode==i?'天和':'地和':y)}:{})}:W()];if(h.w[0])k?reT(h.w[0]):S.ri.includes(i)?addRi(h.w[0]):noRi(h.w[0])}
     else if(h.type=='ron'){if(h.w.some(w=>w.p==i)){h.w=h.w.filter(w=>w.p!=i);h.cur=0}else if(h.loser==i)h.loser=null;else if(!h.w.length||h.loser!=null){h.w=[...h.w,W()];h.cur=h.w.length-1;h.ym=false}else h.loser=i}
     else if(h.type=='draw'){if(h.nm)h.nagashi=tog(h.nagashi,i);else if(!S.ri.includes(i))h.tenpai=tog(h.tenpai,i);else toast('立直的人自动算听牌')}
     else if(h.type=='chombo')h.p=h.p==i?null:i},
@@ -136,15 +136,15 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   open:()=>{const w=curW(),had=w.yaku?.length;if(w.open&&S.hand.type=='tsumo'&&w.yaku?.includes('对对和'))return toast(SI);w.open=!w.open;w.yaku=w.open?(w.yaku||[]).filter(n=>YK[yIx(n)]?.[2]):had&&!w.yaku.some(isYm)?[...new Set([...preY(w),...w.yaku])].sort((a,b)=>yIx(a)-yIx(b)):w.yaku||[];if(had&&!w.yaku.length)w.han=0;reY(w)},
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
-  edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];if(+v==0&&midG(g)){A.adjm(1);S.hand.mid=true}scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w){const st=replay(cut(g,at)).st,n=g.mode;for(const w of r.w)if(w.tl&&!tlOk(w,{ts:r.type=='tsumo',rw:Math.floor(st.k/n)%4,sw:(w.p-st.k%n+n)%n,n},g.rule))delete w.tl}
+  edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x||+v==0&&midG(g)?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];if(+v==0&&midG(g)){A.adjm(1);S.hand.mid=true}scrollTo(0,0)},
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w){const st=replay(cut(g,at)).st;for(const w of r.w)if(w.tl&&!tlOk(w,tlCx(st,r,w.p,g.mode),g.rule))delete w.tl}
     if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,fq,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const fx=S.fx==g.id&&g.id,was=fx&&fin(g,replay(g)),sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]} // 错和退回立直棒，记下来，撤销时还原
     if(at==null)S.hand.sent=(g.rounds||[]).length; // 存上的那一刻就收起面板，不拿新场况再画一遍
-    const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
-      return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:c.rounds.map((q,i)=>i==at?r:q))}});
+    let ch='';const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
+      return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:(()=>{const f=tlFix(c,{...c,rounds:c.rounds.map((q,i)=>i==at?r:q)},at);ch=chT(f);return f.g.rounds})())}});
     if(!x&&S.hand)delete S.hand.sent;
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const w=busy;await idle();const g=lg(),n=g?.rounds?.length||0;if(n<+v)return w||toast('这一局已经撤销了');if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=n==midG(g)?'开头':kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...((l.type=='chombo'?l.ri0:l.riichi)||[])]}});

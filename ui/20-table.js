@@ -32,6 +32,11 @@ const yOk=(y,w,h,D)=>!(h.type=='ron'?TSY:RNY).includes(y)&&!(y=='天和'&&w.p!=D
 const preY=w=>[...(w.open?[]:[...(S.ri.includes(w.p)?['立直']:[]),...(S.hand.type=='tsumo'?['门前清自摸和']:[])]),...(w.tk||[]).filter(t=>!w.open||YK[yIx(t)][2])];
 const isYm=n=>YK.find(y=>y[0]==n)?.[1]>12,ymOnly=w=>w?.han>12&&!w.yaku?.some(n=>!isYm(n)),yIx=n=>YK.findIndex(y=>y[0]==n);
 const noRi=w=>{if(w?.yaku?.some(y=>RIY.includes(y))){w.yaku=w.yaku.filter(y=>!RIY.includes(y));if(!w.yaku.length)w.han=0;reY(w)}};
+// 点出过牌的，场况变了照牌重算；没有牌的，补上或者去掉“立直”
+const cxT=w=>{const g=lg();return tlCx(replay(cut(g,S.hand.at)).st,S.hand,w.p,g.mode)},okT=w=>!!w?.tl&&tlOk(w,cxT(w),lg().rule);
+const reT=w=>{const r=tlRe(w,cxT(w),lg().rule,S.ri.includes(w.p));if(!r){w.yaku=[];w.han=0;return}Object.assign(w,{yaku:r.yaku,open:!!r.open,dora:r.dora||0,han:r.han,fu:r.fu,fs:true,fq:true});if(w.han<5&&!cmf(S.hand).includes(w.fu))S.hand.mf=true};
+const addRi=w=>{if(w?.yaku?.length&&!w.open&&!w.yaku.some(y=>/立直/.test(y)||isYm(y))){w.yaku=['立直',...w.yaku].sort((a,b)=>yIx(a)-yIx(b));reY(w)}};
+const riW=w=>{if(w)okT(w)?reT(w):S.ri.includes(w.p)?addRi(w):noRi(w)};
 const fuFix=w=>w.yaku?.includes('七对子')?25:w.yaku?.includes('平和')?(S.hand.type=='tsumo'?20:30):0;
 // 门清荣和至少 40 符（平和、七对子除外）。没立直、选的役副露与否番数一样时，看不出是不是门清，30 符也放行
 const shut=w=>!w.open&&(S.ri.includes(w.p)||(w.yaku||[]).some(n=>{const y=YK[yIx(n)];return y&&y[1]!=y[2]}));

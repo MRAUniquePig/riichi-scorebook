@@ -329,6 +329,19 @@ function tlP(s){if(typeof s!='string'||s.length>60)return null;const[a,b,c='']=s
 // 牌和记下的役、番、符还对得上（记完又手动改过的就对不上了）
 const SITY=['立直','两立直','一发','岭上开花','抢杠','海底摸月','河底捞鱼','天和','地和'];
 function tlOk(w,o,rule){const q=tlP(w.tl);if(!q)return false;const r=handY({...o,...q,ex:(w.yaku||[]).filter(y=>SITY.includes(y)),dora:w.dora||0},rule);return!!r&&!r.no&&r.han==w.han&&(r.han>4||r.fu==w.fu)&&!!r.open==!!w.open&&[...r.yaku].sort()+''==[...w.yaku||[]].sort()+''}
+// 这一手的场况：第几家和、什么场、自摸还是荣和
+const tlCx=(st,r,p,n)=>({ts:r.type=='tsumo',rw:Math.floor(st.k/n)%4,sw:(p-st.k%n+n)%n,n});
+// 场况变了（补了立直、换了人、换了庄），照牌重算这一手。ri 是现在有没有立直。没有役了，或者副露了还立直，返回 null
+function tlRe(w,o,rule,ri){const q=tlP(w.tl);if(!q||ri&&q.m.some(x=>x.k!='a'))return null;let ex=(w.yaku||[]).filter(y=>SITY.includes(y)).map(y=>/^[天地]和$/.test(y)?o.sw?'地和':'天和':y);
+  if(!ri)ex=ex.filter(y=>!/立直|一发/.test(y));else if(!ex.some(y=>/立直/.test(y)))ex.unshift('立直');const r=handY({...o,...q,ex,dora:w.dora||0},rule);return r&&!r.no?r:null}
+/* 改了前面某一局、改了开头或座位，后面几局的庄和场可能跟着变：照牌算的几手按新的场风自风重算。a 是改之前的，b 是改好的，两边的局一一对应，at 是正在改的那一局。
+   原来就和牌对不上的（手动改过）不动；重算后没有役了，番符不动，只把牌拿掉。返回改好的对局和重算了哪几局 */
+function tlFix(a,b,at){
+  if(!(b.rounds||[]).some(r=>r.w?.some(w=>w.tl)))return{g:b,ch:[]};const n=b.mode,H=replay(a).h,rounds=[],ch=[];
+  b.rounds.forEach((r,i)=>{const o=a.rounds[i];if(i==at||!o?.w||!r.w?.some(w=>w.tl))return rounds.push(r);const st=replay({...b,rounds}).st;
+    rounds.push({...r,w:r.w.map((w,j)=>{const v=o.w[j];if(!w.tl||!v||!tlOk(v,tlCx(H[i].b,o,v.p,n),a.rule))return w;const c=tlCx(st,r,w.p,n);if(tlOk(w,c,b.rule))return w;const x=tlRe(w,c,b.rule,(r.riichi||[]).includes(w.p)),{tl,dora,open,...y}=w;if(!ch.includes(i))ch.push(i);
+      return x?{...y,yaku:x.yaku,han:x.han,fu:x.fu,...(x.dora?{dora:x.dora}:{}),...(x.open?{open:true}:{}),tl}:{...y,...(dora?{dora}:{}),...(open?{open}:{})}})})});
+  return{g:{...b,rounds},ch}}
 // 差一张和牌时，听哪些牌（自己已经用掉四张的不算）
 const waitH=o=>TN.map((_,t)=>t).filter(t=>!(o.n==3&&t>0&&t<8)&&handY({...o,w:t},{}));
 
@@ -438,6 +451,7 @@ function oldMarks(rows,r){
       if(z!=za&&(z?P[i-1]:P[i])){const[p,q]=z?[x.v,to(x,a,P[i-1])]:[y,P[i]],same=p.every((c,j)=>Math.abs(c-q[j])<.06),v=z?y:x.v,ord=p.every((c,j)=>p.every((d,m)=>(c-d)*(v[j]-v[m])>=0));
         if(same)return void(mk[z?i:i-1]='dup');if(z&&ord)return void(mk[i]='像是上一行那场的得分，但和规则算出来的不一样')}}
     if(!oldZ(x.v))return;const t=Object.create(null),u=Object.create(null);for(let j=i-1,k=0;j>=0;j--){if(mk[j]||!P[j])continue;k++;rows[j].names.forEach((n,m)=>{t[n]=(t[n]||0)+P[j][m];u[n]=(u[n]||0)+rows[j].v[m]});if(k>1&&[t,u].some(t=>x.names.every((n,m)=>Math.abs((t[n]||0)-x.v[m])<.06)))return void(mk[i]='和上面几场加起来一样，像是合计')}
-    const ok=rows.slice(0,i).filter((_,j)=>P[j]&&!mk[j]);if(x.nd&&(i>1&&ok.length>1&&!ok.some(o=>oldZ(o.v))||x.nd==2&&i==rows.length-1))mk[i]='像是合计。真是一场，就在这一行前面写上日期'});
+    // 上面有写错的行，合计就对不上了：把错的那几行也加进去，错几行就许几列对不上，别的列都对得上就是合计。连数都没认出来的（nd 是 2）没法加，最后一行就当合计。后面还有认得出的场就不算
+    const ok=rows.slice(0,i).filter((_,j)=>P[j]&&!mk[j]),bad=rows.slice(0,i).filter((o,j)=>o.v&&F[j]?.err),tot=()=>(x.nd==2||bad.length)&&!P.some((p,j)=>j>i&&p)&&(x.nd==2||[t,u].some(t=>x.names.filter((n,m)=>Math.abs((t[n]||0)+bad.reduce((a,o)=>a+(o.v[o.names.indexOf(n)]||0),0)-x.v[m])<.06).length>=Math.max(2,x.names.length-bad.length)));if(x.nd&&(i>1&&ok.length>1&&!ok.some(o=>oldZ(o.v))||tot()))mk[i]='像是合计。真是一场，就在这一行前面写上日期'});
   return mk;
 }

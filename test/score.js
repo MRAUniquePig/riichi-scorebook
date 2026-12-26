@@ -1,6 +1,6 @@
 const fs=require('fs'),a=require('assert');const h=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
 const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}=new Function(c+';return{tlS,tlP,tlOk,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}')();
+const {tlS,tlP,tlOk,tlCx,tlFix,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}=new Function(c+';return{tlS,tlP,tlOk,tlCx,tlFix,handY,reseat,endSc,gameIn,gameOut,qrCode,TASK,tkOf,tkEnd,tkStats,okTask,fuOk,fuLow,fuSum,oldRows,oldFit,oldMarks,oldDay,FU,fin,paoN,AB,yakuHan,drawNeed,need,bests,payTxt,YK,HAN,apply,init,settle,replay,parts,stats,defRule,PRE,base}')();
 const ML=PRE[4][1],R={...ML,kiri:false},s0=init(4,R),W=(p,han,fu=30)=>({p,han,fu}),ap=(r,s=s0,n=4,u=R)=>apply(s,r,n,u);
 const eq=(x,y)=>a.deepStrictEqual(x,y);
 eq(ap({type:'ron',w:[W(1,3)],loser:0}).d,[-3900,3900,0,0]);
@@ -75,6 +75,9 @@ for(const[k,pr,wt,open,ts,f]of[[[0,0,0,0,0,0,0,0],0,0,0,0,30],[[0,0,0,0,0,0,0,0]
  eq(N4('小林+40 阿哲0 老周-12 Mia-28'),[A+' 40 0 -12 -28']);eq(N4('小林 17800 阿哲0 老周 15400 Mia66800'),[A+' 17800 0 15400 66800']);eq(N4('小林 17800(-12.2) 阿哲0(-40) 老周15400(-4.6) Mia66800(+56.8)'),[A+' 17800 0 15400 66800']);eq(N4('小林 17800 阿哲0 22000 老周 15400 Mia44800')[0].split(' ')[1],'阿哲0');
  eq(G(T('序号 日期 星期 '+A+'\n1 3.14 周六 '+V+'\n2 4.3 周五 '+V2+'\n3  周五 '+V)),['2026/3/14 '+V,'2026/4/3 '+V2,'2026/4/3 '+V]);
  eq(G(H+T('昨天 +35 +10 -15 -30\n12/2 +35 -30 +10 -15\n +70 -20 -5 -45')),['✗','2026/12/2 45000 10000 30000 15000','✗']);eq(G(H+T('12/1 '+V+'\n12/2 '+V2+'\n +60 +40 -45 -55')).at(-1),'✗');eq(oldRows('小林45000(+35) 阿哲30000(+10) 老周15000(-15) Mia10000(-30)',NW)[0].p,[35,10,-15,-30]);eq(N4('小林45k阿哲30k老周15kMia10k'),['✗']);
+ // 上面有一行写错，最底下没写“合计”的那行也不能当成一场
+ eq(G('\t小林\t阿哲\t老周\tMia\n'+T('12/1 35 10 -15 -30\n12/2 10 35 -30 -14\n12/3 35 10 -15 -30\n 80 55 -60 -75')).map(x=>x=='✗'),[false,true,false,true]);eq(G('\t小林\t阿哲\t老周\tMia\n'+T('12/1 35 10 -15 -30\n12/2 10 35 x -15\n12/3 35 10 -15 -30\n 80 55 -60 -75\n 1 2 3 4')).map(x=>x=='✗'),[false,true,false,true,true]);
+ eq(G('\t小林\t阿哲\t老周\tMia\n'+T('12/1 35 10 -15 -30\n 10 35 -30 -14\n 35 10 -15 -30\n 10 -15 35 -30')).map(x=>x=='✗'),[false,true,false,false]);
  eq(G(A+'\n12/1 '+V+'\n今天 大家 都 很累\n12/2 '+V),['2026/12/1 '+V,'✗']);eq(G(A+'\n12/1 '+V+'\n大鹏 南风 小王 小李\n12/2 '+V,PRE[4][0],['大鹏']),['2026/12/1 '+V,'2026/12/2 '+V]);eq(N4('Summer Tom Jack Rose\n'+V),['Summer Tom Jack Rose '+V]);
  {const o=oldRows(H+T('12/1 +40')+'\t\t-12\t-28',NW)[0];eq([o.names+'',o.miss,o.err],['小林,老周,Mia',true,undefined])}eq(G(A+'\n+20000 +5000 -5000 -20000\n+203 -12 -58 -133'),[' 45000 30000 20000 5000',' 45300 23800 19200 11700'])}
  eq([oldDay('2/30',NOW),oldDay('26/12/1',NOW),oldDay('12/1/26',NOW),oldDay('20261201',NOW),oldDay('45000',NOW)],[null,[2026,12,1],[2026,12,1],[2026,12,1],null]);
@@ -114,6 +117,10 @@ for(let q=0;q<4000;q++){const n=q%2?4:3,ru=defRule(n);let st=init(n,ru);const rd
  eq(L(dr,{type:'ron',loser:0,w:[W(1,3),W(3,2,40)],riichi:[1]}),[[['放铳',-6500],['1 本场',-300]],[['和牌',3900],['1 本场',300],['立直棒 2 根',2000],['自己立直',-1000]],[],[['和牌',2600]]]);
  eq(L({type:'tsumo',w:[W(0,2,40)],riichi:[]}),[[['庄家和牌',3900]],[['付',-1300]],[['付',-1300]],[['付',-1300]]]);eq(L({type:'draw',tenpai:[],nagashi:[1],riichi:[]}),[[['庄家付',-4000]],[['流局满贯',8000]],[['付',-2000]],[['付',-2000]]]);
  eq(L({type:'tsumo',w:[{p:1,han:13,fu:0,yaku:['大三元'],open:true,pao:2}],riichi:[]}),[[],[['和牌',32000]],[['包牌',-32000]],[]]);eq(L({type:'chombo',p:1,riichi:[]}),[[['收赔点',4000]],[['错和',-8000]],[['收赔点',2000]],[['收赔点',2000]]]);eq(L({type:'adj',d:[1000,-1000,0,0]}),null)}
+// 改了第一局，庄家变了，后面照牌算的一局跟着新的自风重算；手动改过、和牌对不上的不动；只剩自风一个役的，番符不动、牌拿掉
+{const rl=defRule(4),hd=(t,st,r,p)=>{const x=handY({...tlP(t),...tlCx(st,r,p,4)},rl);return{p,han:x.han,fu:x.fu,yaku:x.yaku,tl:t}},r0={type:'ron',loser:0,w:[W(2,2)],riichi:[]},ron={type:'ron',loser:3,riichi:[]},st=apply(init(4,rl),r0,4,rl).st,g=(a,w)=>({mode:4,rule:rl,rounds:[a,{...ron,w:[w]}]}),b0={...r0,loser:1,w:[W(0,2)]};
+ const e=hd('234m567p34588sEE|E',st,ron,1);eq(e.yaku,['场风','自风']);const f=tlFix(g(r0,e),g(b0,e),0);eq([f.ch,f.g.rounds[1].w[0].yaku,f.g.rounds[1].w[0].han,f.g.rounds[1].w[0].tl],[[1],['场风'],1,e.tl]);
+ const m={...e,han:3};eq(tlFix(g(r0,m),g(b0,m),0),{g:g(b0,m),ch:[]});const s=hd('234m567p34588sSS|S',st,ron,2),{tl,...s1}=s;eq(s.yaku,['自风']);eq(tlFix(g(r0,s),g(b0,s),0),{g:g(b0,s1),ch:[1]});eq(tlFix(g(r0,e),g({...r0,w:[W(2,3)]},e),0).ch,[])}
 
 eq(yakuHan({yaku:['立直','平和','断幺九'],dora:1}),4);eq(yakuHan({yaku:['立直','平和','断幺九'],dora:4}),6);eq(yakuHan({yaku:['混一色','中'],open:true}),3);eq(yakuHan({yaku:['清一色','断幺九'],open:false,dora:3}),8);
 eq(yakuHan({yaku:['国士无双'],dora:5}),13);eq(yakuHan({yaku:['大三元','字一色']}),26);eq(yakuHan({yaku:['立直'],dora:20}),13);eq(yakuHan({dora:3}),0);eq(yakuHan({yaku:['断幺九'],dora:9}),8);

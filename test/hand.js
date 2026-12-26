@@ -1,6 +1,6 @@
 // 核对“按牌算番”（core.js 的 handY）：用另一种写法重算一遍，随机摆牌逐手比对。node test/hand.js 种子 手数
 const fs=require('fs'),h=fs.readFileSync(__dirname+'/../dist/index.html','utf8'),core=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const{handY,waitH,yakuHan,YK,PRE,base,TN}=new Function(core+';return{handY,waitH,yakuHan,YK,PRE,base,TN}')(),R=PRE[4][0];
+const{handY,waitH,tlS,tlOk,tlRe,SITY,yakuHan,YK,PRE,base,TN}=new Function(core+';return{handY,waitH,tlS,tlOk,tlRe,SITY,yakuHan,YK,PRE,base,TN}')(),R=PRE[4][0];
 let sd=+process.argv[2]||7;const rnd=()=>(sd=sd*48271%2147483647)/2147483647,X=n=>Math.floor(rnd()*n),pk=l=>l[X(l.length)],P=p=>rnd()<p;
 /* 另一种写法：牌用字符串，先把所有面子列出来，再逐组试能不能刚好用完；每个役按定义在“五组牌”上判断 */
 const num=t=>t.length>1,yao=t=>!num(t)||'19'.includes(t[0]),up=(t,i)=>(+t[0]+i)+t[1];
@@ -29,7 +29,7 @@ function mine({h,w,m,ts,rw,sw,ex,dora}){ // h、w 是字符串牌；m：[[牌…
       if([...'mps'].some(c=>rs.includes('1'+c)&&rs.includes('4'+c)&&rs.includes('7'+c)))y.push('一气通贯');if(tri.length==4)y.push('对对和');if(dn==3)y.push('三暗刻');if(gn==3)y.push('三杠子');
       if(run.length&&yao(pair)&&T.every(x=>x.s.some(yao)))y.push(all.every(num)?'纯全带幺九':'混全带幺九');put(y,k,f)})}
   if(!o.length)return null;const g=o.filter(Boolean);return g.length?g.sort((a,b)=>b.b-a.b)[0]:{no:1}}
-const ix=t=>TN.indexOf(t),bad=[];let n=0,won=0,nwait=0;const N=+process.argv[3]||12000,cnt={};
+const ix=t=>TN.indexOf(t),bad=[];let n=0,won=0,nwait=0,nre=0;const N=+process.argv[3]||12000,cnt={};
 for(let it=0;it<N&&bad.length<6;it++){
   // 随机挑四组加一对，偏向同一花色、带幺、字牌，好凑出各种大牌
   const st=pk([0,0,0,1,2,3,4,5,6,7,8]),suit=pk([...'mps']),used={},ok=l=>l.every(t=>(used[t]||0)+l.filter(x=>x==t).length<=4)&&(l.forEach(t=>used[t]=(used[t]||0)+1),true),hon=()=>pk([...'ESWNPFC']);
@@ -42,10 +42,13 @@ for(let it=0;it<N&&bad.length<6;it++){
   const a=mine(q),b=handY({...q,h:h.map(ix),w:ix(w),m:m.map(([s,d])=>({k:s.length==4?d?'a':'g':s[0]==s[1]?'k':'s',t:ix(s[0])}))},R),key=x=>!x?'不成形':x.no?'无役':x.b+' '+(x.b<2e3?(x.fu||x.f)+' ':'')+[...(x.yaku||x.y)].sort().join(' ');n++;
   if(b&&!b.no){won++;for(const y of b.yaku)cnt[y]=(cnt[y]||0)+1}
   if(key(a)!=key(b)&&!(a?.b==b?.b&&a?.b>=2e3))bad.push([srt(h).join(' ')+' + '+w,m.map(x=>x[0].join('')+(x[1]?'暗':'')).join(' '),ts?'自摸':'荣和','场'+q.rw+'自'+q.sw,'\n  另算 '+key(a),'\n  本页 '+key(b)].join(' '));
+  // 记下以后补立直、取消立直、换人、换庄：照牌重算，要和从头算一样
+  if(b&&!b.no&&P(.4)){const M=m.map(([s,d])=>({k:s.length==4?d?'a':'g':s[0]==s[1]?'k':'s',t:ix(s[0])})),v={p:0,han:b.han,fu:b.fu,yaku:b.yaku,open:b.open,dora:b.dora,tl:tlS({h:h.map(ix),w:ix(w),m:M})},ri=P(.5),o={ts,rw:X(4),sw:X(4),n:4},e0=b.yaku.filter(y=>SITY.includes(y)).map(y=>y=='天和'&&o.sw?'地和':y),e=ri?e0.includes('立直')?e0:['立直',...e0]:e0.filter(y=>!/立直|一发/.test(y));
+    if(!tlOk(v,{ts,rw:q.rw,sw:q.sw,n:4},R))bad.push('记下的牌对不上 '+v.tl);const x=tlRe(v,o,R,ri),z=op&&ri?null:mine({...q,rw:o.rw,sw:o.sw,ex:e,dora:b.dora}),zk=!z||!(z.yaku||z.y)?.length?'没有':key(z),xk=x?key(x):'没有';nre++;if(xk!=zk&&!(x&&z&&x.b==z.b&&x.b>=2e3))bad.push(['重算 '+v.tl,ri?'立直':'',JSON.stringify(o),'\n  另算 '+zk,'\n  本页 '+xk].join(' '))}
   if(it%20==0&&h.length+m.length*3==13){const o={h:h.map(ix),m:m.map(([s,d])=>({k:s.length==4?d?'a':'g':s[0]==s[1]?'k':'s',t:ix(s[0])})),ts:true},f=[...h,...m.flatMap(x=>x[0])],x=TN.filter(t=>f.filter(y=>y==t).length<4&&mine({...q,w:t})).join(),y=waitH(o).map(t=>TN[t]).join();nwait++;if(x!=y)bad.push('听牌 '+srt(h).join(' ')+'：另算 '+x+'，本页 '+y)}}
 // 图鉴里的例牌：该有的役都算得出来
 const EXH=new Function('return '+h.match(/const EXH=(\{[\s\S]*?\});\n/)[1])(),ps=t=>{const o=[];let b=[];for(const c of t.replace(/[*_]/g,''))if(/\d/.test(c))b.push(c);else if(/[mps]/.test(c)){o.push(...b.map(d=>ix(d+c)));b=[]}else o.push(ix(c));return o};
 for(const[y,[hd,md,w]]of Object.entries(EXH)){const m=md.split(' ').filter(Boolean).map(x=>{const l=ps(x).sort((a,b)=>a-b);return{k:l.length==4?x[0]=='_'?'a':'g':l[0]==l[1]?'k':'s',t:l[0]}}),kd=YK.find(q=>q[0]==y),f=ts=>handY({h:ps(hd),w:ps(w)[0],m,ts,rw:0,sw:1,ex:['立直','一发','两立直','岭上开花','抢杠','海底摸月','河底捞鱼','天和','地和'].includes(y)?[y]:[]},R);if(![f(true),f(false)].some(r=>r?.yaku?.includes(y)))bad.push('例牌 '+y+'：'+JSON.stringify([f(true)?.yaku,f(false)?.yaku]))}
 if(bad.length){console.error(bad.join('\n'));process.exit(1)}
 const miss=YK.map(y=>y[0]).filter(y=>!cnt[y]&&!['抢杠','两立直','地和'].includes(y));if(miss.length&&N>=12000)console.log('没碰到的役：'+miss.join(' '));
-console.log(`按牌算番 ok：${n} 手（和了 ${won} 手），番、符、役和另一种算法一致；${nwait} 手听牌也一致`);
+console.log(`按牌算番 ok：${n} 手（和了 ${won} 手），番、符、役和另一种算法一致；${nwait} 手听牌、${nre} 手换了场况重算也一致`);
