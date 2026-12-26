@@ -11,6 +11,7 @@
  .is-live:not(.is-hand) .mat{grid-area:1/1/3/2;--c:112px;--t:calc((100vh - 148px)*.46);--r:calc((100vh - 148px)*.54);max-width:none;margin:16px -9px 20px;width:auto}
  .is-live:not(.is-hand) .mat.n3{--t:26px;--c:128px;--r:calc(100vh - 190px)}
  .is-live:not(.is-hand) .rt{grid-column:1/-1}
+ .is-live:not(.is-hand):not(.is-form) #toast{left:calc(18px + env(safe-area-inset-left,0px));transform:none;bottom:22px;max-width:44vw}
  /* 下面的面板在屏幕外面：撤销、结算在右上也放一份 */
  .is-live .mb .lq{display:block;order:4}.is-live .mb .go.lq{flex:1 0 100%}.is-live .mb:has(.tx.lq) .mid{flex:1 0 0;text-align:start}
  .is-live:not(.is-hand) .seat .pt.pt{font-size:31px}.is-live:not(.is-hand) .seat.p0 .pt.pt{font-size:36px}

@@ -94,7 +94,7 @@ async '坏数据不会让页面打不开'(){const[a]=await fresh(1,G());const se
 };
 addEventListener('error',e=>say('页面报错',false,e.message));
 (async()=>{await until(()=>db,'连接');for(const[i,p]of P.entries())await api('players/'+p,{op:'set',base:db['players/'+p]?.v||0,data:{name:['小林','阿哲','老周','Mia'][i],ts:i+1}});await api('games/seed',{op:'set',base:0,data:{...G(),status:'done',final:[40000,30000,20000,10000]}});
-  const only=new URLSearchParams(location.search).get('only');
-  for(const[n,f]of Object.entries(T)){if(only&&(only[0]=='!'?n.includes(only.slice(1)):!n.includes(only)))continue;try{await ctl('cut=0&req0=0&req1=0&res0=0&res1=0&drop0=0&drop1=0');const r=await f();say(n,r===true||r==='true'||!!r)}catch(e){say(n,false,String(e.message||e)+'｜'+D.map(d=>{try{return d.toast}catch{return''}}).join('｜'))}}
+  const only=new URLSearchParams(location.search).get('only');const part=new URLSearchParams(location.search).get('part')?.split('/').map(Number);let nth=0; // part=1/2：只跑其中一半，两半可以各用一个服务同时跑
+  for(const[n,f]of Object.entries(T)){if(only&&(only[0]=='!'?n.includes(only.slice(1)):!n.includes(only)))continue;if(part&&nth++%part[1]!=part[0]-1)continue;try{await ctl('cut=0&req0=0&req1=0&res0=0&res1=0&drop0=0&drop1=0');const r=await f();say(n,r===true||r==='true'||!!r)}catch(e){say(n,false,String(e.message||e)+'｜'+D.map(d=>{try{return d.toast}catch{return''}}).join('｜'))}}
   o.textContent+='完\n';window.fin=true})();
 </script>

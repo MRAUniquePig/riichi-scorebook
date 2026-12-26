@@ -57,3 +57,5 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
  .gm{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.gm>div{position:sticky;top:24px}.gm>div>:last-child{flex:none}
  .eg{padding:18px}main .card>.go{width:auto;min-width:200px}
 }
+/* 电脑上牌桌分两栏：提示条放到右边那栏底下，不压住四个键 */
+@media(min-width:1000px){.is-live:not(.is-hand):not(.is-form) #toast{left:calc(50% + min(25vw,300px));bottom:28px}}
