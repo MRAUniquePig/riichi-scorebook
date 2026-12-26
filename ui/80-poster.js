@@ -1,5 +1,5 @@
 /* ---------- 战绩图：发到群里的那张图。单场、单日、排行三种构图，都直接画在台布上 ---------- */
-const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
+const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{if(!/url\(/.test(u))return r(null);const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
 // 平铺用的图先画到一张画布上：iPhone 的浏览器有时会把直接拿图片做的图案判成跨域，整张战绩图就存不下来
 const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);return c};
 const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;

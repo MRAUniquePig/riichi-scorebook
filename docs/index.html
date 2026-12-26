@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="621b332b07">
+<meta name="ver" content="031790251e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -22,13 +22,13 @@
 // 装过离线的，打开很快，不用这一层；网慢的等 8 秒再说一句
 (function(){var p=document.getElementById('sp'),n=navigator.serviceWorker;if(n&&n.controller)return p.parentNode.removeChild(p);setTimeout(function(){p.querySelector('.sl').style.visibility='visible'},8000)})();
 </script>
-<link rel="stylesheet" href="tiles.css?v=7c182e9a75">
+<link rel="stylesheet" href="tiles.css?v=f9184e92f9">
 <script>
 // 头一回打开不等大图：tiles.css 里只有机身、按键、风牌和数字，页面先出来。书法字和名次用的牌在 more.css，先补上；其余牌面和底纹在 rest.css，最后补。
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-621b332b07').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-031790251e').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -169,6 +169,7 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 @media(max-width:319px){.hero{--w:72px;gap:16px}.hero .t{font-size:42px}.fb .row,.mb{flex-wrap:wrap}.fb select{flex:1 1 90px}.mb .mid{order:3;flex:1 0 100%}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #toast:not(:has(button)){pointer-events:none}
 body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+@media(max-width:345px){header .dr input{position:relative}header .dr input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0}}
 @media(max-width:345px){.hd .fan{--w:30px}.hd h2{font-size:28px;white-space:nowrap}.flt #fp{min-width:112px}.bst b{font-size:24px}.fb select{font-size:13px;padding-right:17px}}
 .bare .sheet{display:none}.bare header{flex:1 0 auto}@media(max-width:999px){.is-hand.bare header{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 header{background:var(--felt) 0 0/192px,radial-gradient(max(130vw,900px) 940px at 24% -120px,var(--m0),var(--m1) 52%,var(--m2))}
@@ -1604,7 +1605,7 @@ function charts(){wides();for(const el of document.querySelectorAll('[data-chart
     lines(el,ids.map((p,i)=>({id:p,t:nm(p),...KS[Math.min(2,rk.indexOf(i))],v:v[i]})),['开始',gs.length+' 场后'],i=>`第 ${at[i-1]+1} 场，${dn(dkey(gs[at[i-1]].ts))}`,0,nights(at.map(j=>gs[j])))}
   if(k=='p'){const gs=filt().filter(g=>g.seats.includes(el.dataset.p)),p=stats(gs).find(p=>p.id==el.dataset.p);if(p)lines(el,[{id:p.id,t:nm(p.id),c:'var(--ks)',v:p.cum}],['开始',p.n+' 场后'],i=>`第 ${i} 场，${dn(dkey(gs[i-1].ts))}`,0,nights(gs))}
   if(k=='g'){const g=GG(el.dataset.g);if(!g)continue;const h=replay(g).h,tx=[];h.forEach((x,i)=>{if(!i||x.b.k!=h[i-1].b.k)tx.push([i+1,kn(x.b,g.mode).slice(0,2)])});const ov=g.status!='live'&&g.final,ed=ov&&leftover(g)===null,rk=settle(ov||replay(g).st.sc,g.rule).rank;let mk=0,mp=0;h.forEach((x,i)=>{for(const q of x.wins)if(lvOf(g,q.w)&&q.pts>mp)mp=q.pts,mk={i:i+1,s:q.p,h:how(x.r),t:`最大和牌，${kn(x.b,g.mode)}，${nm(g.seats[q.p])} ${nf(q.pts)}，看这一局`}});lines(el,g.seats.map((p,i)=>({id:p,t:nm(p),...KG[rk[i]==1?0:rk[i]==g.mode?3:rk[i]-1],v:[g.rule.start,...h.map(x=>x.st.sc[i]),...(ed?[g.final[i]]:[])]})),['开局',ed?'改后终局':h.length+' 局后'],i=>h[i-1]?kn(h[i-1].b,g.mode)+'后':'手动改过的终局点数',g.rule.start,tx,mk)}}}
-const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
+const tileImg=c=>new Promise(r=>{const e=document.createElement(c?'i':'span');e.className=c?'t'+c:'tl';document.body.append(e);const u=getComputedStyle(e).backgroundImage;e.remove();urlImg(u).then(r)}),urlImg=u=>new Promise(r=>{if(!/url\(/.test(u))return r(null);const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u.trim().replace(/^url\(["']?|["']?\)$/g,'')});
 const tiled=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);return c};
 const PC={w:'#fff',d:'#d0dbef',f:'#d0dbef',n:'#ffbfae',l:'#ffffff2b'},PW=1080,PX=76;
 CanvasRenderingContext2D.prototype.roundRect??=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};

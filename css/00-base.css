@@ -163,6 +163,8 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 #toast:not(:has(button)){pointer-events:none}
 /* 微信里把字调大时，牌桌上的点数会挤出格子：字号由这里定，不跟着放大 */
 body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+/* Chrome 的日历图标会压住年份：窄屏上盖满整格，点哪儿都能选 */
+@media(max-width:345px){header .dr input{position:relative}header .dr input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0}}
 @media(max-width:345px){.hd .fan{--w:30px}.hd h2{font-size:28px;white-space:nowrap}.flt #fp{min-width:112px}.bst b{font-size:24px}.fb select{font-size:13px;padding-right:17px}}
 /* 牌桌下面没有内容时，不留一块空的浅色底 */
 .bare .sheet{display:none}.bare header{flex:1 0 auto}@media(max-width:999px){.is-hand.bare header{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
