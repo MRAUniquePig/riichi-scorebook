@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="7ee9a42c70">
+<meta name="ver" content="b6c146c413">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-7ee9a42c70').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-b6c146c413').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -1633,13 +1633,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('#pad [data-k]');
 const BIGY=new Set(['三色同刻','三杠子','小三元','混老头']);let AFT={};
 function aftL(g){if(AFT.g==games&&AFT.p==players&&AFT.k==g.id)return AFT.l;const n=g.mode,D=done(),at=D.indexOf(D.find(x=>x.id==g.id)),old=D.slice(0,Math.max(0,at)),out=[];AFT={g:games,p:players,k:g.id,l:out};if(at<0||g.task)return out;
   const s=settle(g.final,g.rule),P=Object.create(null),C=circles(n),c=C.length?C.find(l=>g.seats.every(x=>l.includes(x))):null,Q=Object.create(null);let m=0;
-  for(const x of old){if(x.task||x.mode!=n)continue;const r=settle(x.final,x.rule),q=c&&x.seats.every(y=>c.includes(y));if(q||!C.length)m++;x.seats.forEach((id,i)=>{const p=P[id]??={n:0,hi:-1e9,w:0,a:0,f:0};p.n++;p.hi=Math.max(p.hi,x.final[i]);p.w=r.rank[i]==1?p.w+1:0;p.a=r.rank[i]<n?p.a+1:0;if(r.rank[i]==1)p.f++;if(q||!C.length)Q[id]=(Q[id]||0)+r.pt[i]})}
-  const seat=g.seats.map((id,i)=>({id,i,p:P[id]||{n:0,hi:-1e9,w:0,a:0,f:0}})),N=l=>l.slice(0,2).map(nm).join('、')+(l.length>2?`等 ${l.length} 人`:'');
+  for(const x of old){if(x.task||x.mode!=n)continue;const r=settle(x.final,x.rule),q=c&&x.seats.every(y=>c.includes(y));if(q||!C.length)m++;x.seats.forEach((id,i)=>{const p=P[id]??={n:0,hi:-1e9,w:0,a:0,am:0,f:0};p.n++;p.hi=Math.max(p.hi,x.final[i]);p.w=r.rank[i]==1?p.w+1:0;if(r.rank[i]<n)p.a++;else{p.am=Math.max(p.am,p.a);p.a=0}if(r.rank[i]==1)p.f++;if(q||!C.length)Q[id]=(Q[id]||0)+r.pt[i]})}
+  const seat=g.seats.map((id,i)=>({id,i,p:P[id]||{n:0,hi:-1e9,w:0,a:0,am:0,f:0}})),N=l=>l.slice(0,2).map(nm).join('、')+(l.length>2?`等 ${l.length} 人`:'');
   if(m>4&&(c||!C.length)){const Z={...Q};g.seats.forEach((id,i)=>Z[id]=(Z[id]||0)+s.pt[i]);const r=(o,id)=>1+Object.keys(o).filter(x=>r01(o[x])>r01(o[id])).length,up=seat.filter(({id,p})=>p.n>2&&id in Q).map(({id})=>({id,a:r(Q,id),b:r(Z,id)})).filter(x=>x.b<x.a&&(x.b<4||x.a-x.b>1)).sort((x,y)=>x.b-y.b)[0];
     if(up){const o=Object.keys(Q).filter(x=>x!=up.id&&r01(Q[x])>r01(Q[up.id])&&r01(Z[x])<=r01(Z[up.id])).sort((x,y)=>Z[y]-Z[x]);out.push({id:[up.id],t:up.b==1?'总得分升到第一':`总得分升到第 ${up.b}`,d:o.length?`超过了 ${N(o)}`:'',v:sg(r01(Z[up.id]))})}}
   for(const{id,i,p}of seat){if(p.n>4&&g.final[i]>p.hi)out.push({id:[id],t:'个人最高点数',d:`原来是 ${nf(p.hi)}`,v:nf(g.final[i])});
     if(s.rank[i]==1){if(p.w>1)out.push({id:[id],t:'连续一位',v:p.w+1,u:'场'});else if(p.n>4&&!p.f)out.push({id:[id],t:'第一次拿到一位',d:`打到第 ${p.n+1} 场`})}
-    else if(s.rank[i]<n&&p.a>6)out.push({id:[id],t:n==4?'连续避四':'连续避三',v:p.a+1,u:'场'})}
+    if(s.rank[i]<n&&p.a>6){const o=Math.max(p.am,...Object.keys(P).filter(x=>x!=id).map(x=>Math.max(P[x].a,P[x].am))),v=p.a+1,top=p.a==o;if(top||v>9&&v%5==0)out.push({id:[id],t:n==4?'连续避四':'连续避三',d:top?`以前最长是 ${o} 场`:'',v,u:'场'})}}
   const full=k=>k==50||k>0&&k%100==0,y50=seat.filter(({p})=>full(p.n+1));for(const k of new Set(y50.map(x=>x.p.n+1)))out.push({id:y50.filter(x=>x.p.n+1==k).map(x=>x.id),t:`打满 ${k} 场`});
   if(g.rounds?.length){const seen=new Set();let k=0;for(const x of old){let y=0;for(const r of x.rounds||[])for(const w of r.w||[])for(const t of w.yaku||[])seen.add(t),y=1;k+=y}
     if(k>4){let b;replay(g).h.forEach(x=>{for(const w of x.wins)for(const t of w.w.yaku||[]){const h=YK.find(y=>y[0]==t)?.[1]||0;if((h>2||BIGY.has(t))&&!seen.has(t)&&(!b||h>b.h))b={t,h,id:g.seats[w.p],k:kn(x.b,n)}}});if(b)out.push({id:[b.id],y:b.t,t:`和出${b.t}`,d:`${b.k}，以前没有人和出过`})}}
