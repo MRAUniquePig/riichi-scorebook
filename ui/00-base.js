@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),app=$('#app'),band=$('#band');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nbs=t=>esc(t).replace(/[^，]+，?/g,'<span class="nb">$&</span>'); // 只在逗号处换行，逗号跟着前面
 // 一段话最后一行别只剩一两个字。新浏览器有 text-wrap:pretty；不认的，画完把句尾几个字绑在一起
-const oldW=!window.CSS?.supports?.('text-wrap','pretty'),tieEnd=()=>{if(oldW)for(const r of[band,app])for(const e of r.querySelectorAll('p,dd,li,small,.sm,.dim,.kmu>span')){const t=e.lastChild,m=t?.nodeType==3&&t.data.length>5&&t.data.match(/[^\s，。；：、（）“”][^，。；：、（）“”]{1,5}[。！？）”：]*\s*$/);if(m?.index&&!/flex|grid/.test(getComputedStyle(e).display)){const n=t.splitText(m.index),s=document.createElement('span');s.className='nb';n.replaceWith(s);s.append(n)}}};
+const oldW=!window.CSS?.supports?.('text-wrap','pretty'),tieEnd=()=>{if(oldW)for(const r of[band,app])for(const e of r.querySelectorAll('p,dd,li,small,.sm,.dim,.kmu>span')){const t=e.lastChild,m=t?.nodeType==3&&t.data.length>5&&t.data.match(/[^\s，。；：、（）“”][^，。；：、（）“”]{1,5}[。！？）”：]*\s*$/);if(m?.index&&!/[\ud800-\udfff\u200d\ufe0f]/.test(t.data.slice(m.index-1))&&!/flex|grid/.test(getComputedStyle(e).display)){const n=t.splitText(m.index),s=document.createElement('span');s.className='nb';n.replaceWith(s);s.append(n)}}};
 const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+(Math.abs(x)+1e-9).toFixed(d);return(v?x>0?'+':'−':'')+v.toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
 // 全角数字、各种负号都认
 const nz=x=>String(x??'').normalize('NFKC').replace(/[−–—]/g,'-');

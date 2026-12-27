@@ -16,7 +16,7 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
   // 卡片是查询容器，内容一换，Safari 头一遍排版当它们是空的，页面变矮，滚动位置就被截短。先按原来的高度撑着，画完再放开（浏览器自己的滚动补偿在样式里关了，走势图是后画的，它会补错）
   for(const[e,y]of hold)e.style.minHeight=y+'px';
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();tieEnd();
-  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(v=='play'&&Date.now()<up)scrollTo({top:0,behavior:noMove()?'auto':'smooth'});else if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
+  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(v=='play'&&Date.now()<up)goTop();else if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
   // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
   if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   dSave();fx?.();awake(!!g&&!S.form);hSync()}
@@ -30,7 +30,10 @@ function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;i
 let wl=null,wp=false,busyT=Date.now();async function awake(on){on=on&&Date.now()-busyT<18e5;try{if(on&&!wl&&!wp&&navigator.wakeLock&&document.visibilityState=='visible'){wp=true;wl=await navigator.wakeLock.request('screen').finally(()=>wp=false);wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const awk=()=>awake(document.body.classList.contains('is-live'));addEventListener('pointerdown',()=>{busyT=Date.now();if(!wl)awk()},{passive:true,capture:true});setInterval(()=>{if(wl)awk()},6e4);
 // 记完一局滚回牌桌：滚的路上又重画了，就接着滚。点了“记下”以后手又碰过屏幕，就不管了
-let up=0,tch=0;for(const t of['pointerdown','wheel','keydown'])addEventListener(t,()=>{up=0;tch++},{passive:true,capture:true});
+let up=0,tch=0,gtT;
+// 慢慢滚到顶。半路停住了（系统忙、排版变了），手又没碰过，就直接到顶
+const goTop=()=>{scrollTo({top:0,behavior:noMove()?'auto':'smooth'});const t=tch;clearTimeout(gtT);gtT=setTimeout(()=>{if(t==tch&&view()=='play'&&scrollY>2)scrollTo(0,0)},900)};
+for(const t of['pointerdown','wheel','keydown'])addEventListener(t,()=>{up=0;tch++},{passive:true,capture:true});
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
 let must=false; // 正在填的内容已经作废时，不等输入框失去焦点，直接刷新
 const soft=()=>typing()&&!must?dirty=true:render();
@@ -105,7 +108,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
     const id=uid(),g={mode:S.mode,len:S.len,rule:rule(S.mode),...(S.task?{task:[...TASK],len:'south'}:{}),seats:s,rounds:[],ts:Date.now(),status:'live',note:''};if(await save('games/'+id,g)){if(!games.some(x=>x.id==id))return toast('这一场刚刚被别人作废了');S.live=mine=id;S.ri=[];S.hand=null;S.nd=null;scrollTo(0,0);if(o)own=id;else twin()}},
   resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{if(S.fx)return endHand();S.live='';S.hand=null;S.ri=[];offTab()},
-  diff:()=>{diff=!diff},onw:v=>{S.onw=v},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
+  diff:()=>{diff=!diff},onw:v=>{S.onw=v;setTimeout(()=>$('.keys button')?.focus({preventScroll:true}))},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
   ri:v=>{const w=S.hand?.w?.find(w=>w.p==v);if(!S.ri.includes(+v)){if(poor(+v))return;if(w?.open&&w.yaku?.length)return toast(nm(lg().seats[v])+' 这手副露了，不能立直')}mark(+v);riW(w);four()},
   // 选四家立直就把没放棒子的几家补上；改选别的，再把补的收回来

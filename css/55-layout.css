@@ -74,3 +74,4 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 .onw{width:100%;min-height:44px;margin-top:4px}.is-live .tb:not(:has(.keys)){padding-bottom:0}
 .tdy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:8px 0 0}.tdy dt{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdy dd{margin:0;font-size:25px;line-height:1.25;letter-spacing:-.01em}
 .tdy.f4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:379px){.tdy.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nbw{display:inline-block;max-width:100%;overflow-wrap:anywhere} /* 尽量不拆行；名字太长、一行放不下才拆 */
