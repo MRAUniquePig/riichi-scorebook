@@ -18,3 +18,8 @@ function aftL(g){if(AFT.g==games&&AFT.p==players&&AFT.k==g.id)return AFT.l;const
     if(k>4){let b;replay(g).h.forEach(x=>{for(const w of x.wins)for(const t of w.w.yaku||[]){const h=YK.find(y=>y[0]==t)?.[1]||0;if((h>2||BIGY.has(t))&&!seen.has(t)&&(!b||h>b.h))b={t,h,id:g.seats[w.p],k:kn(x.b,n)}}});if(b)out.push({id:[b.id],y:b.t,t:`和出${b.t}`,d:`${b.k}，以前没有人和出过`})}}
   return AFT.l=out.slice(0,5)}
 const aftV=g=>{const l=isGu(g)?[]:aftL(g);return l.length?`<section class="card"><h2>这一场之后</h2><ul class="aft">${l.map(x=>`<li><p><b>${x.id.map(i=>esc(nm(i))).join('、')}</b> <span class="nb">${esc(x.t)}</span>${x.d?`<small>${esc(x.d)}</small>`:''}</p>${x.v==null?'':`<b class="n">${x.v}${x.u?`<small>${x.u}</small>`:''}</b>`}</li>`).join('')}</ul></section>`:''};
+// 当天打了两场以上：每个人今天到现在一共多少，桌上最常问的就是这个。任务麻将没有得分，不算进来
+const dayV=g=>{if(isGu(g)||g.task)return'';const k=dkey(g.ts),gs=done().filter(x=>!x.task&&dkey(x.ts)==k),P=Object.create(null);if(gs.length<2)return'';for(const x of gs){const r=settle(x.final,x.rule);x.seats.forEach((p,i)=>P[p]=(P[p]||0)+r.pt[i])}
+  const l=Object.keys(P).sort((a,b)=>P[b]-P[a]);return`<section class="card"><div class="h"><h2>${k==dkey(Date.now())?'今天':dn(k).split(' ')[0]} ${gs.length} 场</h2><span style="margin-right:-8px"><button class="tx" data-a="shotday" data-v="${k}">当天战绩图</button></span></div><dl class="tdy" style="--n:${l.length==4?4:3}">${l.map(p=>`<div><dt>${esc(nm(p))}</dt><dd class="n ${cls(r01(P[p]))}">${sg(r01(P[p]))}</dd></div>`).join('')}</dl></section>`};
+// 刚打完的一场先看今天的合计，翻旧账时放在后面
+const aftB=(g,mid='')=>{const d=dayV(g);return done().at(-1)?.id==g.id?d+mid+aftV(g):mid+aftV(g)+d};

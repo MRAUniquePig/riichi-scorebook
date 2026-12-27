@@ -72,3 +72,4 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 .aft li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.aft li:first-child{border-top:0;padding-top:2px}.aft li:last-child{padding-bottom:0}.aft p{min-width:0}.aft p b{font-weight:600}.aft p small{display:block;font-size:14px;color:var(--dim)}.aft .n{flex:none;font-size:26px;line-height:1.2}.aft .n small{font-size:13px;margin-left:3px;font-weight:400;color:var(--dim)}
 /* 终局：四个键收起来，结算顶上去 */
 .onw{width:100%;min-height:44px;margin-top:4px}.is-live .tb:not(:has(.keys)){padding-bottom:0}
+.tdy{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px 10px;margin:8px 0 0}.tdy dt{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdy dd{margin:0;font-size:25px;line-height:1.25;letter-spacing:-.01em}

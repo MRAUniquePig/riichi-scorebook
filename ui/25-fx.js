@@ -58,7 +58,7 @@ function fxWin(g,x,again){
   if(!again&&(calm()||document.hidden))return 0;
   const{r,b,st,wins}=x,n=g.mode,N=i=>esc(nm(g.seats[i])),D=b.k%n,sw=i=>wind((i-D+n)%n);if(r.type=='adj')return 0;
   const lv=wins.length?Math.max(...wins.map(w=>lvOf(g,w.w))):0,wp=wins[0]?.p??r.nagashi?.[0]??r.p,q=wp==null?0:(wp-ROT(g)+n)%n,V=[[0,1],[1,0],n==3?[-1,0]:[0,-1],[-1,0]][q];
-  const yl=w=>(w.yaku||[]).filter(y=>lv<5||YK.find(k=>k[0]==y)?.[1]<13),yk=w=>{const l=[...yl(w).map(esc),...(w.dora&&lv<5?['宝牌 '+esc(w.dora)]:[])];return l.length?`<p class="yl">${l.map((y,i)=>`<span style="--d:${620+i*60}ms">${y}</span>`).join('')}</p>`:''};
+  const yl=w=>(w.yaku||[]).filter(y=>lv<5||YK.find(k=>k[0]==y)?.[1]<13),yk=w=>{const l=[...yl(w).map(esc),...(w.dora&&lv<5?['宝牌\u00a0'+esc(w.dora)]:[])];return l.length?`<p class="yl">${l.map((y,i)=>`<span style="--d:${620+i*60}ms">${y}</span>`).join('')}</p>`:''};
   let h='',ms=1500+[0,300,500,700,900][lv]||0;
   if(wins.length>1){ // 一炮多响
     h=`<div class="bts">${bigT('荣和')}</div><ul class="mw">${wins.map((w,i)=>`<li style="--d:${380+i*160}ms">${sw(w.p)}<b>${N(w.p)}</b><em>${esc(lvTxt(g,w.w))}</em><strong class="n">${nf(w.pts)}</strong></li>`).join('')}</ul><p class="sb">${N(r.loser)} 放铳</p>`;ms+=500}
