@@ -1,0 +1,19 @@
+/* ---------- 这一场之后：排行上谁超过了谁、谁破了自己的纪录 ----------
+   只看这一场和它以前的，翻旧账时说的也是当时的事。没有新鲜的就什么都不显示 */
+const BIGY=new Set(['三色同刻','三杠子','小三元','混老头']);let AFT={};
+function aftL(g){if(AFT.g==games&&AFT.k==g.id)return AFT.l;const n=g.mode,D=done(),at=D.indexOf(D.find(x=>x.id==g.id)),old=D.slice(0,Math.max(0,at)),out=[];AFT={g:games,k:g.id,l:out};if(at<0||g.task)return out;
+  const s=settle(g.final,g.rule),P=Object.create(null),C=circles(n),c=C.length?C.find(l=>g.seats.every(x=>l.includes(x))):null,Q=Object.create(null);let m=0; // 分成几拨人打的，名次只在这一拨里比
+  for(const x of old){if(x.task||x.mode!=n)continue;const r=settle(x.final,x.rule),q=c&&x.seats.every(y=>c.includes(y));if(q||!C.length)m++;x.seats.forEach((id,i)=>{const p=P[id]??={n:0,hi:-1e9,w:0,a:0,f:0};p.n++;p.hi=Math.max(p.hi,x.final[i]);p.w=r.rank[i]==1?p.w+1:0;p.a=r.rank[i]<n?p.a+1:0;if(r.rank[i]==1)p.f++;if(q||!C.length)Q[id]=(Q[id]||0)+r.pt[i]})}
+  const seat=g.seats.map((id,i)=>({id,i,p:P[id]||{n:0,hi:-1e9,w:0,a:0,f:0}})),N=l=>l.slice(0,2).map(nm).join('、')+(l.length>2?`等 ${l.length} 人`:'');
+  // 总得分的名次往上走了，进了前三，或者一次升两名以上
+  if(m>4&&(c||!C.length)){const Z={...Q};g.seats.forEach((id,i)=>Z[id]=(Z[id]||0)+s.pt[i]);const r=(o,id)=>1+Object.keys(o).filter(x=>r01(o[x])>r01(o[id])).length,up=seat.filter(({id,p})=>p.n>2&&id in Q).map(({id})=>({id,a:r(Q,id),b:r(Z,id)})).filter(x=>x.b<x.a&&(x.b<4||x.a-x.b>1)).sort((x,y)=>x.b-y.b)[0];
+    if(up){const o=Object.keys(Q).filter(x=>x!=up.id&&r01(Q[x])>r01(Q[up.id])&&r01(Z[x])<=r01(Z[up.id])).sort((x,y)=>Z[y]-Z[x]);out.push({id:[up.id],t:up.b==1?'总得分升到第一':`总得分升到第 ${up.b}`,d:o.length?`超过了 ${N(o)}`:'',v:sg(r01(Z[up.id]))})}}
+  for(const{id,i,p}of seat){if(p.n>4&&g.final[i]>p.hi)out.push({id:[id],t:'个人最高点数',d:`原来是 ${nf(p.hi)}`,v:nf(g.final[i])});
+    if(s.rank[i]==1){if(p.w>1)out.push({id:[id],t:'连续一位',v:p.w+1,u:'场'});else if(p.n>4&&!p.f)out.push({id:[id],t:'第一次拿到一位',d:`打到第 ${p.n+1} 场`})}
+    else if(s.rank[i]<n&&p.a>6)out.push({id:[id],t:n==4?'连续避四':'连续避三',v:p.a+1,u:'场'})}
+  const full=k=>k==50||k>0&&k%100==0,y50=seat.filter(({p})=>full(p.n+1));for(const k of new Set(y50.map(x=>x.p.n+1)))out.push({id:y50.filter(x=>x.p.n+1==k).map(x=>x.id),t:`打满 ${k} 场`});
+  // 头一次有人和出的大役：前面至少五场记过役种才算
+  if(g.rounds?.length){const seen=new Set();let k=0;for(const x of old){let y=0;for(const r of x.rounds||[])for(const w of r.w||[])for(const t of w.yaku||[])seen.add(t),y=1;k+=y}
+    if(k>4){let b;replay(g).h.forEach(x=>{for(const w of x.wins)for(const t of w.w.yaku||[]){const h=YK.find(y=>y[0]==t)?.[1]||0;if((h>2||BIGY.has(t))&&!seen.has(t)&&(!b||h>b.h))b={t,h,id:g.seats[w.p],k:kn(x.b,n)}}});if(b)out.push({id:[b.id],t:`和出${b.t}`,d:`${b.k}，以前没有人和出过`})}}
+  return AFT.l=out.slice(0,5)}
+const aftV=g=>{const l=isGu(g)?[]:aftL(g);return l.length?`<section class="card"><h2>这一场之后</h2><ul class="aft">${l.map(x=>`<li><p><b>${x.id.map(i=>esc(nm(i))).join('、')}</b> <span class="nb">${esc(x.t)}</span>${x.d?`<small>${esc(x.d)}</small>`:''}</p>${x.v==null?'':`<b class="n">${x.v}${x.u?`<small>${x.u}</small>`:''}</b>`}</li>`).join('')}</ul></section>`:''};

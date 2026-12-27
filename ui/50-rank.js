@@ -12,7 +12,7 @@ let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.
 // 上个月、去年打过才列出来
 const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
 /* 几拨人：把同桌过的人连起来，去掉两边都打的一两个人以后分成互不同桌的几堆，每一堆加上那一两个人就是一拨；每一拨再照样分，直到分不开。只有一拨时返回空 */
-let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const all=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),
+let CIR={};function circles(n=mode()){if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const all=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),
     part=(ids,gs,cut)=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]},
     split=(ids,gs)=>{if(ids.length>n+1){const top=ids.slice(0,8); // 两边都打的人场数多，只在打得最多的八个里找
       for(const cut of[[],...top.map(x=>[x]),...top.flatMap((x,i)=>top.slice(i+1).map(y=>[x,y]))]){const c=part(ids,gs,cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n))return c.flatMap(x=>{const l=ids.filter(y=>x.includes(y)||cut.includes(y));return split(l,gs.filter(g=>g.every(y=>l.includes(y))))})}}return[ids]};

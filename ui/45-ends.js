@@ -36,7 +36,7 @@ function keyR(g){
   return{w,big,turn,led,n:h.length}}
 // 一局的经过，一句话。返回的是原文，放进页面要先 esc
 const actTxt=(g,{r})=>{const N=i=>nm(g.seats[i]);return r.type=='ron'?r.w.map(w=>N(w.p)).join('、')+' 荣和，'+N(r.loser)+' 放铳':r.type=='tsumo'?N(r.w[0].p)+' 自摸':r.type=='draw'?(r.nagashi?.length?N(r.nagashi[0])+' 流局满贯':'流局'):r.type=='abort'?r.why||'途中流局':r.type=='chombo'?N(r.p)+' 错和':'调整点数'};
-const turnTxt=(g,{w,turn:t,big:b},brief)=>{const W=nm(g.seats[w]),a=actTxt(g,t.x).replace(W+' 流局满贯','流局满贯');return`${W} 落后 ${nf(t.gap)} 点${t.i==b?.i&&b.q.p==w&&b.q.pts>=8000?'，靠这手大牌反超':t.x.wins.some(q=>q.p==w)?`，${t.x.r.type=='tsumo'?'自摸':g.seats[t.x.r.loser]!=null&&settle(t.x.b.sc,g.rule).rank[t.x.r.loser]==1?'直击一位':'荣和'}反超`:`，${a}后升到一位`}${t.last||brief?'':'，领先到终局'}`};
+const turnTxt=(g,{w,turn:t,big:b},brief)=>{const W=nm(g.seats[w]),a=actTxt(g,t.x).replace(W+' 流局满贯','流局满贯');return`${W} 落后 ${nf(t.gap)}\u00a0点${t.i==b?.i&&b.q.p==w&&b.q.pts>=8000?'，靠这手大牌反超':t.x.wins.some(q=>q.p==w)?`，${t.x.r.type=='tsumo'?'自摸':g.seats[t.x.r.loser]!=null&&settle(t.x.b.sc,g.rule).rank[t.x.r.loser]==1?'直击一位':'荣和'}反超`:`，${a}后升到一位`}${t.last||brief?'':'，领先到终局'}`};
 const bigTxt=(g,b)=>actTxt(g,b.x.r.type=='ron'?{r:{...b.x.r,w:[b.q.w]}}:b.x);
 // 赢的人是怎么赢的叫什么；最大的一手正好就是那一手的，和“最大和牌”写成一条
 const keyT=({big:b,turn:t,led:l,w})=>[t?t.last?'最后一局逆转':'抢下一位':l?'一路领先':'',!!(t||l)&&(t||l).i==b?.i&&b.q.p==w];

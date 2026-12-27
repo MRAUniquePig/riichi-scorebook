@@ -68,3 +68,5 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 @media(max-width:480px){.fb .fgr select{flex:1 1 100%}}@media(min-width:600px){.fb{display:flex;flex-wrap:wrap;gap:8px}.fb>.row{margin-top:0}.fb .fgr select{min-width:0;max-width:250px}.gpk,.gph{flex:1 0 100%;margin-top:4px}}@media(min-width:1000px){.fb,.gpk{justify-content:flex-end}.gph{text-align:end}.sd1 .fb{max-width:400px}}@media(min-width:1200px){.sd1 .fb{max-width:620px}}
 /* 320 宽：标题和灰字按钮分成两行时左边对齐；成绩单的两个按钮不断字 */
 @media(max-width:345px){.card>.h:first-child>.tx,.card>.h:first-child>span:has(>.tx){margin-left:-8px}.acts>button{padding-inline:6px;white-space:nowrap}}
+/* 这一场之后 */
+.aft li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.aft li:first-child{border-top:0;padding-top:2px}.aft li:last-child{padding-bottom:0}.aft p{min-width:0}.aft p b{font-weight:600}.aft p small{display:block;font-size:14px;color:var(--dim)}.aft .n{flex:none;font-size:26px;line-height:1.2}.aft .n small{font-size:13px;margin-left:3px;font-weight:400;color:var(--dim)}
