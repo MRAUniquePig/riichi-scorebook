@@ -37,7 +37,7 @@ async function pen(H,serif,tl=[]){
     qr:(Y,...l)=>{const q=l=>{const u=link1(...l);return u&&qrCode(u)},m=LS&&!DEMO&&/^https?:/.test(location.protocol)&&(q(l)||q(l.map(bare)));if(!m)return Y;const n=m.length,k=Math.max(4,Math.floor(268/(n+8))),W=(n+8)*k,X=PX;p.line(Y);Y+=34;x.fillStyle='#fffefa';x.beginPath();x.roundRect(X,Y,W,W,20);x.fill();x.fillStyle='#131d33';m.forEach((r,j)=>r.forEach((c,i)=>{if(c)x.fillRect(X+(i+4)*k,Y+(j+4)*k,k,k)}));
       const a=X+W+36,b=Y+W/2;p.t('长按识别，看每一局',a,b-6,'b',40,{mw:PW-PX-a});p.t('也能存进自己的战绩本，不用注册',a,b+44,'t',28,{f:PC.d,mw:PW-PX-a});return Y+W+34},
     // 几项亮点：小标题、局名或名字、右边一个大数，下面一行说明
-    facts:(Y,l)=>{for(const[h,m,v,d,k='s',tl,d2]of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});if(d2)p.t(d2,PX,Y+198,'t',29,{f:PC.d,mw:PW-2*PX}),Y+=44;if(tl)Y+=p.hand(tl,PX,Y+178,PW-2*PX);Y+=186}return Y}};
+    facts:(Y,l)=>{for(const[h,m,v,d,k='s',tl,d2]of l){p.line(Y);p.t(h,PX,Y+50,'t',27,{f:PC.f});const w=typeof v=='function'?v(Y):v?p.t(v,PW-PX,Y+110,'n',72,{al:'r'}):0;p.t(m,PX,Y+106,k,42,{mw:PW-2*PX-w-40});p.t(d,PX,Y+154,'t',29,{f:PC.d,mw:PW-2*PX});if(d2)p.t(d2,PX,Y+198,'t',29,{f:PC.d,mw:PW-2*PX}),Y+=44;if(tl)Y+=p.hand(tl,PX,Y+178,PW-2*PX);Y+=d?186:142}return Y}};
   return p}
 // 四周压一圈和牌桌一样的黑漆边：九宫格，四角不变，边拉长
 const rimImg=()=>{const e=document.createElement('div');e.className='mat';e.style.display='none';document.body.append(e);const u=getComputedStyle(e,'::after').borderImageSource;e.remove();return urlImg(u)};
@@ -50,8 +50,10 @@ function out(p,H,title,name){const c=document.createElement('canvas');c.width=PW
   // 微信这类 App 里长按 blob 地址的图存不下来，换成把图片直接写在页面里
   const u=INAPP&&await new Promise(q=>{const f=new FileReader();f.onload=()=>q(f.result);f.onerror=()=>q('');f.readAsDataURL(b)}),n=name+'.jpg',can=dls&&(!INAPP||!!navigator.canShare?.({files:[new File([b],n,{type:b.type})]}));shot={b,u:u||URL.createObjectURL(b),n};$('#dlg').setAttribute('aria-label','战绩图');$('#dlg').innerHTML=`<img src="${shot.u}" width="${PW}" height="${c.height}" style="width:auto;height:auto" alt="${esc(title)}的战绩图">${INAPP&&!can?'<p><b>长按图片</b>，保存或者转发给朋友。</p>':'<p class="dim sm">手机上长按图片，可以保存或转发给朋友。</p>'}<div class="row">${can?'<button class="go grow" data-a="dl">保存图片</button>':''}<button class="${can?'':'grow'}" data-a="dx">关闭</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();hSync();$('#dlg').scrollTop=0},'image/jpeg',.92)).catch(()=>toast('图片没有生成，请改用复制文字'))}
 /* 单场：一位的牌和点数最大，往下是各家怎么算的、点数怎么走的、关键的一局 */
+// 数字后面带单位的，比如“3 场”
+const vu=(p,v,u)=>u?Y=>{const c=p.t(u,PW-PX,Y+108,'t',32,{al:'r',f:PC.d});return c+12+p.t(v,PW-PX-c-12,Y+110,'n',72,{al:'r'})}:v??'';
 async function pGame(g){
-  const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),m0=midG(g),h0=g.rounds?.length>1+m0?replay(g).h:null,h=h0&&h0.slice(m0),N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2420,'东南西北一二三四局本场',[k?.big?.q.w.tl]),{x}=p;let y=112;
+  const s=settle(g.final,g.rule),P=ptParts(g,s),o=s.order,w=o[0],k=keyR(g),m0=midG(g),h0=g.rounds?.length>1+m0?replay(g).h:null,h=h0&&h0.slice(m0),N=i=>nm(g.seats[i]),d=dn(dkey(g.ts)),p=await pen(2900,'东南西北一二三四局本场',[k?.big?.q.w.tl]),{x}=p;let y=112;
   const dw=p.t(d,PX,y,'s',44);p.t(`${kind(g)}　${hmng(g)}`,PW-PX,y,'t',30,{f:PC.d,al:'r',mw:PW-2*PX-dw-40});
   p.tile(1,PX+6,y+66,238,-5);const X=390,mw=PW-X-PX;
   p.t(N(w),X,y+126,'b',74,{mw});p.t(nf(g.final[w]),X-6,y+306,'n',206,{mw});const a=p.t(sg(s.pt[w]),X,y+388,'n',66);p.t(P[w],X+a+26,y+384,'t',27,{f:PC.d,mw:mw-a-26,min:20});
@@ -63,6 +65,7 @@ async function pGame(g){
     if(k?.turn){const q=k.turn.i+1-m0;x.fillStyle='#1c2946';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(Xc(q),Yc(v[w][q]),12,0,7);x.fill();x.stroke()}y+=376}
   const f=[],[tn,one]=k?keyT(k):[],led=`${N(w)} 从这一局起没有让出过一位`;if(k?.big){const b=k.big,q=b.q.w;f.push(['最大和牌'+(one?'，'+tn:''),b.k,nf(b.q.pts),bigTxt(g,b)+'，'+[hlx(q,g.rule),...(q.yaku||[])].join('、'),'s',q.tl,one&&(k.turn?turnTxt(g,k,1):led)])}
   if(one);else if(k?.turn)f.push([tn,k.turn.k,Y=>{const R=PW-PX,a=R-216;p.tile(k.turn.from,a,Y+33,60);p.tile(1,R-78,Y+20,76);x.strokeStyle=PC.d;x.lineWidth=4;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a+82,Y+75);x.lineTo(a+118,Y+75);x.moveTo(a+108,Y+65);x.lineTo(a+118,Y+75);x.lineTo(a+108,Y+85);x.stroke();return 216},turnTxt(g,k,1)]);else if(k?.led)f.push([tn,k.led.k,'',led]);
+  if(!isGu(g))for(const a of aftL(g).filter(a=>!k?.big?.q.w.yaku?.includes(a.y)).slice(0,2))f.push([a.t,a.id.map(nm).join('、'),vu(p,a.v,a.u),a.d||'','b']);
   y=p.qr(p.facts(y,f),g);return out(p,p.foot(y,ruleTxt(g.rule)),d+' '+kind(g),'战绩-'+day(g.ts))}
 /* 任务麻将：赢的那队和比分最大，往下是五个任务谁先过的、四家点数 */
 async function pTask(g){
@@ -119,7 +122,7 @@ async function poster(title,sub,rows,name,F=[]){
   rows.forEach((r,i)=>{const top=!i,H=top?286:166,w=top?150:78,X=PX+(top?192:112),m=y+(top?118:70);if(i)p.line(y);p.medal(r.r,PX+(top?4:0),y+(top?58:45),w);
     const vw=p.t(r.v,PW-PX,m+(top?26:12),'n',top?132:68,{al:'r',f:r.neg?PC.n:PC.w});p.t(r.t,X,m-(top?12:8),'b',top?64:42,{mw:PW-PX-X-vw-36});if(r.s)p.t(r.s,X,m+(top?36:30),'t',top?30:26,{f:PC.d,mw:PW-PX-X-vw-36});if(r.d)p.bar(r.d,X,m+(top?72:52),PW-PX-X,top?20:14);y+=H});
   if(rows[0]?.d){p.line(y);let X=PX;['#fff','#a9c2f0','#6c86b8','#ee6f4e'].filter((_,i)=>mx==4||i!=2).forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,y+33,22,22,6);x.fill();X+=34+p.t(`${i+1}位`,X+34,y+55,'t',26,{f:PC.d})+34});y+=84}
-  y=p.facts(y,F.map(([h,m,v,d,u,tl])=>[h,m,u?Y=>{const c=p.t(u,PW-PX,Y+108,'t',32,{al:'r',f:PC.d});return c+12+p.t(v,PW-PX-c-12,Y+110,'n',72,{al:'r'})}:v,d,'b',tl]));return out(p,p.foot(y),title,name)}
+  y=p.facts(y,F.map(([h,m,v,d,u,tl])=>[h,m,vu(p,v,u),d,'b',tl]));return out(p,p.foot(y),title,name)}
 // 总榜下面带几条“之最”，年底、月底发到群里才有得聊。打得太少时不带，一场半场的没有意思
 function rkFacts(gs,few){if(gs.length<5)return[];const B=bests(gs),D=b=>{const g=gs.find(g=>g.id==b.g);return g?dn(dkey(g.ts)).split(' ')[0]:''},g0=B.hand&&gs.find(g=>g.id==B.hand.g),f=[];
   if(B.hand)f.push(['最大和牌',nm(B.hand.id),nf(B.hand.v),`${D(B.hand)} ${[hlx(B.hand.w,g0?.rule),...(B.hand.w.yaku||[])].join('、')}`,'',B.hand.w.tl]);
