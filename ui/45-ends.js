@@ -58,4 +58,4 @@ function padKey(k){const f=S.form,i=f?.cur;if(i==null)return;let s=String(f.sc[i
   if(s.length>7)return;f.sc[i]=num&&k=='-'?Number(s):s;ip.value=s;fOut()}
 document.addEventListener('focusin',e=>{if(!S.form)return;const m=/^sc(\d)$/.exec(e.target.id||'');if(m){if(S.form.cur!=+m[1]||fresh!==false)padAt(+m[1]);if(isTouch())e.target.select()}else if(e.target.matches('input,select'))padAt(null)});
 document.addEventListener('mousedown',e=>{if(e.target.closest('#pad'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)return padKey(b.dataset.k);const m=S.form&&/^sc(\d)$/.exec(e.target.id||'');if(m&&S.form.cur!=+m[1])padAt(+m[1])}); // 收起键盘后再点同一格，要能重新打开
+document.addEventListener('click',e=>{const b=e.target.closest('#pad [data-k]');if(b)return padKey(b.dataset.k);const m=S.form&&/^sc(\d)$/.exec(e.target.id||'');if(m&&S.form.cur!=+m[1])padAt(+m[1])}); // 收起键盘后再点同一格，要能重新打开
