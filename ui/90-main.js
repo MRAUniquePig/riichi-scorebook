@@ -160,7 +160,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done',...(old?.ns&&s+''==old.seats+''?{ns:true}:{}),...(old?.nt&&ts==old.ts?{nt:true}:{})};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
   // 补录好几场：人和座位照旧；上一场写了时间，这一场就往后推一小时（不推到以后去）
   quick2:v=>{const g=games.find(g=>g.id==v);if(!g)return;const t=S.qk?.date?+new Date(S.qk.date)+36e5:0,date=t&&t<Date.now()?local(t):'';S.form={kind:'new',mode:g.mode,len:g.len,rule:g.rule,seats:g.seats.map(x=>pl(x)&&!pl(x).off?x:''),sc:Array(g.mode).fill(''),date,pre:date,note:''};location.hash='play';scrollTo(0,0)},
-  fm:v=>S.fm=+v,fall:()=>{S.ft='all';S.fl=''},sort:v=>S.sort=v,more:()=>S.more+=10,
+  fm:v=>{S.fm=+v;if(S.fg!='pick')S.fg='';else S.gp=S.gp.filter(x=>games.some(g=>g.mode==v&&g.seats.includes(x)))},gp:v=>S.gp=S.gp.includes(v)?S.gp.filter(x=>x!=v):[...S.gp,v],fall:()=>{S.ft='all';S.fl=S.fg=''},sort:v=>S.sort=v,more:()=>S.more+=10,
   ask:v=>S.del=v,delg:async v=>{const d=games.find(g=>g.id==v);if(await save('games/'+v,null)){gone={id:v,x:strip(d)};toast(d.status=='live'?'这一场作废了':'已删除',['undel','恢复',''],15000);games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:v=>{const g=GG(v);return sendL([g],`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`)},
@@ -204,7 +204,7 @@ let daT;document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   // 日期是一格一格填的，停手半秒再算，免得填到一半就换
   else if(k=='da'||k=='db'){S[k]=v;clearTimeout(daT);daT=setTimeout(render,500);return}
-  else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}return S[k]=v,render()}dSave()});
+  else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}if(k=='fg'&&v=='pick'&&S.fg)S.gp=S.fg.split(',');return S[k]=v,render()}dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
 // 改了规则没点保存就走开：提一句，点一下就存上。没填对的不提
 const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});

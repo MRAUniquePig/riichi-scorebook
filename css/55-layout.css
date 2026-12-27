@@ -63,3 +63,6 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 /* 排行里自己选日期 */
 .dr{flex-wrap:nowrap;gap:10px;margin-top:8px}header .dr input{padding-inline:12px}@media(max-width:345px){.dr{gap:6px}header .dr input{padding-inline:7px}}.dr span{flex:none;color:#c3cde0}header .dr input{flex:1 1 0;min-width:0;max-width:200px;-webkit-appearance:none;appearance:none;color-scheme:dark;background:#ffffff1f;color:#fff;border-color:transparent;font-size:16px;text-align:start}header .dr input::-webkit-date-and-time-value{text-align:start}
 .duo2>.ntb{align-self:start;align-content:start}
+/* 只算几个人之间的场 */
+.fb .fgr{margin-top:8px}.fb .fgr select{flex:0 1 auto;max-width:100%;min-width:min(100%,220px);text-overflow:ellipsis}.gpk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gpk button{min-height:40px;padding:4px 14px;font-size:15px;border-radius:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gph{margin-top:8px;color:var(--md)}
+@media(max-width:480px){.fb .fgr select{flex:1 1 100%}}@media(min-width:600px){.fb{display:flex;flex-wrap:wrap;gap:8px}.fb>.row{margin-top:0}.fb .fgr select{min-width:0;max-width:250px}.gpk,.gph{flex:1 0 100%;margin-top:4px}}@media(min-width:1000px){.fb,.gpk{justify-content:flex-end}.gph{text-align:end}.sd1 .fb{max-width:400px}}@media(min-width:1200px){.sd1 .fb{max-width:620px}}

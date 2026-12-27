@@ -1,7 +1,7 @@
 /* ---------- 排行 ---------- */
 const mode=()=>S.fm||S.mode;
 // 任务麻将不算得分和顺位，不进排行
-const filt=()=>done().filter(g=>!g.task&&g.mode==mode()&&(!S.fl||g.len==S.fl)&&inT(g));
+const filt=()=>done().filter(g=>!g.task&&g.mode==mode()&&(!S.fl||g.len==S.fl)&&inT(g)&&inG(g));
 // 时间范围：起止和名字。t 是写在图片上的叫法，过几天再看也不会弄错是哪段时间
 // 自己选的起止：两头写反了也认，空着的那头不限
 function pickR(R,I){let a=S.da,b=S.db;if(a&&b&&a>b)[a,b]=[b,a];const p=s=>s.split('-').map(Number),at=(s,n)=>{const[y,m,d]=p(s);return +new Date(y,m-1,d+n)+CUT},f=(s,o)=>{const[y,m,d]=p(s),[Y,M]=o?p(o):[new Date().getFullYear()];return(y==Y?'':y+'年')+(y==Y&&m==M?'':m+'月')+d+'日'};
@@ -11,7 +11,16 @@ function span(k=S.ft){const d=dkey(Date.now()),[y,m]=d.split('-').map(Number),M=
 let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.db;if(SPN.k!=k||SPN.m!=m)SPN={k,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
 // 上个月、去年打过才列出来
 const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
-const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}`;
+/* 几拨人：把同桌过的人连起来，去掉两边都打的一两个人以后分成互不同桌的几堆，每一堆加上那一两个人就是一拨。只有一拨时返回空 */
+let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const gs=done().filter(g=>!g.task&&g.mode==n),ids=[...new Set(gs.flatMap(g=>g.seats))],
+    part=cut=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.seats.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]};
+  let l=[];if(ids.length>n+1&&ids.length<41)for(const cut of[[],...ids.map(x=>[x]),...ids.flatMap((x,i)=>ids.slice(i+1).map(y=>[x,y]))]){const c=part(cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n)){const cn=x=>gs.filter(g=>g.seats.includes(x)).length;l=c.map(x=>[...x.sort((a,b)=>cn(b)-cn(a)),...cut]);break}}
+  CIR={g:games,n,l,all:ids};return l}
+// 只算这几个人之间的场。自己选的，人数不够一桌时先不筛
+const gSet=()=>{const l=S.fg=='pick'?S.gp:S.fg?S.fg.split(','):[];return l.length>=mode()?l:null},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
+const gBar=()=>{const c=circles(),v=S.fg;if(!v&&!c.length&&CIR.all.length<mode()+4)return'';const o=c.map(l=>[l.join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]);if(v&&v!='pick'&&!o.some(x=>x[0]==v))o.push([v,v.split(',').slice(0,3).map(nm).join('、')+`等 ${v.split(',').length} 人`]);
+  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,['pick','只算几个人之间的']],v)}</select></div>${v=='pick'&&view()=='rank'?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),S.gp.includes(x))).join('')}</div>${S.gp.length<mode()?`<p class="sm gph">再选 ${mode()-S.gp.length} 人，就只算他们之间的场</p>`:''}`:''}`};
+const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}${gBar()}`;
 const r1=x=>sg(x),p1=x=>(100*x).toFixed(1)+'%',i0=x=>nf(Math.round(x)),dv=(a,b)=>b?a/b:null;
 // 名称、取值、格式、方向（1 越大越好）
 const MET={pt:['总得分',p=>p.pt,r1,1],avg:['场均得分',p=>p.pt/p.n,r1,1],rank:['平均顺位',p=>p.rs/p.n,x=>x.toFixed(2),-1],first:['一位率',p=>p.r[0]/p.n,p1,1],top2:['连对率',p=>(p.r[0]+p.r[1])/p.n,p1,1],last:['末位率',p=>p.r[p.m-1]/p.n,p1,-1],win:['和牌率',p=>dv(p.win,p.hands),p1,1],deal:['放铳率',p=>dv(p.deal,p.hands),p1,-1],ri:['立直率',p=>dv(p.ri,p.hands),p1,1],wp:['平均打点',p=>dv(p.wp,p.win),i0,1],dp:['平均铳点',p=>dv(p.dp,p.deal),i0,-1],n:['场数',p=>p.n,x=>x,1]};
@@ -28,7 +37,7 @@ const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18),m=R[
   return`<div class="rvr"><div class="river${R.length<=12?' st':''}" style="--n:${R.length};--m:${m-1}"><svg viewBox="0 0 ${R.length} ${m-1}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:m},(_,i)=>`<path class="gl" d="M0 ${i}H${R.length}"/>`).join('')}<path d="M${L.map((x,i)=>i+.5+' '+(x[1]-1)).join('L')}"/></svg>${L.map(([g,r,p],i)=>`<a href="#g-${esc(g.id)}" style="--r:${r-1};--i:${i}" aria-label="${dn(dkey(g.ts))}，${r}位，${sg(p)}">${T(r+'m')}</a>`).join('')}</div><p class="sm">最近的顺位，最右边是最新一场</p></div>`};
 // 排行空着时，指一条能看到东西的路：放宽范围，或者换到另一种麻将
 function rkNone(id){const l=done().filter(g=>!g.task&&(!id||g.seats.includes(id))),m=mode(),same=l.filter(g=>g.mode==m).length,o=l.length-same,go='<button class="go" data-a="go" data-v="play">去开一桌</button>',C=(p,b)=>`<section class="card"><p class="dim">${p}</p>${b}</section>`;
-  if(same)return C(`放宽时间和局数，有 ${same} 场。`,'<button class="go" data-a="fall">看全部对局'+(id?'':'的排行')+'</button>');
+  if(same)return C(`${S.fg?'不限时间、局数和人':'放宽时间和局数'}，有 ${same} 场。`,'<button class="go" data-a="fall">看全部对局'+(id?'':'的排行')+'</button>');
   if(o)return C(`${m==4?'三麻':'四麻'}打过 ${o} 场，分开排。`,`<button class="go" data-a="fm" data-v="${7-m}">看${m==4?'三麻':'四麻'}${id?'':'的排行'}</button>`);if(id)return'';
   return C('总得分、平均顺位、和牌率、放铳率，打完一场就开始算。',go+(done().length?'':demoLn()))}
 function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B=l.length?bests(gs):null;

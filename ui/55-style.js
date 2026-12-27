@@ -34,7 +34,7 @@ function titles(p,o,x){
 // 每个称号刻一个字，像字牌；起家的称号直接用风牌
 const TZ={役满持有:'役',铁壁:'铁',立直麻将:'直',对攻派:'攻',重炮手:'炮',自摸党:'摸',听牌功夫:'听',门清党:'门',副露派:'鸣',一位常客:'魁',大起大落:'浪',稳扎稳打:'稳',逆转王:'逆',速攻手:'速',常和常胜:'胜',避四达人:'避',避三达人:'避',均衡型:'衡'},ttl=t=>TZ[t]?`<span class="tl nt" aria-hidden="true">${TZ[t]}</span>`:wind(WIND.indexOf(t[0]));
 // 排行里也要用，算一次记住
-let TM={};const nick=(p,l)=>{const k=S.ft+S.da+S.db+S.fl+mode();if(TM.g!=games||TM.k!=k)TM={g:games,k,m:{}};return TM.m[p.id]??=p.hands>=H0||p.n>=N0?titles(p,stylePool(l,p.id),styleX(filt(),p.id)):[]},nk=(p,l)=>{const t=nick(p,l)[0];return t?`<i class="nk">${t.t}</i>`:''};
+let TM={};const nick=(p,l)=>{const k=S.ft+S.da+S.db+S.fl+mode()+(gSet()||'');if(TM.g!=games||TM.k!=k)TM={g:games,k,m:{}};return TM.m[p.id]??=p.hands>=H0||p.n>=N0?titles(p,stylePool(l,p.id),styleX(filt(),p.id)):[]},nk=(p,l)=>{const t=nick(p,l)[0];return t?`<i class="nk">${t.t}</i>`:''};
 function vStyle(p,l){
   const o=stylePool(l,p.id),x=styleX(filt(),p.id),ok=p.hands>=H0||p.n>=N0,L=nick(p,l),k=(v,t)=>`<div><b class="n">${v}</b>${t}</div>`,b=x.big;
   // 局数够的画在点棒上和同伴比，不够的只列数字

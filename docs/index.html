@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="0f98fb63b3">
+<meta name="ver" content="07a539bc46">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-0f98fb63b3').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-07a539bc46').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -617,6 +617,8 @@ header .pan .mo,.mo{display:flex;align-items:center;justify-content:space-betwee
 @media(min-width:1000px){.is-live:not(.is-hand):not(.is-form) #toast{left:calc(50% + min(25vw,300px));bottom:28px}}
 .dr{flex-wrap:nowrap;gap:10px;margin-top:8px}header .dr input{padding-inline:12px}@media(max-width:345px){.dr{gap:6px}header .dr input{padding-inline:7px}}.dr span{flex:none;color:#c3cde0}header .dr input{flex:1 1 0;min-width:0;max-width:200px;-webkit-appearance:none;appearance:none;color-scheme:dark;background:#ffffff1f;color:#fff;border-color:transparent;font-size:16px;text-align:start}header .dr input::-webkit-date-and-time-value{text-align:start}
 .duo2>.ntb{align-self:start;align-content:start}
+.fb .fgr{margin-top:8px}.fb .fgr select{flex:0 1 auto;max-width:100%;min-width:min(100%,220px);text-overflow:ellipsis}.gpk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gpk button{min-height:40px;padding:4px 14px;font-size:15px;border-radius:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gph{margin-top:8px;color:var(--md)}
+@media(max-width:480px){.fb .fgr select{flex:1 1 100%}}@media(min-width:600px){.fb{display:flex;flex-wrap:wrap;gap:8px}.fb>.row{margin-top:0}.fb .fgr select{min-width:0;max-width:250px}.gpk,.gph{flex:1 0 100%;margin-top:4px}}@media(min-width:1000px){.fb,.gpk{justify-content:flex-end}.gph{text-align:end}.sd1 .fb{max-width:400px}}@media(min-width:1200px){.sd1 .fb{max-width:620px}}
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:999px){
  .in{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
  nav{padding:4px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;justify-content:center;gap:9px;font-size:14px}nav a[aria-current] .tl{transform:none}
@@ -1095,7 +1097,7 @@ function netDb(){
   open();return{doc:p=>({set:d=>send(p,'set',d),update:d=>send(p,'update',d),delete:()=>send(p,'delete')}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);if(ready)fire(c)}})}
 }
 
-let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',da:'',db:'',sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',mo:'',rd:{},imp:'',fx:'',fix:'',mg:null,two:null,old:null};
+let S={mode:4,len:'south',task:false,seats:[],nw:'',live:'',ri:[],hand:null,form:null,fm:0,fl:'',ft:'all',da:'',db:'',fg:'',gp:[],sort:'pt',more:10,del:'',rn:'',nd:null,goal:1,fp:'',mo:'',rd:{},imp:'',fx:'',fix:'',mg:null,two:null,old:null};
 let db=null,dls=null,players=null,games=null,conf={},err='',dirty=false,busy=false,fly=null,seen={},diff=false,me='',flip=false,sat=-1,auto=true,shot=null,bad=0;
 try{me=localStorage.getItem('me')||''}catch{}
 const demoLn=()=>LS&&!DEMO?'<p><a class="ln" href="?demo#rank">先看看记了一个月是什么样</a></p>':'';
@@ -1619,14 +1621,21 @@ document.addEventListener('focusin',e=>{if(!S.form)return;const m=/^sc(\d)$/.exe
 document.addEventListener('mousedown',e=>{if(e.target.closest('#pad'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest('#pad [data-k]');if(b)return padKey(b.dataset.k);const m=S.form&&/^sc(\d)$/.exec(e.target.id||'');if(m&&S.form.cur!=+m[1])padAt(+m[1])});
 const mode=()=>S.fm||S.mode;
-const filt=()=>done().filter(g=>!g.task&&g.mode==mode()&&(!S.fl||g.len==S.fl)&&inT(g));
+const filt=()=>done().filter(g=>!g.task&&g.mode==mode()&&(!S.fl||g.len==S.fl)&&inT(g)&&inG(g));
 function pickR(R,I){let a=S.da,b=S.db;if(a&&b&&a>b)[a,b]=[b,a];const p=s=>s.split('-').map(Number),at=(s,n)=>{const[y,m,d]=p(s);return +new Date(y,m-1,d+n)+CUT},f=(s,o)=>{const[y,m,d]=p(s),[Y,M]=o?p(o):[new Date().getFullYear()];return(y==Y?'':y+'年')+(y==Y&&m==M?'':m+'月')+d+'日'};
   return R(a?at(a,0):-I,b?at(b,1):I,'选日期',a&&b?a==b?f(a):f(a)+'到'+f(b,a):a?f(a)+'以来':b?'到'+f(b)+'为止':'全部时间')}
 function span(k=S.ft){const d=dkey(Date.now()),[y,m]=d.split('-').map(Number),M=(a,b)=>+new Date(a,b,1)+CUT,R=(a,b,n,t)=>({a,b,n,t:t||n}),mt=(q=>`${q.getFullYear()}年${q.getMonth()+1}月`),I=1/0;
   return{pick:()=>pickR(R,I),today:()=>R(+new Date(d+'T00:00')+CUT,I,'今天',dn(d).split(' ')[0]),month:()=>R(M(y,m-1),I,'本月',mt(new Date(y,m-1))),pmonth:()=>R(M(y,m-2),M(y,m-1),'上个月',mt(new Date(y,m-2))),year:()=>R(M(y,0),I,'今年',y+'年'),pyear:()=>R(M(y-1,0),M(y,0),'去年',y-1+'年')}[k]?.()||R(-I,I,'全部时间')}
 let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.db;if(SPN.k!=k||SPN.m!=m)SPN={k,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
 const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
-const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}`;
+let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const gs=done().filter(g=>!g.task&&g.mode==n),ids=[...new Set(gs.flatMap(g=>g.seats))],
+    part=cut=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.seats.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]};
+  let l=[];if(ids.length>n+1&&ids.length<41)for(const cut of[[],...ids.map(x=>[x]),...ids.flatMap((x,i)=>ids.slice(i+1).map(y=>[x,y]))]){const c=part(cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n)){const cn=x=>gs.filter(g=>g.seats.includes(x)).length;l=c.map(x=>[...x.sort((a,b)=>cn(b)-cn(a)),...cut]);break}}
+  CIR={g:games,n,l,all:ids};return l}
+const gSet=()=>{const l=S.fg=='pick'?S.gp:S.fg?S.fg.split(','):[];return l.length>=mode()?l:null},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
+const gBar=()=>{const c=circles(),v=S.fg;if(!v&&!c.length&&CIR.all.length<mode()+4)return'';const o=c.map(l=>[l.join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]);if(v&&v!='pick'&&!o.some(x=>x[0]==v))o.push([v,v.split(',').slice(0,3).map(nm).join('、')+`等 ${v.split(',').length} 人`]);
+  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,['pick','只算几个人之间的']],v)}</select></div>${v=='pick'&&view()=='rank'?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),S.gp.includes(x))).join('')}</div>${S.gp.length<mode()?`<p class="sm gph">再选 ${mode()-S.gp.length} 人，就只算他们之间的场</p>`:''}`:''}`};
+const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}${gBar()}`;
 const r1=x=>sg(x),p1=x=>(100*x).toFixed(1)+'%',i0=x=>nf(Math.round(x)),dv=(a,b)=>b?a/b:null;
 const MET={pt:['总得分',p=>p.pt,r1,1],avg:['场均得分',p=>p.pt/p.n,r1,1],rank:['平均顺位',p=>p.rs/p.n,x=>x.toFixed(2),-1],first:['一位率',p=>p.r[0]/p.n,p1,1],top2:['连对率',p=>(p.r[0]+p.r[1])/p.n,p1,1],last:['末位率',p=>p.r[p.m-1]/p.n,p1,-1],win:['和牌率',p=>dv(p.win,p.hands),p1,1],deal:['放铳率',p=>dv(p.deal,p.hands),p1,-1],ri:['立直率',p=>dv(p.ri,p.hands),p1,1],wp:['平均打点',p=>dv(p.wp,p.win),i0,1],dp:['平均铳点',p=>dv(p.dp,p.deal),i0,-1],n:['场数',p=>p.n,x=>x,1]};
 const met=()=>MET[S.sort]||MET.pt,mv=(p,m)=>{const v=m[1](p);return v==null?'—':m[2](v)};
@@ -1638,7 +1647,7 @@ const ymRow=w=>{if(w.tl&&tlP(w.tl))return tlV(w.tl);const n=(w.yaku||[]).find(y=
 const river=(id,gs)=>{const R=gs.filter(g=>g.seats.includes(id)).slice(-18),m=R[0]?.mode;if(R.length<2)return'';const L=R.map(g=>{const s=settle(g.final,g.rule),i=g.seats.indexOf(id);return[g,s.rank[i],s.pt[i]]});
   return`<div class="rvr"><div class="river${R.length<=12?' st':''}" style="--n:${R.length};--m:${m-1}"><svg viewBox="0 0 ${R.length} ${m-1}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:m},(_,i)=>`<path class="gl" d="M0 ${i}H${R.length}"/>`).join('')}<path d="M${L.map((x,i)=>i+.5+' '+(x[1]-1)).join('L')}"/></svg>${L.map(([g,r,p],i)=>`<a href="#g-${esc(g.id)}" style="--r:${r-1};--i:${i}" aria-label="${dn(dkey(g.ts))}，${r}位，${sg(p)}">${T(r+'m')}</a>`).join('')}</div><p class="sm">最近的顺位，最右边是最新一场</p></div>`};
 function rkNone(id){const l=done().filter(g=>!g.task&&(!id||g.seats.includes(id))),m=mode(),same=l.filter(g=>g.mode==m).length,o=l.length-same,go='<button class="go" data-a="go" data-v="play">去开一桌</button>',C=(p,b)=>`<section class="card"><p class="dim">${p}</p>${b}</section>`;
-  if(same)return C(`放宽时间和局数，有 ${same} 场。`,'<button class="go" data-a="fall">看全部对局'+(id?'':'的排行')+'</button>');
+  if(same)return C(`${S.fg?'不限时间、局数和人':'放宽时间和局数'}，有 ${same} 场。`,'<button class="go" data-a="fall">看全部对局'+(id?'':'的排行')+'</button>');
   if(o)return C(`${m==4?'三麻':'四麻'}打过 ${o} 场，分开排。`,`<button class="go" data-a="fm" data-v="${7-m}">看${m==4?'三麻':'四麻'}${id?'':'的排行'}</button>`);if(id)return'';
   return C('总得分、平均顺位、和牌率、放铳率，打完一场就开始算。',go+(done().length?'':demoLn()))}
 function vRank(){const l=board(),m=met(),gs=filt(),k=S.sort in MET?S.sort:'pt',B=l.length?bests(gs):null;
@@ -1706,7 +1715,7 @@ function titles(p,o,x){
     if(x.come>=3&&x.come/x.fst>=.5)add('c','逆转王',`${x.fst} 次一位里有 ${x.come} 次，最后一局开始时还落后`,1.7)}
   const s=new Set();return L.sort((a,b)=>b.z-a.z).filter(l=>!s.has(l.g)&&s.add(l.g)).slice(0,2)}
 const TZ={役满持有:'役',铁壁:'铁',立直麻将:'直',对攻派:'攻',重炮手:'炮',自摸党:'摸',听牌功夫:'听',门清党:'门',副露派:'鸣',一位常客:'魁',大起大落:'浪',稳扎稳打:'稳',逆转王:'逆',速攻手:'速',常和常胜:'胜',避四达人:'避',避三达人:'避',均衡型:'衡'},ttl=t=>TZ[t]?`<span class="tl nt" aria-hidden="true">${TZ[t]}</span>`:wind(WIND.indexOf(t[0]));
-let TM={};const nick=(p,l)=>{const k=S.ft+S.da+S.db+S.fl+mode();if(TM.g!=games||TM.k!=k)TM={g:games,k,m:{}};return TM.m[p.id]??=p.hands>=H0||p.n>=N0?titles(p,stylePool(l,p.id),styleX(filt(),p.id)):[]},nk=(p,l)=>{const t=nick(p,l)[0];return t?`<i class="nk">${t.t}</i>`:''};
+let TM={};const nick=(p,l)=>{const k=S.ft+S.da+S.db+S.fl+mode()+(gSet()||'');if(TM.g!=games||TM.k!=k)TM={g:games,k,m:{}};return TM.m[p.id]??=p.hands>=H0||p.n>=N0?titles(p,stylePool(l,p.id),styleX(filt(),p.id)):[]},nk=(p,l)=>{const t=nick(p,l)[0];return t?`<i class="nk">${t.t}</i>`:''};
 function vStyle(p,l){
   const o=stylePool(l,p.id),x=styleX(filt(),p.id),ok=p.hands>=H0||p.n>=N0,L=nick(p,l),k=(v,t)=>`<div><b class="n">${v}</b>${t}</div>`,b=x.big;
   const st=[],num=[];let far=0;for(const[n,f,w,half,dir]of SM){const[a,c]=f(p),[d,e]=f(o),t=n=='避四率'&&p.m==3?'避三率':n;if(!c)continue;const v=a/c;if(!e||(n=='避四率'?p.n<N0:p.hands<H0)){num.push(k(w(v),t));continue}
@@ -2074,7 +2083,8 @@ async function pDay(k,gs){
   if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${at(B.back.g)}一度落后，还是拿下了一位`,'b']);
   if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${at(B.lo.g)}的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${at(B.hi.g)}的终局点数`,'b']);
   y=p.qr(p.facts(y,f),...gs);return out(p,p.foot(y),dn(k),'战绩-'+k)}
-function whenT(l){if(S.ft!='all')return span().t;const D=t=>dn(dkey(t)).split(' ')[0],yr=t=>dkey(t).slice(0,4),a=l[0].ts,z=l.at(-1).ts,a0=D(a),a1=(yr(z)!=yr(a)&&!D(z).includes('年')?yr(z)+'年':'')+D(z);return a0==a1?a0:`${a0}到${a1}`}
+const gT=()=>gSet()?`，${gSet().length} 人之间`:'';function whenT(l){return whenD(l)+gT()}
+function whenD(l){if(S.ft!='all')return span().t;const D=t=>dn(dkey(t)).split(' ')[0],yr=t=>dkey(t).slice(0,4),a=l[0].ts,z=l.at(-1).ts,a0=D(a),a1=(yr(z)!=yr(a)&&!D(z).includes('年')?yr(z)+'年':'')+D(z);return a0==a1?a0:`${a0}到${a1}`}
 async function pMe(id){
   const gs=filt(),all=stats(gs),P=all.find(q=>q.id==id);if(!P)return;const mine=gs.filter(g=>g.seats.includes(id)),o=stylePool(all,id),b=styleX(gs,id).big,T=nick(P,all),yk=Object.entries(P.yk).sort((a,b)=>b[1]-a[1]),rk=1+all.filter(q=>q.pt>P.pt).length;
   const D=t=>dn(dkey(t)).split(' ')[0],when=whenT(mine),p=await pen(2500,'雀士战绩'+T.map(t=>t.t+(TZ[t.t]||'')).join('')+(b?hlx(b.w,b.g.rule):'')+(yk[0]?.[0]||''),[b?.w.tl]),{x}=p;let y=112;
@@ -2251,7 +2261,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||(f.nid??=uid()),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done',...(old?.ns&&s+''==old.seats+''?{ns:true}:{}),...(old?.nt&&ts==old.ts?{nt:true}:{})};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
   quick2:v=>{const g=games.find(g=>g.id==v);if(!g)return;const t=S.qk?.date?+new Date(S.qk.date)+36e5:0,date=t&&t<Date.now()?local(t):'';S.form={kind:'new',mode:g.mode,len:g.len,rule:g.rule,seats:g.seats.map(x=>pl(x)&&!pl(x).off?x:''),sc:Array(g.mode).fill(''),date,pre:date,note:''};location.hash='play';scrollTo(0,0)},
-  fm:v=>S.fm=+v,fall:()=>{S.ft='all';S.fl=''},sort:v=>S.sort=v,more:()=>S.more+=10,
+  fm:v=>{S.fm=+v;if(S.fg!='pick')S.fg='';else S.gp=S.gp.filter(x=>games.some(g=>g.mode==v&&g.seats.includes(x)))},gp:v=>S.gp=S.gp.includes(v)?S.gp.filter(x=>x!=v):[...S.gp,v],fall:()=>{S.ft='all';S.fl=S.fg=''},sort:v=>S.sort=v,more:()=>S.more+=10,
   ask:v=>S.del=v,delg:async v=>{const d=games.find(g=>g.id==v);if(await save('games/'+v,null)){gone={id:v,x:strip(d)};toast(d.status=='live'?'这一场作废了':'已删除',['undel','恢复',''],15000);games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:v=>{const g=GG(v);return sendL([g],`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`)},
@@ -2290,7 +2300,7 @@ let daT;document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+
   else if(k=='setrv'){S.form.rv=v;setOut()}
   else if(k=='pre'){const p=PRE[i][v];if(p){for(const q of['start','ret','goal','tie'])$('#'+q+i).value=p[q];for(const q of['kiri','dbl','nofly','nocnt','noab'])$('#'+q+i).value=p[q]?'1':'';p.uma.forEach((x,j)=>$(`#uma${i}_${j}`).value=x)}}
   else if(k=='da'||k=='db'){S[k]=v;clearTimeout(daT);daT=setTimeout(render,500);return}
-  else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}return S[k]=v,render()}dSave()});
+  else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}if(k=='fg'&&v=='pick'&&S.fg)S.gp=S.fg.split(',');return S[k]=v,render()}dSave()});
 matchMedia('(min-width:1000px)').addEventListener('change',()=>soft());
 const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});
 let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){const r=ruleOf(S.rd[n]);if(!ruleBad(n,r)&&JSON.stringify(ruleOf(rule(n)))!=JSON.stringify(r))c['r'+n]=r}const k=Object.keys(c);if(!k.length)return;rLeft=c;setTimeout(()=>toast(`改过的${k.length>1?'':k[0]=='r4'?'四麻':'三麻'}规则还没有保存`,['svr','保存',''],12000))}

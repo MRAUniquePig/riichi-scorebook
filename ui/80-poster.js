@@ -93,7 +93,8 @@ async function pDay(k,gs){
   if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${at(B.lo.g)}的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${at(B.hi.g)}的终局点数`,'b']);
   y=p.qr(p.facts(y,f),...gs);return out(p,p.foot(y),dn(k),'战绩-'+k)}
 // 图上写的是哪段时间。没选范围就写头尾两天，过几个月再看也知道
-function whenT(l){if(S.ft!='all')return span().t;const D=t=>dn(dkey(t)).split(' ')[0],yr=t=>dkey(t).slice(0,4),a=l[0].ts,z=l.at(-1).ts,a0=D(a),a1=(yr(z)!=yr(a)&&!D(z).includes('年')?yr(z)+'年':'')+D(z);return a0==a1?a0:`${a0}到${a1}`}
+const gT=()=>gSet()?`，${gSet().length} 人之间`:'';function whenT(l){return whenD(l)+gT()}
+function whenD(l){if(S.ft!='all')return span().t;const D=t=>dn(dkey(t)).split(' ')[0],yr=t=>dkey(t).slice(0,4),a=l[0].ts,z=l.at(-1).ts,a0=D(a),a1=(yr(z)!=yr(a)&&!D(z).includes('年')?yr(z)+'年':'')+D(z);return a0==a1?a0:`${a0}到${a1}`}
 /* 个人：名次章和总得分最大，往下是顺位、累计得分、几项比率、称号、最大和牌、常和的役 */
 async function pMe(id){
   const gs=filt(),all=stats(gs),P=all.find(q=>q.id==id);if(!P)return;const mine=gs.filter(g=>g.seats.includes(id)),o=stylePool(all,id),b=styleX(gs,id).big,T=nick(P,all),yk=Object.entries(P.yk).sort((a,b)=>b[1]-a[1]),rk=1+all.filter(q=>q.pt>P.pt).length;
