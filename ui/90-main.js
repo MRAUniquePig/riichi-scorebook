@@ -105,7 +105,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   start:async v=>{const s=seatsOk(S.seats,S.mode);if(!s)return;const o=twinOf({id:'',mode:S.mode,task:S.task&&TASK,seats:s},null,1/0);if(o&&!v){S.two={id:o.id,k:S.mode+[S.task,...s].join()};setTimeout(()=>$('.subq+.cta')?.scrollIntoView({block:'nearest',behavior:noMove()?'auto':'smooth'}));return}S.two=null;
     const id=uid(),g={mode:S.mode,len:S.len,rule:rule(S.mode),...(S.task?{task:[...TASK],len:'south'}:{}),seats:s,rounds:[],ts:Date.now(),status:'live',note:''};if(await save('games/'+id,g)){if(!games.some(x=>x.id==id))return toast('这一场刚刚被别人作废了');S.live=mine=id;S.ri=[];S.hand=null;S.nd=null;scrollTo(0,0);if(o)own=id;else twin()}},
   resume:v=>{S.live=v;S.ri=[];S.hand=null;syncRi();S.nd=null;scrollTo(0,0)},leave:()=>{if(S.fx)return endHand();S.live='';S.hand=null;S.ri=[];offTab()},
-  diff:()=>{diff=!diff},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
+  diff:()=>{diff=!diff},onw:v=>{S.onw=v},rot:()=>{const g=lg();me=g.seats[(ROT(g)+1)%g.mode];try{localStorage.setItem('me',me)}catch{}},
   nd:v=>{S.nd=!!v},goal:v=>{S.goal=+v},
   ri:v=>{const w=S.hand?.w?.find(w=>w.p==v);if(!S.ri.includes(+v)){if(poor(+v))return;if(w?.open&&w.yaku?.length)return toast(nm(lg().seats[v])+' 这手副露了，不能立直')}mark(+v);riW(w);four()},
   // 选四家立直就把没放棒子的几家补上；改选别的，再把补的收回来
@@ -146,7 +146,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
     let ch='';const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
       return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:(()=>{const f=tlFix(c,{...c,rounds:c.rounds.map((q,i)=>i==at?r:q)},at);ch=chT(f);return f.g.rounds})())}});
     if(!x&&S.hand)delete S.hand.sent;
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}if(tch==tc)up=Date.now()+3e3}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}if(tch==tc)up=Date.now()+8e3}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const w=busy;await idle();const g=lg(),n=g?.rounds?.length||0;if(n<+v)return w||toast('这一局已经撤销了');if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=n==midG(g)?'开头':kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...((l.type=='chombo'?l.ri0:l.riichi)||[])]}});
