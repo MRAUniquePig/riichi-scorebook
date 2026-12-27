@@ -1,13 +1,15 @@
 /* ---------- 这一场之后：排行上谁超过了谁、谁破了自己的纪录 ----------
    只看这一场和它以前的，翻旧账时说的也是当时的事。没有新鲜的就什么都不显示 */
+// 总得分的名次往上走了，进了前三，或者一次升两名以上。分成几拨人打的，只在这一拨里比。old 是以前的，add 是新打的这几场（人数一样）
+function rkUp(n,old,add){const C=circles(n),ids=[...new Set(add.flatMap(g=>g.seats))],c=C.find(l=>ids.every(x=>l.includes(x)));if(C.length&&!c)return null;
+  const Q=Object.create(null),N=Object.create(null);let m=0;for(const x of old)if(!x.task&&x.mode==n&&(!c||x.seats.every(y=>c.includes(y)))){const r=settle(x.final,x.rule);m++;x.seats.forEach((id,i)=>{Q[id]=(Q[id]||0)+r.pt[i];N[id]=(N[id]||0)+1})}if(m<5)return null;
+  const Z={...Q};for(const g of add){const r=settle(g.final,g.rule);g.seats.forEach((id,i)=>Z[id]=(Z[id]||0)+r.pt[i])}const r=(o,id)=>1+Object.keys(o).filter(x=>r01(o[x])>r01(o[id])).length,u=ids.filter(id=>N[id]>2).map(id=>({id,a:r(Q,id),b:r(Z,id)})).filter(x=>x.b<x.a&&(x.b<4||x.a-x.b>1)).sort((x,y)=>x.b-y.b)[0];if(!u)return null;
+  const o=Object.keys(Q).filter(x=>x!=u.id&&r01(Q[x])>r01(Q[u.id])&&r01(Z[x])<=r01(Z[u.id])).sort((x,y)=>Z[y]-Z[x]);return{id:[u.id],t:u.b==1?'总得分升到第一':`总得分升到第 ${u.b}`,d:o.length?`超过了 ${o.slice(0,2).map(nm).join('、')}${o.length>2?`等 ${o.length} 人`:''}`:'',v:sg(r01(Z[u.id]))}}
 const BIGY=new Set(['三色同刻','三杠子','小三元','混老头']);let AFT={};
 function aftL(g){if(AFT.g==games&&AFT.p==players&&AFT.k==g.id)return AFT.l;const n=g.mode,D=done(),at=D.indexOf(D.find(x=>x.id==g.id)),old=D.slice(0,Math.max(0,at)),out=[];AFT={g:games,p:players,k:g.id,l:out};if(at<0||g.task)return out;
-  const s=settle(g.final,g.rule),P=Object.create(null),C=circles(n),c=C.length?C.find(l=>g.seats.every(x=>l.includes(x))):null,Q=Object.create(null);let m=0; // 分成几拨人打的，名次只在这一拨里比
-  for(const x of old){if(x.task||x.mode!=n)continue;const r=settle(x.final,x.rule),q=c&&x.seats.every(y=>c.includes(y));if(q||!C.length)m++;x.seats.forEach((id,i)=>{const p=P[id]??={n:0,hi:-1e9,w:0,a:0,am:0,f:0};p.n++;p.hi=Math.max(p.hi,x.final[i]);p.w=r.rank[i]==1?p.w+1:0;if(r.rank[i]<n)p.a++;else{p.am=Math.max(p.am,p.a);p.a=0}if(r.rank[i]==1)p.f++;if(q||!C.length)Q[id]=(Q[id]||0)+r.pt[i]})}
-  const seat=g.seats.map((id,i)=>({id,i,p:P[id]||{n:0,hi:-1e9,w:0,a:0,am:0,f:0}})),N=l=>l.slice(0,2).map(nm).join('、')+(l.length>2?`等 ${l.length} 人`:'');
-  // 总得分的名次往上走了，进了前三，或者一次升两名以上
-  if(m>4&&(c||!C.length)){const Z={...Q};g.seats.forEach((id,i)=>Z[id]=(Z[id]||0)+s.pt[i]);const r=(o,id)=>1+Object.keys(o).filter(x=>r01(o[x])>r01(o[id])).length,up=seat.filter(({id,p})=>p.n>2&&id in Q).map(({id})=>({id,a:r(Q,id),b:r(Z,id)})).filter(x=>x.b<x.a&&(x.b<4||x.a-x.b>1)).sort((x,y)=>x.b-y.b)[0];
-    if(up){const o=Object.keys(Q).filter(x=>x!=up.id&&r01(Q[x])>r01(Q[up.id])&&r01(Z[x])<=r01(Z[up.id])).sort((x,y)=>Z[y]-Z[x]);out.push({id:[up.id],t:up.b==1?'总得分升到第一':`总得分升到第 ${up.b}`,d:o.length?`超过了 ${N(o)}`:'',v:sg(r01(Z[up.id]))})}}
+  const s=settle(g.final,g.rule),P=Object.create(null);
+  for(const x of old){if(x.task||x.mode!=n)continue;const r=settle(x.final,x.rule);x.seats.forEach((id,i)=>{const p=P[id]??={n:0,hi:-1e9,w:0,a:0,am:0,f:0};p.n++;p.hi=Math.max(p.hi,x.final[i]);p.w=r.rank[i]==1?p.w+1:0;if(r.rank[i]<n)p.a++;else{p.am=Math.max(p.am,p.a);p.a=0}if(r.rank[i]==1)p.f++})}
+  const seat=g.seats.map((id,i)=>({id,i,p:P[id]||{n:0,hi:-1e9,w:0,a:0,am:0,f:0}})),up=rkUp(n,old,[g]);if(up)out.push(up);
   for(const{id,i,p}of seat){if(p.n>4&&g.final[i]>p.hi)out.push({id:[id],t:'个人最高点数',d:`原来是 ${nf(p.hi)}`,v:nf(g.final[i])});
     if(s.rank[i]==1){if(p.w>1)out.push({id:[id],t:'连续一位',v:p.w+1,u:'场'});else if(p.n>4&&!p.f)out.push({id:[id],t:'第一次拿到一位',d:`打到第 ${p.n+1} 场`})}
     // 稳的人场场都在避四，只在刚超过以前最长的一次，或者满 10、15、20 场时说

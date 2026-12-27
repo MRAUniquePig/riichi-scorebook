@@ -82,7 +82,7 @@ async function pTask(g){
 /* 单日：一人一行，每场的顺位排成一条牌河 */
 async function pDay(k,gs){
   if(!gs.length)return;const R=gs.map(g=>settle(g.final,g.rule)),P=Object.create(null);gs.forEach((g,j)=>g.seats.forEach((q,i)=>{const e=P[q]??={pt:0,r:Array(gs.length).fill(0),w:0};e.pt+=R[j].pt[i];e.r[j]=R[j].rank[i];if(R[j].rank[i]==1)e.w++}));
-  const l=Object.entries(P).sort((a,b)=>b[1].pt-a[1].pt),n=gs.length,per=n<=10?n:Math.ceil(n/Math.ceil(n/10)),rows=Math.ceil(n/per),B=bests(gs),bk=B.hand&&keyR(gs.find(g=>g.id==B.hand.g)).big,p=await pen(1000+l.length*(150+rows*80)+800,'东南西北一二三四局本场',[bk?.q.w.tl]),[dd,wk]=dn(k).split(' ');let y=134;
+  const l=Object.entries(P).sort((a,b)=>b[1].pt-a[1].pt),n=gs.length,per=n<=10?n:Math.ceil(n/Math.ceil(n/10)),rows=Math.ceil(n/per),B=bests(gs),bk=B.hand&&keyR(gs.find(g=>g.id==B.hand.g)).big,p=await pen(1000+l.length*(150+rows*80)+1200,'东南西北一二三四局本场',[bk?.q.w.tl]),[dd,wk]=dn(k).split(' ');let y=134;
   const a=p.t(dd,PX,y,'s',76);const n3=gs.filter(g=>g.mode==3).length;p.t(`${wk||''}　${n3?`三麻 ${n3} 场${n3<n?`，四麻 ${n-n3} 场`:''}`:n+' 场'}`,PX+a+28,y,'t',34,{f:PC.d});
   const[w0,q0]=l[0],wn=q0.r.filter(Boolean).length,pr=Math.ceil(wn/Math.ceil(wn/8)),tw=Math.min(124,(PW-2*PX+14)/pr-14); // 八场以内一行，再多就分匀，不剩一张在下一行
   y+=54;const mine=q0.r.filter(Boolean),info=`${mine.length} 场，一位 ${q0.w} 次`,big=(a,b,k,w)=>p.wid(nm(w0),'b',k)+p.wid(sg(q0.pt),'n',a)+36>w?b:a;if(mine.length<3){const X=PX+mine.length*152+24,nw=p.t(sg(q0.pt),PW-PX,y+158,'n',big(150,112,60,PW-PX-X),{al:'r'});mine.forEach((r,i)=>p.tile(r,PX+i*152,y+12,132));p.t(nm(w0),X,y+100,'b',70,{mw:PW-PX-X-nw-36,min:36});p.t(info,X,y+152,'t',30,{f:PC.d});y+=246}else{const ns=big(190,136,70,PW-2*PX),nw=p.wid(sg(q0.pt),'n',ns);p.t(nm(w0),PX,y+104,'b',82,{mw:PW-2*PX-nw-50,min:44});p.t(info,PX,y+158,'t',31,{f:PC.d});p.t(sg(q0.pt),PW-PX,y+158,'n',ns,{al:'r'});y+=206;
@@ -91,6 +91,8 @@ async function pDay(k,gs){
   for(const[id,q]of l.slice(1)){p.line(y);const H=Math.max(112,rows*rh+36),m=y+H/2;p.t(nm(id),PX,m+15,'b',42,{mw:x0-PX-24});p.t(sg(q.pt),PW-PX,m+22,'n',62,{al:'r',f:q.pt<0?PC.n:PC.w});
     q.r.forEach((r,i)=>{const X=x0+(i%per)*cw,Y=m-(rows*rh)/2+Math.floor(i/per)*rh+5;if(r)p.tile(r,X,Y,t);else{p.x.fillStyle='#ffffff14';p.x.beginPath();p.x.roundRect(X,Y,t,t*1.34,t*.14);p.x.fill()}});y+=H}
   const f=[],G=id=>gs.find(g=>g.id==id),at=id=>{const g=G(id);return hmg(g)+(g.nt?'':' 那场')};
+  // 这一天过后总得分升到第几：四麻、三麻都有时看打得多的那一种
+  const n0=n3*2>n?3:4,up=!isGu(gs[0])&&rkUp(n0,done().filter(g=>g.ts<gs[0].ts&&!gs.includes(g)),gs.filter(g=>g.mode==n0));if(up)f.push([up.t,nm(up.id[0]),up.v,up.d,'b']);
   if(B.hand){const g=G(B.hand.g),b=bk;f.push([B.hand.w.han>=13?'役满':'最大和牌',nm(B.hand.id),nf(B.hand.v),`${hmg(g)}${g.nt?'':' 那场'} ${b.k}，${[hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')}`,'b',b.q.w.tl])}
   if(B.back?.v>=8000)f.push(['最大逆转',nm(B.back.id),nf(B.back.v),`${at(B.back.g)}一度落后，还是拿下了一位`,'b']);
   if(B.lo.v<0)f.push(['被飞',nm(B.lo.id),nf(B.lo.v),`${at(B.lo.g)}的终局点数`,'b']);else if(f.length<2)f.push(['最高点数',nm(B.hi.id),nf(B.hi.v),`${at(B.hi.g)}的终局点数`,'b']);
