@@ -3,14 +3,16 @@ window.demoData=()=>{
   let s=11;const M={},rnd=()=>(s=(s*16807)%2147483647)/2147483647,ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
   const N=['小林','阿哲','老周','Mia','大鹏','南风'],SK=[1.04,1.12,1.05,1,.92,.95],now=Date.now(),D=864e5;N.forEach((name,i)=>M['players/p'+i]={name,ts:i+1});
   // 番数、符数、役种要对得上；第三项为真表示有副露
-  const RON=[[1,30,['断幺九'],1],[1,40,['中'],1],[1,40,['立直'],0],[2,30,['立直','平和'],0],[2,25,['七对子'],0],[2,40,['对对和'],1],[2,30,['断幺九'],1,1],[3,30,['立直','平和','断幺九'],0],[3,40,['立直','断幺九'],0,1],[3,30,['混一色','发'],1],[4,30,['立直','断幺九','三色同顺'],0],[5,30,['混一色','中'],1,2],[5,30,['立直','一发','平和','断幺九'],0,1],[7,30,['清一色'],1,2],[8,30,['立直','平和','清一色'],0]];
-  const TS=[[1,30,['门前清自摸和'],0],[2,30,['立直','门前清自摸和'],0],[2,30,['白'],1,1],[3,20,['立直','门前清自摸和','平和'],0],[3,30,['立直','门前清自摸和','断幺九'],0],[4,20,['立直','门前清自摸和','平和','断幺九'],0],[5,30,['立直','一发','门前清自摸和','断幺九'],0,1],[6,30,['立直','门前清自摸和','一气通贯','平和'],0,1]];
+  const RON=[[1,30,['断幺九'],1],[1,40,['中'],1],[1,40,['立直'],0],[2,30,['立直','平和'],0],[2,25,['七对子'],0],[2,40,['对对和'],1],[2,30,['断幺九'],1,1],[3,30,['立直','平和','断幺九'],0],[3,40,['立直','断幺九'],0,1],[3,30,['混一色','发'],1],[4,30,['立直','平和','三色同顺'],0],[5,30,['混一色','中'],1,2,'45678sNN|6s|kC s1s'],[5,30,['立直','一发','平和','断幺九'],0,1,'234567m345p2267s|8s'],[6,30,['清一色'],1,2,'4555678p|6p|k9p s1p'],[8,30,['立直','平和','清一色'],0,0,'1233455677899m|6m']];
+  const TS=[[1,30,['门前清自摸和'],0],[2,30,['立直','门前清自摸和'],0],[2,30,['白'],1,1],[3,20,['立直','门前清自摸和','平和'],0],[3,30,['立直','门前清自摸和','断幺九'],0],[4,20,['立直','门前清自摸和','平和','断幺九'],0],[5,30,['立直','一发','门前清自摸和','断幺九'],0,1,'234m45667p33888s|8p'],[6,20,['立直','门前清自摸和','一气通贯','平和'],0,1,'123456789m34p55s|5p']];
+  // 清一色换三种样子；同一种牌型再轮着换花色，看起来不重样
+  const QI=[[6,30,['清一色','一气通贯'],1,1,'2344588s|6s|s1s s7s'],[6,30,['清一色','断幺九'],1,1,'3456788m|8m|s2m s4m']],sh=(t,k)=>t&&tlS(tlP(t.replace(/(\d)([mps])/g,(_,d,c)=>d+'mpsmp'['mps'.indexOf(c)+k%3])));
   const mk=(mode,id,ts,seats,len,stop)=>{const rule=defRule(mode),g={mode,len,rule,seats:seats.map(x=>'p'+x),rounds:[],ts,status:'live',note:''};let st=init(mode,rule),hb=0;
     for(let k=0;k<60&&!fin(g,replay(g));k++){if(stop!=null&&st.k>=stop)break;
       if(id=='g20'&&k==5&&Math.min(...st.sc)>=1000){const r={type:'abort',why:'四家立直',riichi:[0,1,2,3],note:''};g.rounds.push(r);st=apply(st,r,mode,rule).st;continue}
       const r={riichi:[],note:''},t=rnd(),wt=seats.map(x=>SK[x]*(.5+rnd())),w=wt.indexOf(Math.max(...wt));for(let p=0;p<mode;p++)if(p!=w&&rnd()<.16&&st.sc[p]>=1000)r.riichi.push(p);
-      const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),[han,fu,yaku,open,dora,tl]=ym?[13,30,['国士无双'],0,0,'19m19p19sESWNPFF|C']:q;if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
-        const x={p:w,han,fu,yaku,...(tl?{tl}:{}),...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}
+      const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),v=+id.slice(1)+k||0,[han,fu,yaku,open,dora,tl]=ym?[13,30,['国士无双'],0,0,'19m19p19sESWNPFF|C']:q[2][0]=='清一色'&&v%3?QI[v%3-1]:q;if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
+        const x={p:w,han,fu,yaku,...(tl?{tl:ym?tl:sh(tl,v+k)}:{}),...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}
       else Object.assign(r,{type:'draw',tenpai:[...new Set([...r.riichi,...seats.map((_,i)=>i).filter(()=>rnd()<.4)])],nagashi:[]});
       r.riichi.sort();g.rounds.push(r);st=apply(st,r,mode,rule).st;hb=Math.max(hb,st.honba)}
     if(stop==null){const sc=[...st.sc];sc[settle(sc,rule).order[0]]+=st.sticks*1000;g.final=sc;g.status='done'}else g.ri=[];M['games/'+id]=g;return hb<4&&g.rounds.length>4};

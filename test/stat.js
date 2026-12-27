@@ -30,7 +30,7 @@ for(let T=0;T<250;T++){const n=T%4==3?3:4,rule={...defRule(n),kiri:false},ids=['
 const rules={4:[],3:[]};for(const n of[4,3]){const P=PRE[n]||{};for(const k in P)rules[n].push({...defRule(n),...P[k]});rules[n].push({...defRule(n),tie:'split'},{...defRule(n),kiri:true},{...defRule(n),tie:'split',ret:defRule(n).start+5000})}
 for(let T=0;T<250;T++){const n=T%3==2?3:4,ids=['a','b','c','d','e','f'].slice(0,n+2),gs=[],rs=rules[n],E={};
  for(const i of ids)E[i]={n:0,pt:0,rs:0,r:[0,0,0,0],lo:1e9,hi:-1e9,cum:[0],seat:[0,1,2,3].map(()=>({n:0,rs:0,pt:0})),opp:{},hands:0,win:0,deal:0,dp:0,wp:0,ten:0,draws:0,ykm:0,ri:0,riw:0};
- const run={},B={hi:null,lo:null,w:null,a:null,back:null,hand:null,ym:[]};const up=(k,v,x)=>{if(v>0&&(!B[k]||v>B[k].v))B[k]={v,...x}};
+ const run={},BG=[],B={hi:null,lo:null,w:null,a:null,back:null,hand:null,ym:[]};const up=(k,v,x)=>{if(v>0&&(!B[k]||v>B[k].v))B[k]={v,...x}};
  for(let q=0;q<9;q++){const rule=pick(rs),seats=sh(ids).slice(0,n),g={id:'g'+q,ts:q,mode:n,len:'south',status:'done',rule,seats,rounds:[],final:null,note:''};const ns=R()<.15;
   const m=ns||R()<.1?0:1+X(9);for(let i=0;i<m;i++){const D=null;const t=i==0&&R()<.15?'adj':pick(['ron','ron','ron','tsumo','tsumo','draw','abort','chombo','adj']);const ri=t=='adj'||t=='chombo'?[]:sh([...Array(n).keys()]).slice(0,X(3));let r={type:t,riichi:ri,note:''};
    const w=(p,l)=>{if(R()<.25){const o=sh([...Array(n).keys()].filter(x=>x!=p))[0];return{p,han:13,fu:30,yaku:['大三元'],open:true,pao:o}}const h=pick([1,2,3,4,4,3,5,6,8,11,13,26]);return{p,han:h,fu:pick([30,40,60]),yaku:sh(['立直','断幺九']).slice(0,X(3))}};
@@ -53,9 +53,9 @@ for(let T=0;T<250;T++){const n=T%3==2?3:4,ids=['a','b','c','d','e','f'].slice(0,
    const o=[...(r.w||[])];if(r.type=='ron')o.sort((a,b)=>(a.p-r.loser+n)%n-(b.p-r.loser+n)%n);
    for(const w of o){const b=bs(w.han,w.fu,rule.kiri);let v,lost=0;if(r.type=='ron'){v=c(b*(w.p==D?6:4));const pao=w.pao!=null&&w.pao!=r.loser;lost=pao?v/2:v;const a=seats[r.loser],z=seats[w.p];E[a].dp+=lost;E[a].opp[z].l++;E[a].opp[z].lp+=lost;E[z].opp[a].g++;E[z].opp[a].gp+=lost}
      else{v=0;for(let p=0;p<n;p++)if(p!=w.p)v+=c(b*(w.p==D||p==D?2:1))}
-     const e=E[seats[w.p]];e.win++;e.wp+=v;if(w.han>=13){e.ykm++;B.ym.unshift({id:seats[w.p],g:g.id,v})}up('hand',v,{id:seats[w.p],g:g.id})}
+     const e=E[seats[w.p]];e.win++;e.wp+=v;if(w.han>=13){e.ykm++;B.ym.unshift({id:seats[w.p],g:g.id,v})}else if(v>7999)BG.push([seats[w.p],g.id,v,BG.length]);up('hand',v,{id:seats[w.p],g:g.id})}
    if(r.type=='ron')E[seats[r.loser]].deal++})}
  const S=stats(gs);for(const p of S){const e=E[p.id];for(const k of['n','pt','rs','lo','hi','hands','win','deal','dp','wp','ten','draws','ykm','ri','riw'])ne(k,p[k],e[k]);ne('r',p.r,e.r);ne('cum',p.cum.at(-1),e.cum.at(-1));ne('cumN',p.cum.length,e.cum.length);p.seat.forEach((q,i)=>{for(const k of['n','rs','pt'])ne('seat.'+k,q[k],e.seat[i][k])});ne('oppN',Object.keys(p.opp).sort(),Object.keys(e.opp).sort());for(const o in e.opp)for(const k in e.opp[o])ne('opp.'+k,p.opp[o]?.[k],e.opp[o][k])}
- ne('人',S.map(p=>p.id).sort(),ids.filter(i=>E[i].n));const b=bests(gs);for(const k of['hi','lo','w','a','back','hand'])ne('best.'+k,b[k]?[b[k].v,b[k].id,b[k].g]:0,B[k]?[B[k].v,B[k].id,B[k].g]:0);ne('ym',b.ym.map(y=>[y.id,y.g,y.v]),B.ym.map(y=>[y.id,y.g,y.v]))}
+ ne('人',S.map(p=>p.id).sort(),ids.filter(i=>E[i].n));const b=bests(gs);for(const k of['hi','lo','w','a','back','hand'])ne('best.'+k,b[k]?[b[k].v,b[k].id,b[k].g]:0,B[k]?[B[k].v,B[k].id,B[k].g]:0);ne('ym',b.ym.map(y=>[y.id,y.g,y.v]),B.ym.map(y=>[y.id,y.g,y.v]));BG.sort((a,b)=>b[2]-a[2]||b[3]-a[3]);const tp=B.ym.map(y=>[y.id,y.g,y.v]);for(const x of BG)if(tp.length<5)tp.push(x.slice(0,3));ne('大牌',b.top.map(y=>[y.id,y.g,y.v]),tp)}
 }
 if(bad)process.exit(1);console.log(`统计 ok：${NG} 场 ${NR} 局，每个人的每一项都和另一种算法一致`)
