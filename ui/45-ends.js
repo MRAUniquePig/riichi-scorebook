@@ -40,7 +40,7 @@ const turnTxt=(g,{w,turn:t,big:b},brief)=>{const W=nm(g.seats[w]),a=actTxt(g,t.x
 const bigTxt=(g,b)=>actTxt(g,b.x.r.type=='ron'?{r:{...b.x.r,w:[b.q.w]}}:b.x);
 // 赢的人是怎么赢的叫什么；最大的一手正好就是那一手的，和“最大和牌”写成一条
 const keyT=({big:b,turn:t,led:l,w})=>[t?t.last?'最后一局逆转':'抢下一位':l?'一路领先':'',!!(t||l)&&(t||l).i==b?.i&&b.q.p==w];
-function keyV(g){const k=keyR(g);if(!k)return'';const{big:b,turn:t,led:l,w}=k,it=(h,m,v,d,i)=>`<li><h3>${h}</h3><p><strong>${m}</strong>${v}</p><p class="dim sm">${d}</p><button class="tx" data-a="jump" data-v="${i}">看这一局</button></li>`,up=t&&`<span class="up" role="img" aria-label="从 ${t.from}位到 1位">${T(t.from+'m')}<i></i>${T('1m')}</span>`,yk=b&&esc([hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、')+(b.q.w.dora?'、宝牌 '+b.q.w.dora:''));
+function keyV(g){const k=keyR(g);if(!k)return'';const{big:b,turn:t,led:l,w}=k,it=(h,m,v,d,i)=>`<li><h3>${h}</h3><p><strong>${m}</strong>${v}</p><p class="dim sm">${d}</p><button class="tx" data-a="jump" data-v="${i}">看这一局</button></li>`,up=t&&`<span class="up" role="img" aria-label="从 ${t.from}位到 1位">${T(t.from+'m')}<i></i>${T('1m')}</span>`,yk=b&&esc([hlx(b.q.w,g.rule),...(b.q.w.yaku||[])].join('、'))+(b.q.w.dora?`、<span class="nb">宝牌 ${b.q.w.dora}</span>`:'');
   const o=[],[tn,one]=keyT(k),U=t?up:`<span class="up">${T('1m')}</span>`,D=t?turnTxt(g,k):`${nm(g.seats[w])} 从这一局起没有让出过一位`,x=t||l;
   if(b)o.push(it('最大和牌'+(one?'，'+tn:''),esc(b.k),`<b class="n">${nf(b.q.pts)}</b>`,`${esc(bigTxt(g,b))}<br>${yk}${b.q.w.tl?tlV(b.q.w.tl):''}${one?`<span class="kmu dim sm">${U}<span>${esc(D)}</span></span>`:''}`,b.i));
   if(x&&!one)o.push(it(tn,esc(x.k),U,esc(D),x.i));

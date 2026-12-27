@@ -90,7 +90,7 @@ const stT=(t,n)=>kn(t,n)+(t.honba?` ${t.honba} 本场`:'');
 const how=(r,m)=>{const[c,t]=m?['x','接']:{ron:['r','荣'],tsumo:['t','摸'],draw:['d','流'],abort:['d','途'],chombo:['x','错'],adj:['x','调']}[r.type]||['x','·'];return`<i class="hw ${c}" aria-hidden="true">${t}</i>`};
 // 第一行谁和、多大、谁放铳，第二行小字写役种和备注
 function line(g,{r,tk}){const N=i=>`<b>${esc(nm(g.seats[i]))}</b>`,L=l=>l.map(N).join('、'),H=w=>` <em class="${base(w.han,w.fu,g.rule.kiri)>=2000?'big':''}">${esc(hlx(w,g.rule))}</em>${paoN(w,g.rule,r.loser)?`，<span class="nb">${N(w.pao)} 包牌</span>`:''}`,
-  ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map(t=>`<span class="nb">${esc(t)}</span>`).join('、'),
+  ws=r.type=='ron'||r.type=='tsumo'?r.w:[],Y=w=>[...(w.yaku||[]),...(w.yaku?.length&&w.dora?['宝牌'+w.dora]:[])].map((t,i,a)=>`<span class="nb">${esc(t)}${a[i+1]?'、':''}</span>`).join(''),
   y=[...ws.filter(w=>w.yaku?.length).map(w=>(ws.length>1?esc(nm(g.seats[w.p]))+'：':'')+Y(w)),...(r.note?[esc(r.note)]:[])].join('；');
   return({ron:()=>r.w.map(w=>N(w.p)+H(w)).join('、')+`，<span class="nb">${N(r.loser)} 放铳</span>`,tsumo:()=>N(r.w[0].p)+' 自摸'+H(r.w[0]),draw:()=>(r.nagashi?.length?'流局满贯，'+L(r.nagashi)+'；':'')+(r.tenpai?.length==g.mode?'全员听牌':r.tenpai?.length?L(r.tenpai)+' 听牌':'全员未听'),abort:()=>r.why?`<b>${esc(r.why)}</b>，途中流局`:'途中流局',chombo:()=>N(r.p)+' 错和',adj:()=>r.to&&(!g.rounds?.length||g.rounds[0]==r)?`从 <b class="nb">${stT(r.to,g.mode)}</b> <span class="nb">接着记</span>`:'手动调整'+(r.to?`，改到 <b>${stT(r.to,g.mode)}</b>`:'')}[r.type]?.()||'')+(y?`<small class="yk">${y}</small>`:'')+(tk?.length?`<small class="yk tkd">过关 ${[...new Set(tk.map(x=>x.t))].join('、')}</small>`:'')}
 // “怎么算的”：点一局，下面拆开写每家那几笔。k 是“对局/第几局”，牌桌上的“上一局”另用一个，免得两处一起打开
