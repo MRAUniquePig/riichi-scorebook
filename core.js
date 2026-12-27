@@ -213,8 +213,8 @@ function bests(gs){
   for(const g of gs){const s=settle(g.final,g.rule),h=replay(g).h,w1=s.order[0];
     g.seats.forEach((id,i)=>{const x={id,g:g.id},q=run[id]??={w:0,a:0};up('hi',g.final[i],x);if(!R.lo||g.final[i]<R.lo.v)R.lo={v:g.final[i],...x};q.w=s.rank[i]==1?q.w+1:0;q.a=s.rank[i]<g.mode?q.a+1:0;up('w',q.w,x);up('a',q.a,x)});
     const rw=h.length&&settle(h.at(-1).st.sc,g.rule).order[0]==w1; // 终局点数手动改过、换了一位的，不算逆转
-    for(const[i,x]of h.entries()){if(rw)up('back',Math.max(...x.st.sc)-x.st.sc[w1],{id:g.seats[w1],g:g.id,i});for(const w of x.wins){const y={id:g.seats[w.p],g:g.id,i,w:w.w,t:x.r.type};up('hand',w.pts,y);if(w.han>=13)ym.push({...y,v:w.pts,ts:g.ts});else if(w.pts>=8000)big.push({...y,v:w.pts,ts:g.ts})}}}
-  // top：役满都在，不够五手就用最大的几手补上，一样大的新的在前
+    for(const[i,x]of h.entries()){if(rw)up('back',Math.max(...x.st.sc)-x.st.sc[w1],{id:g.seats[w1],g:g.id,i});for(const w of x.wins){const y={id:g.seats[w.p],g:g.id,i,w:w.w,t:x.r.type};up('hand',w.pts,y);if(w.han>=13)ym.push({...y,v:w.pts,ts:g.ts});else if(base(w.w.han,w.w.fu,g.rule.kiri)>=2000)big.push({...y,v:w.pts,ts:g.ts})}}}
+  // top：役满都在，不够五手就用满贯以上最大的几手补上，一样大的新的在前
   ym.reverse();return{...R,ym,top:[...ym,...big.reverse().sort((a,b)=>b.v-a.v).slice(0,Math.max(0,5-ym.length))]};
 }
 

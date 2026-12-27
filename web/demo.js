@@ -11,8 +11,8 @@ window.demoData=()=>{
     for(let k=0;k<60&&!fin(g,replay(g));k++){if(stop!=null&&st.k>=stop)break;
       if(id=='g20'&&k==5&&Math.min(...st.sc)>=1000){const r={type:'abort',why:'四家立直',riichi:[0,1,2,3],note:''};g.rounds.push(r);st=apply(st,r,mode,rule).st;continue}
       const r={riichi:[],note:''},t=rnd(),wt=seats.map(x=>SK[x]*(.5+rnd())),w=wt.indexOf(Math.max(...wt));for(let p=0;p<mode;p++)if(p!=w&&rnd()<.16&&st.sc[p]>=1000)r.riichi.push(p);
-      const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),v=+id.slice(1)+k||0,[han,fu,yaku,open,dora,tl]=ym?[13,30,['国士无双'],0,0,'19m19p19sESWNPFF|C']:q[2][0]=='清一色'&&v%3?QI[v%3-1]:q;if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
-        const x={p:w,han,fu,yaku,...(tl?{tl:ym?tl:sh(tl,v+k)}:{}),...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}
+      const ym=id=='g17'&&k==3;if(ym||t<.83){const tsu=!ym&&t>.5,q=pick(tsu?TS:RON),v=+id.slice(1)+k||0,n3=mode==3,[han,fu,yaku,open,dora,tl]=ym?[13,30,['国士无双'],0,0,'19m19p19sESWNPFF|C']:n3&&q[2].includes('三色同顺')?[4,30,['立直','平和','断幺九','一杯口'],0]:!n3&&q[2][0]=='清一色'&&v%3?QI[v%3-1]:q,tm=ym?tl:sh(tl,v+k);if(yaku.includes('立直')){if(st.sc[w]<1000){k--;continue}r.riichi.push(w)}
+        const x={p:w,han,fu,yaku,...(tm&&!(n3&&/[2-8]\d*m|s\d/.test(tm))?{tl:tm}:{}),...(open?{open:true}:{}),...(dora?{dora}:{})};if(tsu)Object.assign(r,{type:'tsumo',w:[x]});else{const l=seats.map((x,i)=>i==w?-1:rnd()/SK[x]);Object.assign(r,{type:'ron',w:[x],loser:l.indexOf(Math.max(...l))})}}
       else Object.assign(r,{type:'draw',tenpai:[...new Set([...r.riichi,...seats.map((_,i)=>i).filter(()=>rnd()<.4)])],nagashi:[]});
       r.riichi.sort();g.rounds.push(r);st=apply(st,r,mode,rule).st;hb=Math.max(hb,st.honba)}
     if(stop==null){const sc=[...st.sc];sc[settle(sc,rule).order[0]]+=st.sticks*1000;g.final=sc;g.status='done'}else g.ri=[];M['games/'+id]=g;return hb<4&&g.rounds.length>4};
