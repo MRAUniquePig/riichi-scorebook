@@ -14,7 +14,7 @@
 html{overflow-anchor:none;--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
-p{margin:0}p,dd,li,small{text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
+p{margin:0}body{text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;-webkit-text-stroke:0}.pos{color:var(--pos)}.neg{color:var(--neg)}
 h2{font:400 25px/1.3 var(--kai);margin:0;-webkit-text-stroke:var(--fat)}h3{font-size:15px;font-weight:600;margin:0}
 .in{max-width:1180px;margin:auto;padding-inline:20px}

@@ -36,7 +36,7 @@ async function tkFin(){const g=lg(),R=replay(g),k='end'+g.id,s0=sig(g);if(!tkEnd
   if(await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=s0)return null;const{ri,...r}=strip(c);return{...r,final:[...replay(c).st.sc],status:'done'}})){S.seats=[...g.seats];S.del='';S.live='';S.ri=[];S.hand=null;S.fp='';finG={id:g.id};location.hash='g-'+g.id}}
 const taskTxt=g=>{const R=replay(g),e=tkEnd(g,R),s=e?.s==1?1:0;return`${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}\n${tkSay(g,R,e)}\n`+[s,1-s].map(q=>`${duo(g,q)}：过了 ${R.tk[q].length} 个${R.tk[q].length?`（${R.tk[q].map(x=>x.t).join('、')}）`:''}`).join('\n')+'\n'+g.seats.map((p,i)=>nm(p)+' '+nf(g.final[i])).join('，')};
 // 个人页的一块：几胜几负，五个任务各过了几次
-const tkGs=()=>done().filter(g=>g.task&&inT(g));
+const tkGs=()=>done().filter(g=>g.task&&inT(g)&&inG(g));
 const tkMine=id=>{const p=tkStats(tkGs()).find(p=>p.id==id),k=(v,t)=>`<div><b class="n">${v}</b>${t}</div>`;return p?`<section class="card"><h2 class="ttl">任务麻将</h2><div class="kpi k4">${k(p.w,'胜')+k(p.l,'负')+k(p.d,'平')+k(pc(p.w,p.n),'胜率')}</div><div class="tkm">${TASK.map(t=>`<div class="${p.by[t]?'':'z'}"><b class="n">${p.by[t]||0}</b>${tkS(t)}</div>`).join('')}</div><p class="dim sm">下面一行是五个任务各过了几次。</p></section>`:''};
 // 排行页的一张小表：和得分、顺位分开算
 const tkCard=()=>{const l=tkStats(tkGs());return l.length?`<section class="card tks"><h2 class="ttl">任务麻将</h2><table><thead><tr><th>雀士</th><th>胜</th><th>负</th><th>平</th><th>胜率</th><th>过关</th></tr></thead><tbody>${l.map(p=>`<tr><td class="nm2"><a href="#p-${esc(p.id)}">${esc(nm(p.id))}</a></td><td class="n">${p.w}</td><td class="n">${p.l}</td><td class="n">${p.d}</td><td class="n">${pc(p.w,p.n)}</td><td class="n">${p.c}</td></tr>`).join('')}</tbody></table><p class="dim sm">单独算，不进总得分和顺位。</p></section>`:''};

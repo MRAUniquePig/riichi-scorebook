@@ -11,15 +11,23 @@ function span(k=S.ft){const d=dkey(Date.now()),[y,m]=d.split('-').map(Number),M=
 let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.db;if(SPN.k!=k||SPN.m!=m)SPN={k,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
 // 上个月、去年打过才列出来
 const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
-/* 几拨人：把同桌过的人连起来，去掉两边都打的一两个人以后分成互不同桌的几堆，每一堆加上那一两个人就是一拨。只有一拨时返回空 */
-let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const gs=[...tb.values()],ids=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),top=ids.slice(0,8), // 两边都打的人场数多，只在打得最多的八个里找
-    part=cut=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]};
-  let l=[];if(ids.length>n+1&&ids.length<61)for(const cut of[[],...top.map(x=>[x]),...top.flatMap((x,i)=>top.slice(i+1).map(y=>[x,y]))]){const c=part(cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n)){l=c.map(x=>[...x,...cut]);break}}
-  CIR={g:games,n,l,all:ids};return l}
-// 只算这几个人之间的场。自己选的，人数不够一桌时先不筛
-const gSet=()=>{const l=S.fg=='pick'?S.gp:S.fg?S.fg.split(','):[];return l.length>=mode()?l:null},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
-const gBar=()=>{const c=circles(),v=S.fg;if(!v&&!c.length&&CIR.all.length<mode()+4)return'';const o=c.map(l=>[[...l].sort().join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]);if(v&&v!='pick'&&!o.some(x=>x[0]==v))o.push([v,v.split(',').slice(0,3).map(nm).join('、')+`等 ${v.split(',').length} 人`]);
-  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,['pick','只算几个人之间的']],v)}</select></div>${v=='pick'&&view()=='rank'?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),S.gp.includes(x))).join('')}</div>${S.gp.length<mode()?`<p class="sm gph">再选 ${mode()-S.gp.length} 人，就只算他们之间的场</p>`:''}`:''}`};
+/* 几拨人：把同桌过的人连起来，去掉两边都打的一两个人以后分成互不同桌的几堆，每一堆加上那一两个人就是一拨；每一拨再照样分，直到分不开。只有一拨时返回空 */
+let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const all=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),
+    part=(ids,gs,cut)=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]},
+    split=(ids,gs)=>{if(ids.length>n+1){const top=ids.slice(0,8); // 两边都打的人场数多，只在打得最多的八个里找
+      for(const cut of[[],...top.map(x=>[x]),...top.flatMap((x,i)=>top.slice(i+1).map(y=>[x,y]))]){const c=part(ids,gs,cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n))return c.flatMap(x=>{const l=ids.filter(y=>x.includes(y)||cut.includes(y));return split(l,gs.filter(g=>g.every(y=>l.includes(y))))})}}return[ids]};
+  let l=all.length<61?split(all,[...tb.values()]):[];if(l.length<2)l=[];
+  const l2=l.filter(q=>done().filter(g=>!g.task&&g.mode==n&&g.seats.every(x=>q.includes(x))).length>1);if(l2.length>1)l=l2; // 凑在一起只打过一场的，不单算一拨
+  const two=x=>l.filter(q=>q.includes(x)).length>1;l=l.map(q=>[...q.filter(x=>!two(x)),...q.filter(two)]); // 两边都打的排后面，选单上的名字才分得开
+  CIR={g:games,n,l,all};return l}
+// 只算这几个人之间的场。来了新人、合并了雀士、换了四麻三麻，选中的那拨对不上了，就换成人最像的一拨，没有像的就不筛。自己选的，没打过的人不算，人数不够一桌时先不筛
+const gpL=()=>{circles();return S.gp.filter(x=>CIR.all.includes(x))};
+let GS={};const gSet=()=>{const n=mode(),k=()=>S.fg+'|'+S.gp+'|'+n;if(GS.g==games&&GS.k==k())return GS.l;
+  if(S.fg&&S.fg!='pick'){const o=circles().map(l=>[...l].sort().join());if(!o.includes(S.fg)){const a=S.fg.split(','),b=o.map(x=>[x,x.split(',').filter(y=>a.includes(y)).length]).sort((p,q)=>q[1]-p[1])[0];S.fg=b&&b[1]*2>a.length?b[0]:''}}
+  const l=S.fg=='pick'?gpL():S.fg?S.fg.split(','):[];GS={g:games,k:k(),l:l.length>=n?l:null};return GS.l},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
+// 名单只在排行页上点。个人页上没选够人时，当作所有人
+const gBar=()=>{const c=circles(),on=gSet(),rk=view()=='rank',v=S.fg=='pick'&&!rk&&!on?'':S.fg;if(!v&&!c.length&&(!rk||CIR.all.length<mode()+4))return'';const o=c.map(l=>[[...l].sort().join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]),gp=gpL();
+  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,...(rk||v=='pick'?[['pick','只算几个人之间的']]:[])],v)}</select></div>${v=='pick'&&rk?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),gp.includes(x))).join('')}</div>${on?'':`<p class="sm gph">再选 ${mode()-gp.length} 人，就只算他们之间的场</p>`}`:''}`};
 const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}${gBar()}`;
 const r1=x=>sg(x),p1=x=>(100*x).toFixed(1)+'%',i0=x=>nf(Math.round(x)),dv=(a,b)=>b?a/b:null;
 // 名称、取值、格式、方向（1 越大越好）

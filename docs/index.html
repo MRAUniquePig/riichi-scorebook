@@ -8,7 +8,7 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#2b3d62"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#22314f">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="战绩本">
 <meta property="og:title" content="日麻战绩本"><meta property="og:description" content="点座位就能记分的日麻战绩本，四麻三麻都行，数据存在自己的浏览器里。"><meta property="og:type" content="website"><meta property="og:image" content="https://mrauniquepig.github.io/riichi-scorebook/cover.jpg">
-<meta name="ver" content="b3fba6cca7">
+<meta name="ver" content="bc3bfafed0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 #sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;padding:0 24px;text-align:center;background:#2b3d62;color:#fff;font:600 21px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
@@ -28,7 +28,7 @@
 // 下好的顺手存进离线缓存，装离线时不再下第二遍；画面不等缓存，Safari 的缓存偶尔会一直不回应。已经存过的（记在 ~mv 里），直接一起用，不闪
 (function(){var U=['more.css?v=ca2834aeba','rest.css?v=7105b41b2f'],n=0,K='riichi-scorebook/~mv',V='ca2834aeba.7105b41b2f',has=false;try{has=localStorage.getItem(K)==V}catch(e){}
 if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker&&navigator.serviceWorker.controller)return document.write('<link rel="stylesheet" href="'+U[0]+'"><link id="more" rel="stylesheet" href="'+U[1]+'">');
-(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-b3fba6cca7').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
+(function go(){var u=U[0];fetch(u).then(function(r){if(!r.ok)throw 0;try{var k=r.clone();window.caches&&caches.open('riichi-scorebook-bc3bfafed0').then(function(c){return c.put(u,k)}).catch(function(){})}catch(e){}return r.text()})
 .then(function(t){var e=document.createElement('style');e.textContent=t;document.head.appendChild(e);U.shift();if(U.length)return go();e.id='more';dispatchEvent(new Event('more'));try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){if(n++<8)setTimeout(go,1500*n)})})()})();
 </script>
 <style>
@@ -47,7 +47,7 @@ if(!/^http/.test(location.protocol)||!window.fetch||has&&navigator.serviceWorker
 html{overflow-anchor:none;--sat:env(safe-area-inset-top,0px);scroll-padding-top:calc(16px + var(--sat));background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}main a:hover,.ln{text-decoration:underline;text-underline-offset:4px}
-p{margin:0}p,dd,li,small{text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
+p{margin:0}body{text-wrap:pretty}small{font-size:13px}.dim{color:var(--dim)}.sm{font-size:14px}ol,ul{list-style:none;margin:0;padding:0}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600;-webkit-text-stroke:0}.pos{color:var(--pos)}.neg{color:var(--neg)}
 h2{font:400 25px/1.3 var(--kai);margin:0;-webkit-text-stroke:var(--fat)}h3{font-size:15px;font-weight:600;margin:0}
 .in{max-width:1180px;margin:auto;padding-inline:20px}
@@ -1069,7 +1069,7 @@ function oldMarks(rows,r){
 const $=s=>document.querySelector(s),app=$('#app'),band=$('#band');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nbs=t=>esc(t).replace(/[^，]+，?/g,'<span class="nb">$&</span>');
-const oldW=!window.CSS?.supports?.('text-wrap','pretty'),tieEnd=()=>{if(oldW)for(const r of[band,app])for(const e of r.querySelectorAll('p,dd,small,.kmu>span')){const t=e.lastChild,m=t?.nodeType==3&&t.data.length>7&&t.data.match(/[^\s，。；：、（）“”][^，。；：、（）“”]{1,5}[。！？）]?\s*$/);if(m?.index&&!/flex|grid/.test(getComputedStyle(e).display)){const n=t.splitText(m.index),s=document.createElement('span');s.className='nb';n.replaceWith(s);s.append(n)}}};
+const oldW=!window.CSS?.supports?.('text-wrap','pretty'),tieEnd=()=>{if(oldW)for(const r of[band,app])for(const e of r.querySelectorAll('p,dd,li,small,.sm,.dim,.kmu>span')){const t=e.lastChild,m=t?.nodeType==3&&t.data.length>5&&t.data.match(/[^\s，。；：、（）“”][^，。；：、（）“”]{1,5}[。！？）”：]*\s*$/);if(m?.index&&!/flex|grid/.test(getComputedStyle(e).display)){const n=t.splitText(m.index),s=document.createElement('span');s.className='nb';n.replaceWith(s);s.append(n)}}};
 const nf=x=>(Number(x)||0).toLocaleString('en-US').replace('-','−'),sg=(x,d=1)=>{const v=+(Math.abs(x)+1e-9).toFixed(d);return(v?x>0?'+':'−':'')+v.toFixed(d)},sn=x=>x?(x>0?'+':'')+nf(x):'0',cls=x=>(x=Math.round(x*10))<0?'neg':x>0?'pos':'';
 const nz=x=>String(x??'').normalize('NFKC').replace(/[−–—]/g,'-');
 const pc=(a,b)=>b?(100*a/b+1e-9).toFixed(1)+'%':'—',av=(a,b,d=0)=>b?(a/b+1e-9).toFixed(d):'—';
@@ -1530,8 +1530,8 @@ const FA={how:v=>{S.why=S.why==v?'':v},fixh:v=>{S.fix=S.fix==v?'':v},edd:v=>{con
 let gone=null;
 const MA={undel:async()=>{const g=gone;if(!g?.x)return;if(await save('games/'+g.id,()=>games.some(q=>q.id==g.id)?null:g.x,'已恢复')){gone=null;if(g.x.status=='live')EA.table(g.id);else location.hash='g-'+g.id}},
   mgx:()=>{S.mg=null},rnp:v=>{S.rn=v;S.mg=null;location.hash='rules-p';setTimeout(()=>$('#rn')?.focus(),80)},
-  mgo:async()=>{const{a,b}=S.mg,p=pl(a),l=games.filter(g=>g.seats.includes(a));S.mg=null;S.rn='';if(await moveP(l.map(g=>[g.id,g.seats.indexOf(a)]),a,b)&&await save('players/'+a,null)){players=players.filter(q=>q.id!=a);const to=l=>l.map(x=>x==a?b:x).map((x,i,l)=>l.indexOf(x)<i?'':x);S.seats=to(S.seats);if(S.off0)S.off0=to(S.off0);if(S.fp==a)S.fp=b;gone={a,b,p:strip(p),l:l.map(g=>[g.id,g.seats.indexOf(a)])};toast(`已合并，${l.length} 场都算到 ${nm(b)} 名下`,['unmg','恢复',''],15000)}},
-  unmg:async()=>{const g=gone;if(!g?.p)return;if(await save('players/'+g.a,g.p)){if(!pl(g.a))players=[...players,{...g.p,id:g.a}];if(await moveP(g.l,g.b,g.a)){gone=null;toast('已恢复成两个人')}}}};
+  mgo:async()=>{const{a,b}=S.mg,p=pl(a),l=games.filter(g=>g.seats.includes(a));S.mg=null;S.rn='';if(await moveP(l.map(g=>[g.id,g.seats.indexOf(a)]),a,b)&&await save('players/'+a,null)){players=players.filter(q=>q.id!=a);const to=l=>l.map(x=>x==a?b:x).map((x,i,l)=>l.indexOf(x)<i?'':x);S.seats=to(S.seats);if(S.off0)S.off0=to(S.off0);if(S.fp==a)S.fp=b;const gp=S.gp,fg=S.fg;S.gp=to(gp).filter(Boolean);if(fg&&fg!='pick')S.fg=to(fg.split(',')).filter(Boolean).sort().join();gone={a,b,gp,fg,p:strip(p),l:l.map(g=>[g.id,g.seats.indexOf(a)])};toast(`已合并，${l.length} 场都算到 ${nm(b)} 名下`,['unmg','恢复',''],15000)}},
+  unmg:async()=>{const g=gone;if(!g?.p)return;if(await save('players/'+g.a,g.p)){if(!pl(g.a))players=[...players,{...g.p,id:g.a}];if(await moveP(g.l,g.b,g.a)){S.gp=g.gp;S.fg=g.fg;gone=null;toast('已恢复成两个人')}}}};
 async function moveP(l,a,b){const run=async()=>{for(const[id,i]of l){const c=games.find(g=>g.id==id);if(!c||c.seats[i]!=a)continue;if(!await save('games/'+id,()=>{const c=games.find(g=>g.id==id);return c&&c.seats[i]==a?{...strip(c),seats:c.seats.map((x,j)=>j==i?b:x)}:null}))return false}return true};return db.hold?db.hold(run):run()}
 const duo=(g,s)=>g.seats.filter((_,i)=>i%2==s).map(nm).join('、'),TKS={三色同顺:'三色',一气通贯:'一气',混全带幺九:'混全'},tkS=t=>TKS[t]||t;
 const TKR=[['对家','坐对面的两个人一队：东和西，南和北。'],['赢法',`先把五个役各和过一次的队赢：${TASK.join('、')}。`],['过关','队里谁和都算，副露也算，队友放铳也算。一手带两个就过两个。纯全带幺九、混老头、四暗刻、二杯口不能顶替。'],['点数','照常算点。有人的点数到 0 或以下，对面那队直接赢。'],['接着打','没有最后一局。打完南四局回到东一局，点数接着算，直到分出胜负。'],['平手','一手牌让两边同时够了条件，算平手。没分出胜负就收摊，也算平手。']];
@@ -1559,7 +1559,7 @@ const big1=(g,h)=>{let b=null;h.forEach((x,i)=>{for(const q of x.wins)if(!b||q.p
 async function tkFin(){const g=lg(),R=replay(g),k='end'+g.id,s0=sig(g);if(!tkEnd(g,R)&&S.del!=k)return S.del=k;
   if(await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=s0)return null;const{ri,...r}=strip(c);return{...r,final:[...replay(c).st.sc],status:'done'}})){S.seats=[...g.seats];S.del='';S.live='';S.ri=[];S.hand=null;S.fp='';finG={id:g.id};location.hash='g-'+g.id}}
 const taskTxt=g=>{const R=replay(g),e=tkEnd(g,R),s=e?.s==1?1:0;return`${dn(dkey(g.ts))} ${hmn(g.ts)}，${kind(g)}\n${tkSay(g,R,e)}\n`+[s,1-s].map(q=>`${duo(g,q)}：过了 ${R.tk[q].length} 个${R.tk[q].length?`（${R.tk[q].map(x=>x.t).join('、')}）`:''}`).join('\n')+'\n'+g.seats.map((p,i)=>nm(p)+' '+nf(g.final[i])).join('，')};
-const tkGs=()=>done().filter(g=>g.task&&inT(g));
+const tkGs=()=>done().filter(g=>g.task&&inT(g)&&inG(g));
 const tkMine=id=>{const p=tkStats(tkGs()).find(p=>p.id==id),k=(v,t)=>`<div><b class="n">${v}</b>${t}</div>`;return p?`<section class="card"><h2 class="ttl">任务麻将</h2><div class="kpi k4">${k(p.w,'胜')+k(p.l,'负')+k(p.d,'平')+k(pc(p.w,p.n),'胜率')}</div><div class="tkm">${TASK.map(t=>`<div class="${p.by[t]?'':'z'}"><b class="n">${p.by[t]||0}</b>${tkS(t)}</div>`).join('')}</div><p class="dim sm">下面一行是五个任务各过了几次。</p></section>`:''};
 const tkCard=()=>{const l=tkStats(tkGs());return l.length?`<section class="card tks"><h2 class="ttl">任务麻将</h2><table><thead><tr><th>雀士</th><th>胜</th><th>负</th><th>平</th><th>胜率</th><th>过关</th></tr></thead><tbody>${l.map(p=>`<tr><td class="nm2"><a href="#p-${esc(p.id)}">${esc(nm(p.id))}</a></td><td class="n">${p.w}</td><td class="n">${p.l}</td><td class="n">${p.d}</td><td class="n">${pc(p.w,p.n)}</td><td class="n">${p.c}</td></tr>`).join('')}</tbody></table><p class="dim sm">单独算，不进总得分和顺位。</p></section>`:''};
 function sheet(gs){const P=Object.create(null),R=gs.map(g=>g.task?tkR(g):settle(g.final,g.rule)),one=gs.length<2,all=gs.every(g=>g.task),wn=Object.create(null);gs.forEach((g,j)=>g.task&&g.seats.forEach((p,i)=>wn[p]=(wn[p]||0)+(R[j].rank[i]=='胜')));gs.forEach((g,j)=>g.seats.forEach((p,i)=>P[p]=(P[p]||0)+R[j].pt[i]));
@@ -1635,13 +1635,20 @@ function span(k=S.ft){const d=dkey(Date.now()),[y,m]=d.split('-').map(Number),M=
   return{pick:()=>pickR(R,I),today:()=>R(+new Date(d+'T00:00')+CUT,I,'今天',dn(d).split(' ')[0]),month:()=>R(M(y,m-1),I,'本月',mt(new Date(y,m-1))),pmonth:()=>R(M(y,m-2),M(y,m-1),'上个月',mt(new Date(y,m-2))),year:()=>R(M(y,0),I,'今年',y+'年'),pyear:()=>R(M(y-1,0),M(y,0),'去年',y-1+'年')}[k]?.()||R(-I,I,'全部时间')}
 let SPN={};const inT=g=>{const m=Math.floor(Date.now()/6e4);const k=S.ft+S.da+S.db;if(SPN.k!=k||SPN.m!=m)SPN={k,m,r:span()};return g.ts>=SPN.r.a&&g.ts<SPN.r.b};
 const ftO=()=>['all','today','month','pmonth','year','pyear','pick'].map(k=>[k,span(k)]).filter(([k,r])=>k[0]!='p'||k=='pick'||k==S.ft||done().some(g=>g.ts>=r.a&&g.ts<r.b)).map(([k,r])=>[k,r.n]);
-let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const gs=[...tb.values()],ids=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),top=ids.slice(0,8),
-    part=cut=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]};
-  let l=[];if(ids.length>n+1&&ids.length<61)for(const cut of[[],...top.map(x=>[x]),...top.flatMap((x,i)=>top.slice(i+1).map(y=>[x,y]))]){const c=part(cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n)){l=c.map(x=>[...x,...cut]);break}}
-  CIR={g:games,n,l,all:ids};return l}
-const gSet=()=>{const l=S.fg=='pick'?S.gp:S.fg?S.fg.split(','):[];return l.length>=mode()?l:null},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
-const gBar=()=>{const c=circles(),v=S.fg;if(!v&&!c.length&&CIR.all.length<mode()+4)return'';const o=c.map(l=>[[...l].sort().join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]);if(v&&v!='pick'&&!o.some(x=>x[0]==v))o.push([v,v.split(',').slice(0,3).map(nm).join('、')+`等 ${v.split(',').length} 人`]);
-  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,['pick','只算几个人之间的']],v)}</select></div>${v=='pick'&&view()=='rank'?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),S.gp.includes(x))).join('')}</div>${S.gp.length<mode()?`<p class="sm gph">再选 ${mode()-S.gp.length} 人，就只算他们之间的场</p>`:''}`:''}`};
+let CIR={};function circles(){const n=mode();if(CIR.g==games&&CIR.n==n)return CIR.l;const C=new Map(),tb=new Map();for(const g of done())if(!g.task&&g.mode==n){tb.set([...g.seats].sort().join(),g.seats);for(const x of g.seats)C.set(x,(C.get(x)||0)+1)}const all=[...C.keys()].sort((a,b)=>C.get(b)-C.get(a)),
+    part=(ids,gs,cut)=>{const p=new Map(),f=x=>{while(p.has(x)&&p.get(x)!=x)x=p.get(x);return x};for(const g of gs){const l=g.filter(x=>!cut.includes(x));for(const x of l){if(!p.has(x))p.set(x,x);p.set(f(x),f(l[0]))}}const m=new Map();for(const x of ids)if(!cut.includes(x)){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return[...m.values()]},
+    split=(ids,gs)=>{if(ids.length>n+1){const top=ids.slice(0,8);
+      for(const cut of[[],...top.map(x=>[x]),...top.flatMap((x,i)=>top.slice(i+1).map(y=>[x,y]))]){const c=part(ids,gs,cut);if(c.length>1&&c.every(x=>x.length+cut.length>=n))return c.flatMap(x=>{const l=ids.filter(y=>x.includes(y)||cut.includes(y));return split(l,gs.filter(g=>g.every(y=>l.includes(y))))})}}return[ids]};
+  let l=all.length<61?split(all,[...tb.values()]):[];if(l.length<2)l=[];
+  const l2=l.filter(q=>done().filter(g=>!g.task&&g.mode==n&&g.seats.every(x=>q.includes(x))).length>1);if(l2.length>1)l=l2;
+  const two=x=>l.filter(q=>q.includes(x)).length>1;l=l.map(q=>[...q.filter(x=>!two(x)),...q.filter(two)]);
+  CIR={g:games,n,l,all};return l}
+const gpL=()=>{circles();return S.gp.filter(x=>CIR.all.includes(x))};
+let GS={};const gSet=()=>{const n=mode(),k=()=>S.fg+'|'+S.gp+'|'+n;if(GS.g==games&&GS.k==k())return GS.l;
+  if(S.fg&&S.fg!='pick'){const o=circles().map(l=>[...l].sort().join());if(!o.includes(S.fg)){const a=S.fg.split(','),b=o.map(x=>[x,x.split(',').filter(y=>a.includes(y)).length]).sort((p,q)=>q[1]-p[1])[0];S.fg=b&&b[1]*2>a.length?b[0]:''}}
+  const l=S.fg=='pick'?gpL():S.fg?S.fg.split(','):[];GS={g:games,k:k(),l:l.length>=n?l:null};return GS.l},inG=g=>{const l=gSet();return!l||g.seats.every(x=>l.includes(x))};
+const gBar=()=>{const c=circles(),on=gSet(),rk=view()=='rank',v=S.fg=='pick'&&!rk&&!on?'':S.fg;if(!v&&!c.length&&(!rk||CIR.all.length<mode()+4))return'';const o=c.map(l=>[[...l].sort().join(),l.slice(0,3).map(nm).join('、')+(l.length>3?`等 ${l.length} 人`:'')]),gp=gpL();
+  return`<div class="row fgr"><select id="fg" data-c="fg" aria-label="和谁打的">${opts([['','所有人一起排'],...o,...(rk||v=='pick'?[['pick','只算几个人之间的']]:[])],v)}</select></div>${v=='pick'&&rk?`<div class="gpk" role="group" aria-label="选几个人">${[...CIR.all].sort((a,b)=>nm(a).localeCompare(nm(b),'zh')).map(x=>chip('gp',x,esc(nm(x)),gp.includes(x))).join('')}</div>${on?'':`<p class="sm gph">再选 ${mode()-gp.length} 人，就只算他们之间的场</p>`}`:''}`};
 const fbar=()=>`<div class="row">${seg(chip('fm',4,'四麻',mode()==4),chip('fm',3,'三麻',mode()==3))}<select id="ft" data-c="ft" aria-label="时间">${opts(ftO(),S.ft)}</select><select id="fl" data-c="fl" aria-label="局数">${opts([['','不限局数'],['south','半庄'],['east','东风']],S.fl)}</select></div>${S.ft=='pick'?`<div class="row dr"><input type="date" id="da" data-c="da" value="${esc(S.da)}" aria-label="从哪天"><span>到</span><input type="date" id="db" data-c="db" value="${esc(S.db)}" aria-label="到哪天"></div>`:''}${gBar()}`;
 const r1=x=>sg(x),p1=x=>(100*x).toFixed(1)+'%',i0=x=>nf(Math.round(x)),dv=(a,b)=>b?a/b:null;
 const MET={pt:['总得分',p=>p.pt,r1,1],avg:['场均得分',p=>p.pt/p.n,r1,1],rank:['平均顺位',p=>p.rs/p.n,x=>x.toFixed(2),-1],first:['一位率',p=>p.r[0]/p.n,p1,1],top2:['连对率',p=>(p.r[0]+p.r[1])/p.n,p1,1],last:['末位率',p=>p.r[p.m-1]/p.n,p1,-1],win:['和牌率',p=>dv(p.win,p.hands),p1,1],deal:['放铳率',p=>dv(p.deal,p.hands),p1,-1],ri:['立直率',p=>dv(p.ri,p.hands),p1,1],wp:['平均打点',p=>dv(p.wp,p.win),i0,1],dp:['平均铳点',p=>dv(p.dp,p.deal),i0,-1],n:['场数',p=>p.n,x=>x,1]};
@@ -1799,7 +1806,7 @@ function vYaku(v){
     return`${b.n>1?`<span>${who.slice(0,3).map(([i,c])=>`<b>${esc(nm(i))}</b> ${c} 次`).join('、')}${who.length>3?`，<span class="nb">另有 ${who.length-3} 人</span>`:''}</span>`:''}<a class="ln" href="#g-${esc(b.g)}">${b.n>1?'第一次：':''}${esc(nm(b.id))}，${d0(b.ts)} ${b.k}</a>`};
   return[`<div class="ct cr2"><p class="crumb">${upTo()}</p><p class="crumb"><a href="#words">日麻入门</a></p></div><div class="hd yhd"><div><h2>役种图鉴</h2><p>${all?`大家一共和过 ${all} 种，还有 ${YK.length-all} 种扣着`:'记和牌时选上役种，和过的会在这里翻开'}</p></div><div class="yt">${YG.map(g=>{const q=g[2]&&YK.filter(g[2]);return`<a href="#yaku-${g[0]}" ${g[0]==tab?'aria-current="true"':''}>${g[1]}<small class="n">${q?q.filter(y=>B[y[0]]).length+' / '+q.length:'番符表'}</small></a>`}).join('')}</div></div>
   ${l.length?`<div class="ys ${fl?'fp':''}" aria-hidden="true">${l.map(y=>B[y[0]]?sig1(y[0]):BK).join('')}</div>`:''}`,
-  tab=='pt'?vPts():`<ol class="yl">${l.map(y=>{const b=B[y[0]],n=y[0];return`<li id="y${YK.indexOf(y)}" class="${b?'':'no'} ${y==f?'at':''}"><div class="yh"><h3>${n}</h3><span class="sm">${yHan(y)}</span>${b?`<span class="yn"><i class="zh">和</i><b class="n">${b.n}</b> 次</span>`:'<span class="yn">还没人和过</span>'}</div><p class="sm">${EXH[n][4]}</p>${xHand(n)}${b?`<p class="sm yw">${got(b)}</p>`:''}</li>`}).join('')}</ol><p class="dim sm">牌是例子，单独放的那张是和牌张，横放的是吃碰杠来的。这里算的是四麻、三麻所有打完的对局。</p>`]}
+  tab=='pt'?vPts():`<ol class="yl">${l.map(y=>{const b=B[y[0]],n=y[0];return`<li id="y${YK.indexOf(y)}" class="${b?'':'no'} ${y==f?'at':''}"><div class="yh"><h3>${n}</h3><span class="sm">${nbs(yHan(y))}</span>${b?`<span class="yn"><i class="zh">和</i><b class="n">${b.n}</b> 次</span>`:'<span class="yn">还没人和过</span>'}</div><p class="sm">${EXH[n][4]}</p>${xHand(n)}${b?`<p class="sm yw">${got(b)}</p>`:''}</li>`}).join('')}</ol><p class="dim sm">牌是例子，单独放的那张是和牌张，横放的是吃碰杠来的。这里算的是四麻、三麻所有打完的对局。</p>`]}
 let fc=null;
 const FKP=[['碰',[0,1,0]],['暗刻',[0,0,0]],['明杠',[0,1,0,0]],['暗杠',null]].map(([t,l])=>`<span class="xh s">${l?l.map(s=>xT(['5p',s])).join(''):'<span class="tl bk"></span>'+T('5p')+T('5p')+'<span class="tl bk"></span>'}</span><span>${t}</span>`);
 const fcLock=()=>fc.w?fc.w.open?true:shut(fc.w)?false:null:null,
@@ -2149,7 +2156,7 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
   document.body.classList.toggle('bare',!m&&!err);
   for(const[e,y]of hold)e.style.minHeight=y+'px';
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();tieEnd();
-  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(Date.now()<up)scrollTo({top:0,behavior:noMove()?'auto':'smooth'});else if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
+  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(v=='play'&&Date.now()<up)scrollTo({top:0,behavior:noMove()?'auto':'smooth'});else if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
   if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   dSave();fx?.();awake(!!g&&!S.form);hSync()}
 function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;if(!c)return;const had=!!c.controller;
@@ -2157,7 +2164,7 @@ function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;i
   if(had&&v)c.addEventListener('controllerchange',async()=>{for(let i=0;i<10;i++){if(!await caches.has('riichi-scorebook-'+v))return toast('战绩本有新版本',['fresh','刷新',''],20000);await new Promise(r=>setTimeout(r,500))}})}
 let wl=null,wp=false,busyT=Date.now();async function awake(on){on=on&&Date.now()-busyT<18e5;try{if(on&&!wl&&!wp&&navigator.wakeLock&&document.visibilityState=='visible'){wp=true;wl=await navigator.wakeLock.request('screen').finally(()=>wp=false);wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const awk=()=>awake(document.body.classList.contains('is-live'));addEventListener('pointerdown',()=>{busyT=Date.now();if(!wl)awk()},{passive:true,capture:true});setInterval(()=>{if(wl)awk()},6e4);
-let up=0;for(const t of['pointerdown','wheel','keydown'])addEventListener(t,()=>up=0,{passive:true,capture:true});
+let up=0,tch=0;for(const t of['pointerdown','wheel','keydown'])addEventListener(t,()=>{up=0;tch++},{passive:true,capture:true});
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
 let must=false;
 const soft=()=>typing()&&!must?dirty=true:render();
@@ -2249,14 +2256,14 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   dora:v=>{const w=curW();w.dora=Math.max(0,Math.min(20,(w.dora||0)+ +v));reY(w)},
   fx:v=>{const[id,i]=v.split('/'),g=GG(id),x=g&&replay(g).h[i];if(x)fxWin(g,x,true)},
   edr:v=>{const g=lg(),r=g.rounds[v],h=nh(r.type,g.mode);S.hand={...h,at:+v,keep:S.hand?.at!=null?S.hand.keep:S.ri,w:(r.w||[]).map(w=>({...w,fs:true,yaku:w.yaku?[...w.yaku]:undefined,...(w.tk?{tk:[...w.tk]}:{})})),loser:r.loser??null,tenpai:[...(r.tenpai||[])],nagashi:[...(r.nagashi||[])],nm:!!r.nagashi?.length,p:r.p??null,why:r.why||'',d:r.d?r.d.map(x=>x||+v==0&&midG(g)?String(x):''):h.d,to:r.to?{...r.to}:null,note:r.note||''};S.ri=[...(r.riichi||[])];if(+v==0&&midG(g)){A.adjm(1);S.hand.mid=true}scrollTo(0,0)},
-  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w){const st=replay(cut(g,at)).st;for(const w of r.w)if(w.tl&&!tlOk(w,tlCx(st,r,w.p,g.mode),g.rule))delete w.tl}
+  commit:async()=>{if(!S.hand)return toast('场况刚变了，请重新记这一局');const tc=tch,g=lg(),r=round(),at=S.hand.at;if(typeof r=='string')return toast(r);if(r.w){const st=replay(cut(g,at)).st;for(const w of r.w)if(w.tl&&!tlOk(w,tlCx(st,r,w.p,g.mode),g.rule))delete w.tl}
     if(r.w)r.w=r.w.map(w=>tkOut(g,w)).map(({yaku,dora,open,fs,fq,pao,...w})=>yaku?.length?{...w,yaku,...(dora&&!yaku.some(isYm)?{dora}:{}),...(open?{open}:{}),...(paoN({...w,yaku,open,pao},g.rule,r.loser)?{pao}:{})}:w);
     const fx=S.fx==g.id&&g.id,was=fx&&fin(g,replay(g)),sg0=sig(g),so=l=>String([...l||[]].sort());if(r.type=='chombo'){const z=at==null?S.ri:g.rounds[at].ri0;if(z?.length)r.ri0=[...z]}
     if(at==null)S.hand.sent=(g.rounds||[]).length;
     let ch='';const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
       return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:(()=>{const f=tlFix(c,{...c,rounds:c.rounds.map((q,i)=>i==at?r:q)},at);ch=chT(f);return f.g.rounds})())}});
     if(!x&&S.hand)delete S.hand.sent;
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}up=Date.now()+3e3}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}if(tch==tc)up=Date.now()+3e3}},
   undo:async v=>{const w=busy;await idle();const g=lg(),n=g?.rounds?.length||0;if(n<+v)return w||toast('这一局已经撤销了');if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=n==midG(g)?'开头':kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...((l.type=='chombo'?l.ri0:l.riichi)||[])]}});
     if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l,s:g.seats+'',k:replay(g).h[n-1].b.k,u:g.rule}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`,['redo','恢复',''],8000)}},
@@ -2270,7 +2277,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   saveform:async()=>{const f=S.form,o=fVals();if(!o.v)return toast(o.msg);const s=seatsOk(f.seats,f.mode);if(!s)return;const old=games.find(g=>g.id==f.id),id=f.id||(f.nid??=uid()),t1=f.date?+new Date(f.date):Date.now(),ts=old&&f.date==f.d0?old.ts:t1;if(ts==t1&&!(t1>0&&t1<4.1e12))return toast('时间不对，请看一下年份');
     const g={mode:f.mode,len:f.len,rule:f.rule,seats:s,rounds:old?.rounds||[],final:o.v,note:f.note.trim(),ts,status:'done',...(old?.ns&&s+''==old.seats+''?{ns:true}:{}),...(old?.nt&&ts==old.ts?{nt:true}:{})};if(await save('games/'+id,()=>{const c=f.id&&games.find(x=>x.id==f.id);return f.id&&(!c||sig(c)!=f.sig||f.wh&&whole(c)!=f.wh)?null:g},f.kind=='edit'?'已保存':'')){S.seats=[...s];S.form=null;S.live='';S.ri=[];S.hand=null;S.fp='';if(f.kind!='edit')finG={id};if(f.kind=='new')S.qk={id,date:f.date};location.hash='g-'+id}},
   quick2:v=>{const g=games.find(g=>g.id==v);if(!g)return;const t=S.qk?.date?+new Date(S.qk.date)+36e5:0,date=t&&t<Date.now()?local(t):'';S.form={kind:'new',mode:g.mode,len:g.len,rule:g.rule,seats:g.seats.map(x=>pl(x)&&!pl(x).off?x:''),sc:Array(g.mode).fill(''),date,pre:date,note:''};location.hash='play';scrollTo(0,0)},
-  fm:v=>{S.fm=+v;if(S.fg!='pick')S.fg='';else S.gp=S.gp.filter(x=>games.some(g=>g.mode==v&&g.seats.includes(x)))},gp:v=>S.gp=S.gp.includes(v)?S.gp.filter(x=>x!=v):[...S.gp,v],fall:()=>{S.ft='all';S.fl=S.fg=''},sort:v=>S.sort=v,more:()=>S.more+=10,
+  fm:v=>{S.fm=+v},gp:v=>S.gp=S.gp.includes(v)?S.gp.filter(x=>x!=v):[...S.gp,v],fall:()=>{S.ft='all';S.fl=S.fg=''},sort:v=>S.sort=v,more:()=>S.more+=10,
   ask:v=>S.del=v,delg:async v=>{const d=games.find(g=>g.id==v);if(await save('games/'+v,null)){gone={id:v,x:strip(d)};toast(d.status=='live'?'这一场作废了':'已删除',['undel','恢复',''],15000);games=games.filter(g=>g.id!=v);S.del='';S.live='';if(view()!='play')location.hash='log'}},
   copyg:v=>copy(gameTxt(GG(v))),keep:keepGuest,jump:v=>{const e=$(`.hist [data-i="${v}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:noMove()?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')},bk:bkSave,xd:()=>{location.href=location.pathname},
   link:v=>{const g=GG(v);return sendL([g],`${dn(dkey(g.ts))}的${kind(g)}，${g.task?tkSay(g,replay(g),tkEnd(g,replay(g))):nm(g.seats[settle(g.final,g.rule).order[0]])+' 一位'}`)},
