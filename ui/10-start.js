@@ -11,7 +11,7 @@ const liveCard=(g,btn)=>{const{st}=replay(g),n=g.mode,D=st.k%n,top=Math.max(...s
 // 规则的几个要点，一眼看完
 const ruleBox=n=>{const r=rule(n);return`<section class="card"><div class="h"><h2>规则</h2><a class="ln sm" href="#rules-${n}">改规则</a></div><dl class="spec">${[['采用',r.name||'自定义'],['起始点数',nf(r.start)+(r.ret>r.start?`，${nf(r.ret)} 返`:'')],['马点',r.uma.map(x=>sg(x,x%1?1:0)).join(' ')],['一位必要点数',r.goal?nf(r.goal):'不限']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`};
 function vPlay(){
-  if(S.off0&&!onTab().size){if(!S.seats.some(Boolean))S.seats=S.off0;S.off0=null} // 那一桌打完了或者作废了，还是这几位接着坐
+  if(S.off0&&!onTab().size){if(!S.seats.some(Boolean))S.seats=S.off0.map(x=>pl(x)&&!pl(x).off?x:'');S.off0=null} // 那一桌打完了或者作废了，还是这几位接着坐
   const n=S.mode,L=lives(),s=S.seats.slice(0,n),full=s.filter(Boolean).length==n,D=done(),last=D.length?dkey(D.at(-1).ts):'',gs=D.filter(g=>dkey(g.ts)==last),ob=onTab(),R=roster().sort((a,b)=>ob.has(a.id)-ob.has(b.id)),first=!full&&R.length<n,e=[...Array(n).keys()].find(i=>!S.seats[i]),C=first?[]:crews(n),fr=flip,tip=homeTip(),lo=!first&&innerWidth<1000; // 手机上名单要紧，“放到主屏幕”排在它后面
   const nt=p=>R.length>n&&last==dkey(Date.now())?gs.filter(g=>g.seats.includes(p)).length:0; // 人比一桌多，轮着打：写上今天各打了几场，好商量谁歇一场
   if(swapIn&&(!full||s.includes(swapIn)))swapIn='';if(fr)queueMicrotask(()=>dealWinds(fr));

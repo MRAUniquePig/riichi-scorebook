@@ -16,7 +16,7 @@ function render(){dirty=must=false;if(players&&games||err)$('#sp')?.remove();con
   // 卡片是查询容器，内容一换，Safari 头一遍排版当它们是空的，页面变矮，滚动位置就被截短。先按原来的高度撑着，画完再放开（浏览器自己的滚动补偿在样式里关了，走势图是后画的，它会补错）
   for(const[e,y]of hold)e.style.minHeight=y+'px';
   band.innerHTML=b;app.innerHTML=(err?`<p class="card">${esc(err)}</p>`:'')+m;flip=false;sat=-1;padOn();
-  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
+  if(ms&&$('#met'))$('#met').scrollLeft=ms;if(S.form&&v=='play')fOut();charts();if(hold[0]){app.offsetHeight;for(const[e]of hold)e.style.minHeight='';if(Date.now()<up)scrollTo({top:0,behavior:noMove()?'auto':'smooth'});else if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}
   // 原来有焦点的按钮被换掉了：回到同一个按钮，没有了就落在面板或标题上，不掉回页面开头。容器不画焦点框
   if(f&&!f.isConnected){try{if(key)[...document.querySelectorAll(key)].find(e=>e.offsetParent)?.focus({preventScroll:true})}catch{}if(document.activeElement==document.body){const e=$('.pan')||$('#band h2')||app;e.tabIndex=-1;e.style.outline='0';e.focus({preventScroll:true})}}
   dSave();fx?.();awake(!!g&&!S.form);hSync()}
@@ -29,6 +29,8 @@ function swOn(){const c=navigator.serviceWorker,v=$('meta[name=ver]')?.content;i
 // 记分时保持屏幕常亮（浏览器不支持就跳过）。半小时没人碰、也没有新记录，多半是忘了结算，就不再占着，免得亮到没电
 let wl=null,wp=false,busyT=Date.now();async function awake(on){on=on&&Date.now()-busyT<18e5;try{if(on&&!wl&&!wp&&navigator.wakeLock&&document.visibilityState=='visible'){wp=true;wl=await navigator.wakeLock.request('screen').finally(()=>wp=false);wl.onrelease=()=>wl=null}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 const awk=()=>awake(document.body.classList.contains('is-live'));addEventListener('pointerdown',()=>{busyT=Date.now();if(!wl)awk()},{passive:true,capture:true});setInterval(()=>{if(wl)awk()},6e4);
+// 记完一局滚回牌桌：滚的路上又重画了，就接着滚。手一碰屏幕就不管了
+let up=0;for(const t of['pointerdown','wheel','keydown'])addEventListener(t,()=>up=0,{passive:true,capture:true});
 const typing=()=>document.activeElement?.matches?.('#app input,#app select,#band input,#band select');
 let must=false; // 正在填的内容已经作废时，不等输入框失去焦点，直接刷新
 const soft=()=>typing()&&!must?dirty=true:render();
@@ -111,7 +113,7 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
   ab4:async()=>{A.hand('abort');await A.commit()},pao:v=>{const w=curW();w.pao=w.pao==+v?null:+v},iam:v=>{me=v;try{localStorage.setItem('me',me)}catch{}},
   seat:v=>{const h=S.hand,i=+v,W=()=>{const d=S.dft;S.dft=null;return{han:0,fu:30,...d,p:i}};
     if(!h||h.type=='abort'||h.type=='adj')A.ri(i);
-    else if(h.type=='tsumo'){const k=okT(h.w[0]);h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i,...(h.w[0].tk?{tk:h.w[0].tk.filter(t=>!tkHad({p:i}).includes(t))}:{}),...(h.w[0].yaku?{yaku:h.w[0].yaku.map(y=>/^[天地]和$/.test(y)?replay(cut(lg(),h.at)).st.k%lg().mode==i?'天和':'地和':y)}:{})}:W()];if(h.w[0])k?reT(h.w[0]):S.ri.includes(i)?addRi(h.w[0]):noRi(h.w[0])}
+    else if(h.type=='tsumo'){const k=byT(h.w[0]);h.w=h.w[0]?.p==i?[]:[h.w[0]?{...h.w[0],p:i,...(h.w[0].tk?{tk:h.w[0].tk.filter(t=>!tkHad({p:i}).includes(t))}:{}),...(h.w[0].yaku?{yaku:h.w[0].yaku.map(y=>/^[天地]和$/.test(y)?replay(cut(lg(),h.at)).st.k%lg().mode==i?'天和':'地和':y)}:{})}:W()];if(h.w[0])k?reT(h.w[0]):S.ri.includes(i)?addRi(h.w[0]):noRi(h.w[0])}
     else if(h.type=='ron'){if(h.w.some(w=>w.p==i)){h.w=h.w.filter(w=>w.p!=i);h.cur=0}else if(h.loser==i)h.loser=null;else if(!h.w.length||h.loser!=null){h.w=[...h.w,W()];h.cur=h.w.length-1;h.ym=false}else h.loser=i}
     else if(h.type=='draw'){if(h.nm)h.nagashi=tog(h.nagashi,i);else if(!S.ri.includes(i))h.tenpai=tog(h.tenpai,i);else toast('立直的人自动算听牌')}
     else if(h.type=='chombo')h.p=h.p==i?null:i},
@@ -144,12 +146,12 @@ const A={...dexA,...CA,...BA,...EA,...HA,...TA,...SA,...FA,...MA,...PA,...OA,
     let ch='';const x=await save('games/'+g.id,()=>{const c=lg();if(!c||sig(c)!=sg0)return null;if(at==null&&!['adj','chombo'].includes(r.type)&&so(c.ri)!=so(r.riichi))throw{code:'ri'};
       return{...strip(c),...(l=>c.status=='done'?{rounds:l,final:reFin(c,l)}:{rounds:l,ri:at==null&&r.type!='adj'?[]:c.ri||[]})(at==null?[...(c.rounds||[]),r]:(()=>{const f=tlFix(c,{...c,rounds:c.rounds.map((q,i)=>i==at?r:q)},at);ch=chT(f);return f.g.rounds})())}});
     if(!x&&S.hand)delete S.hand.sent;
-    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}scrollTo({top:0,behavior:noMove()?'auto':'smooth'})}},
+    if(x){if(at!=null)endHand();else S.hand=null;syncRi();S.nd=null;if(at==null){unTo([]);toast('已记下',null,1600)}else if(ch)toast('已改好。'+ch,null,8000);else if(!fx)toast('已改好，后面的点数一起重算了');else{const n=games.find(q=>q.id==fx);was&&n&&!fin(n,replay(n))?toast('已改好。照新的点数，这一场还没打完',['reopen','<span class="nb">接着打</span>',fx],15000):toast('已改好，终局点数一起重算了')}up=Date.now()+3e3}},
   // v 是按钮画出来时的局数：点下去之前别人又记了一局，就不动
   undo:async v=>{const w=busy;await idle();const g=lg(),n=g?.rounds?.length||0;if(n<+v)return w||toast('这一局已经撤销了');if(!n)return;if(+v!=n)return toast('后面又有新的记录，没有撤销');
     const l=g.rounds[n-1],nk=n==midG(g)?'开头':kn(replay(g).h[n-1].b,g.mode),sg0=sig(g),x=await save('games/'+g.id,()=>{const c=lg();return!c||sig(c)!=sg0?null:{...strip(c),rounds:c.rounds.slice(0,-1),ri:l.type=='adj'?c.ri||[]:[...((l.type=='chombo'?l.ri0:l.riichi)||[])]}});
-    if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l,s:g.seats+''}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`,['redo','恢复',''],8000)}},
-  redo:async()=>{await idle();const g=lg(),q=g&&un(g);if(!q)return;hush=true;const x=await save('games/'+g.id,()=>{const c=lg();return!c||un(c)!=q?null:{...strip(c),rounds:[...(c.rounds||[]),q.r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.filter(o=>o!=q));S.hand=null;syncRi()}},
+    if(x){unTo([...undone.filter(q=>q.id==g.id&&q.n>=n),{id:g.id,n:n-1,r:l,s:g.seats+'',k:replay(g).h[n-1].b.k,u:g.rule}]);S.hand=null;syncRi();toast(`已撤销${nk}的记录`,['redo','恢复',''],8000)}},
+  redo:async()=>{await idle();const g=lg(),q=g&&un(g);if(!q)return;hush=true;let m='';const x=await save('games/'+g.id,()=>{const c=lg();if(!c||un(c)!=q)return null;let r=q.r;if(q.u)[r,m]=tlMove(r,r,{k:q.k},q.u,replay(c).st,c.rule,c.mode);return{...strip(c),rounds:[...(c.rounds||[]),r],ri:q.r.type=='adj'?c.ri||[]:[]}},'已恢复');hush=false;if(x){unTo(undone.filter(o=>o!=q));S.hand=null;syncRi();if(m)toast('已恢复。'+chT({g:lg(),ch:[[q.n,m]]}),null,8000)}},
   finish:()=>{const g=lg();if(g.task)return tkFin();const sc=endSc(g);S.form={kind:'finish',id:g.id,sig:sig(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:sc.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};scrollTo(0,0)},
   quick:()=>{const n=S.mode;S.form={kind:'new',mode:n,len:S.len,rule:rule(n),seats:[...Array(n)].map((_,i)=>S.seats[i]||''),sc:Array(n).fill(''),date:'',note:''};scrollTo(0,0)},
   edit:v=>{const g=games.find(g=>g.id==v);S.form={kind:'edit',id:v,sig:sig(g),wh:whole(g),mode:g.mode,len:g.len,rule:g.rule,seats:g.seats,sc:g.final.map(x=>x/100),date:local(g.ts),d0:local(g.ts),note:g.note||''};location.hash='play'},

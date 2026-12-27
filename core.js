@@ -138,7 +138,9 @@ function apply(st,r,n,rule){
 function parts(g,{r,b,d}){
   if(r.type=='adj')return null;const n=g.mode,D=b.k%n,f=o=>apply({...b,...o},{...r,riichi:[]},n,g.rule).d,a=f({honba:0,sticks:0}),h=f({sticks:0}),W=(r.w||[]).map(w=>w.p),N=r.nagashi||[],
     nm=(p,x)=>r.type=='draw'?N.length?(x>0?'流局满贯':D==p?'庄家付':'付'):x>0?'听牌':'没听':r.type=='chombo'?p==r.p?'错和':'收赔点':W.includes(p)?D==p?'庄家和牌':'和牌':p===r.loser?'放铳':(r.w||[]).some(w=>w.pao==p)?'包牌':D==p?'庄家付':'付';
-  return d.map((v,p)=>{const z=(r.riichi||[]).includes(p)?-1000:0,s=v-h[p]-z;return[[nm(p,a[p]),a[p]],[b.honba+' 本场',h[p]-a[p]],[`立直棒 ${s/1000} 根`,s],['自己立直',z]].filter(x=>x[1])});
+  // 自己和了、又要替别人包牌的：两笔分开写
+  const own=p=>W.includes(p)&&r.w.some(w=>w.pao==p&&w.p!=p)?apply({...b,honba:0,sticks:0},{...r,riichi:[],w:r.w.filter(w=>w.p==p)},n,g.rule).d[p]:null;
+  return d.map((v,p)=>{const z=(r.riichi||[]).includes(p)?-1000:0,s=v-h[p]-z;const y=own(p);return[...(y==null?[[nm(p,a[p]),a[p]]]:[[nm(p,y),y],['包牌',a[p]-y]]),[b.honba+' 本场',h[p]-a[p]],[`立直棒 ${s/1000} 根`,s],['自己立直',z]].filter(x=>x[1])});
 }
 function replay(g){let st=init(g.mode,g.rule);const T=g.task,L=g.rounds||[],tk=[[],[]];let end=null;const h=L.map((r,i)=>{const b=st,o=apply(st,r,g.mode,g.rule);st=o.st;if(!T)return{r,b,...o};
     if(st.k>=2*g.mode)st=o.st={...st,k:0,lap:(st.lap||0)+1}; // 任务麻将打完南四局回到东一局
@@ -334,21 +336,22 @@ const tlCx=(st,r,p,n)=>({ts:r.type=='tsumo',rw:Math.floor(st.k/n)%4,sw:(p-st.k%n
 // 场况变了（补了立直、换了人、换了庄），照牌重算这一手。ri 是现在有没有立直。没有役了，或者副露了还立直，返回 null
 function tlRe(w,o,rule,ri){const q=tlP(w.tl);if(!q||ri&&q.m.some(x=>x.k!='a'))return null;let ex=(w.yaku||[]).filter(y=>SITY.includes(y)).map(y=>/^[天地]和$/.test(y)?o.sw?'地和':'天和':y);
   if(!ri)ex=ex.filter(y=>!/立直|一发/.test(y));else if(!ex.some(y=>/立直/.test(y)))ex.unshift('立直');const r=handY({...o,...q,ex,dora:w.dora||0},rule);return r&&!r.no?r:null}
-/* 改了前面某一局、改了开头或座位，后面几局的庄和场可能跟着变：照牌算的几手按新的场风自风重算。a 是改之前的，b 是改好的，两边的局一一对应，at 是正在改的那一局。
-   原来就和牌对不上的（手动改过）不动；重算后没有役了，番符不动，只把牌拿掉。返回改好的对局和重算了哪几局 */
-function tlFix(a,b,at){
-  if(!(b.rounds||[]).some(r=>r.w?.some(w=>w.tl)))return{g:b,ch:[]};const n=b.mode,H=replay(a).h,rounds=[],ch=[];
-  b.rounds.forEach((r,i)=>{const o=a.rounds[i];if(i==at||!o?.w||!r.w?.some(w=>w.tl))return rounds.push(r);const st=replay({...b,rounds}).st;
-    rounds.push({...r,w:r.w.map((w,j)=>{const v=o.w[j];if(!w.tl||!v||!tlOk(v,tlCx(H[i].b,o,v.p,n),a.rule))return w;const c=tlCx(st,r,w.p,n);if(tlOk(w,c,b.rule))return w;const x=tlRe(w,c,b.rule,(r.riichi||[]).includes(w.p)),{tl,dora,open,...y}=w;if(!ch.includes(i))ch.push(i);
-      return x?{...y,yaku:x.yaku,han:x.han,fu:x.fu,...(x.dora?{dora:x.dora}:{}),...(x.open?{open:true}:{}),tl}:{...y,...(dora?{dora}:{}),...(open?{open}:{})}})})});
-  return{g:{...b,rounds},ch}}
+/* 一局里的几手和牌，从场况 a、规则 ra 换到场况 b、规则 rb：照牌算的按牌重算，只点了役种的按新规则重算番数。o 是换之前的这一局。
+   原来就对不上的（手动改过）不动。返回 [改好的一局, 怎么变的]：'' 没变，'w' 换了风，'r' 换了规则，'n' 换了以后没有役，原样留着让人去改 */
+function tlMove(r,o,a,ra,b,rb,n){let m='';if(!r.w)return[r,m];const w=r.w.map((w,j)=>{const v=o.w?.[j];if(!v)return w;
+    if(!w.tl||!tlP(w.tl)){const h=w.yaku?.length&&yakuHan(w,ra)==w.han?yakuHan(w,rb):w.han;if(h==w.han)return w;m||='r';return{...w,han:h}}
+    const p=tlCx(a,o,v.p,n),c=tlCx(b,r,w.p,n);if(!tlOk(v,p,ra)||tlOk(w,c,rb))return w;const x=tlRe(w,c,rb,(r.riichi||[]).includes(w.p));if(!x){m='n';return w}if(m!='n')m=p.sw!=c.sw||p.rw!=c.rw?'w':m||'r';
+    const{dora,open,...y}=w;return{...y,yaku:x.yaku,han:x.han,fu:x.fu,...(x.dora?{dora:x.dora}:{}),...(x.open?{open:true}:{})}});return[w.some((x,j)=>x!=r.w[j])?{...r,w}:r,m]}
+/* 改了前面某一局、改了开头、座位或规则，后面几局的庄和场可能跟着变，一局一局换过去。a 是改之前的，b 是改好的，两边的局一一对应，at 是正在改的那一局。返回改好的对局和变了的几局 [第几局, 怎么变的] */
+function tlFix(a,b,at){const ch=[];if(!(b.rounds||[]).some(r=>r.w?.some(w=>w.tl||w.yaku?.length)))return{g:b,ch};const H=replay(a).h,rounds=[];
+  b.rounds.forEach((r,i)=>{const o=a.rounds[i];if(i==at||!o?.w||!r.w)return rounds.push(r);const[q,m]=tlMove(r,o,H[i].b,a.rule,replay({...b,rounds}).st,b.rule,b.mode);rounds.push(q);if(m)ch.push([i,m])});return{g:{...b,rounds},ch}}
 // 差一张和牌时，听哪些牌（自己已经用掉四张的不算）
 const waitH=o=>TN.map((_,t)=>t).filter(t=>!(o.n==3&&t>0&&t<8)&&handY({...o,w:t},{}));
 
 /* ---------- 把别处记的战绩认出来：一行一场 ----------
    认三种写法：先一行名字、下面每行各人的数（Excel 常见）；每行“名字 数”成对写（备忘录、聊天记录常见）；这里“复制成表格”的原样贴回来。
    拿不准就说没认出来，不猜：悄悄存错一场，比少存一场麻烦得多。roster 是名单里已有的名字。
-   返回 [{n 行号, s 原文, names, v, p 同一场写着的得分, day [年,月,日], hm [时,分], len, nd 表里这一行没写日期（2：上面还有没认出来的行）, seat 座位是不是知道, miss 四个人的表里空着一家, err}] */
+   返回 [{n 行号, s 原文, names, v, p 同一场写着的得分, day [年,月,日], hm [时,分], len, nd 表里这一行没写日期，up 它上面没认出来的行, seat 座位是不是知道, miss 四个人的表里空着一家, err}] */
 const OLD_LAB=/^(日期|日付|星期几?|礼拜|曜日|周几|week(day)?|年月日|月日|时间|時間|时刻|日子|场次|場次|场数|場数|局数|回数|对局|対局|序号|编号|类型|规则|ルール|备注|備考|メモ|地点|场地|会場|date|time|day|game|round|memo|note|no\.?|#)$/i,OLD_DC=/^(日期|日付|年月日|月日|时间|時間|date|day)$/i,
   OLD_SUM=/^(本[月周週日年季场場]|今[年日天]|全[年部]|[当當][日天月]|[上下]半年|\d{1,2}月|第?[一二三四1-4]季度?|最[终終]|[总總総]|共)*([合小][计計]|[总總総]([计計分和]|得分|积分|積分|成绩|成績)?|[累共][计計]|[累总總総][积積]|トータル|通算|平均|均分|排名|[顺順]位|[検检][查査]|结余|最[终終]|[计計]|total|sum|avg|average)(得分|分[数數]|点[数數]|[点點分]|pts?)?$/i,
   OLD_WK=/(周|星期|礼拜)[一二三四五六日天]$|[月火水木金土日]曜日?$/,OLD_POS=/^(第?[1-4一二三四][位着]|[东南西北東]家|起家|[庄莊]家|トップ|ラス|第?\d{1,3}[场場回局]|第[一二三四五六七八九十]+[场場回局])$/,OLD_OFF=/^(-+|\/|无|没来|没打|休)$/,OLD_MD=/^\d{1,2}[-\/.月]\d{1,2}[日号]?$/;
@@ -416,12 +419,12 @@ function oldRows(text,now,roster=[]){
     let R=cells?cells.filter(x=>x!=lead&&!oldHm(x)&&!OLD_POS.test(x)):q;const pr=[],lb=q.slice(0,k0);R=R.filter((x,j)=>!(j&&/^[东南西北東庄]$/.test(x)&&known(R[j-1])&&isN(R[j+1])));
     for(let j=0;j<R.length-1;j++)if(known(R[j])&&isN(R[j+1])){pr.push([R[j],oldNum(R[j+1]),oldNum(R[j+2])]);j++}
     if((pr.length>2?lb:q).some(x=>OLD_SUM.test(x))||OLD_SUM.test(lb.join('')))return;
-    let G=null;if(row.err);else if(pr.length>2){G=pr;const p=pr.map(x=>x[2]);if(!p.includes(null)&&oldZ(p)&&!oldZ(pr.map(x=>x[1])))row.p=p}
+    let G=null;if(row.err){row.names=head.c.map(x=>x[0]);row.v=head.c.map(([,j])=>oldNum(P[j]||''))}else if(pr.length>2){G=pr;const p=pr.map(x=>x[2]);if(!p.includes(null)&&oldZ(p)&&!oldZ(pr.map(x=>x[1])))row.p=p}
     else if(!head)row.err='没认出名字和点数';
     else if(head.odd)row.err=`第 ${head.n} 行像是换了一组名字，和前面都不一样。真换了人就分开贴`;
-    else if(P&&head.c){const off=c0==0&&lead&&D((P[0]||'').split(/\s+/)[0])?1:0;G=head.c.map(([c,j])=>[c,P[j+off]||'']);const e=G.filter(x=>!x[1]);if(G.length==4&&e.length==1)row.miss=true;G=G.filter(([,x])=>x&&!OLD_OFF.test(x));const x=G.find(([,x])=>!isN(x));if(x){row.err=`“${x[1]}”不是数`;G=null}else G=G.map(([c,x])=>[c,oldNum(x)])}
+    else if(P&&head.c){const off=c0==0&&lead&&D((P[0]||'').split(/\s+/)[0])?1:0;G=head.c.map(([c,j])=>[c,P[j+off]||'']);const e=G.filter(x=>!x[1]);if(G.length==4&&e.length==1)row.miss=true;G=G.filter(([,x])=>x&&!OLD_OFF.test(x));const x=G.find(([,x])=>!isN(x));if(x){row.err=`“${x[1]}”不是数`;row.names=G.map(x=>x[0]);row.v=G.map(x=>oldNum(x[1]));G=null}else G=G.map(([c,x])=>[c,oldNum(x)])}
     else{let v=q.map(oldNum);if(v.includes(null))row.err='没认出名字和点数';else{if(v.length==head.w.length+1&&(head.lead||Number.isInteger(v[0])&&Math.abs(v[0])<100&&v[0]==Math.min(...v.map(Math.abs))))v=v.slice(1);if(v.length!=head.w.length)row.err=`有 ${v.length} 个数，名字有 ${head.w.length} 个`;else G=head.w.map((c,j)=>[c,v[j]])}}
-    if(G){if(!G.length)return;if(head)head.k++;if(pr.length<3&&!lead&&!hx)row.nd=out.some(x=>x.err)?2:1;row.names=G.map(x=>x[0]);row.v=G.map(x=>x[1]);if(G.length<3||G.length>4)row.err=G.length<3?`只有 ${G.length} 个数`:`有 ${G.length} 个人的数，一场是三家或四家`;else if(new Set(row.names).size<G.length)row.err='同一个人写了两次';
+    if(G){if(!G.length)return;if(head)head.k++;if(pr.length<3&&!lead&&!hx){row.nd=1;const up=out.filter(x=>x.err&&/\d/.test(x.s));if(up.length)row.up=up}row.names=G.map(x=>x[0]);row.v=G.map(x=>x[1]);if(G.length<3||G.length>4)row.err=G.length<3?`只有 ${G.length} 个数`:`有 ${G.length} 个人的数，一场是三家或四家`;else if(new Set(row.names).size<G.length)row.err='同一个人写了两次';
 }
     out.push(row)});
   flush();oldYears(ds,now);for(const r of out)if(r.w){if(!r.err&&r.w.every(x=>x>=0)&&new Set(r.w).size==r.w.length){const o=r.w.map((_,j)=>j).sort((a,b)=>r.w[a]-r.w[b]);r.names=o.map(j=>r.names[j]);r.v=o.map(j=>r.v[j]);if(r.p)r.p=o.map(j=>r.p[j]);r.seat=true}delete r.w}
@@ -433,7 +436,7 @@ const oldZ=v=>{const m=Math.max(...v.map(x=>v.filter(y=>y==x).length));return v.
    少几根立直棒算作供托，归一位。认不出就说差在哪 */
 function oldFit(v,r){
   const n=v.length,T=r.start*n,s=v.reduce((a,b)=>a+b,0),mx=Math.max(...v.map(Math.abs)),nf=x=>x.toLocaleString('en-US'),far=f=>f.some(x=>x>2e5||x< -1e5);
-  if(v.includes(null))return{err:'有的点数不是数'};
+  if(v.includes(null))return{err:'有的点数不是数'};if(v.every(x=>!x))return{err:'几家都是 0，像是还没填'};
   for(const k of[1,100,1000]){const f=v.map(x=>Math.round(x*k)),q=T-f.reduce((a,b)=>a+b,0);if(f.every(x=>x%100==0)&&q>=0&&q<=4000&&q%1000==0){if(q)f[f.indexOf(Math.max(...f))]+=q;return far(f)?{err:'点数大得不像一场'}:{final:f,gap:q}}}
   if(oldZ(v)&&mx>=150)for(const k of[1,100]){const f=v.map(x=>Math.round(x*k)+r.start);if(mx*k>=1000&&f.every(x=>x%100==0)&&!far(f))return{final:f,gap:0}}
   if(oldZ(v)){const u=r.uma.map((x,i)=>x+(i?0:(r.ret-r.start)*n/1000)),o=v.map((_,i)=>i).sort((a,b)=>v[b]-v[a]||a-b),f=[],av=l=>l.reduce((a,x)=>a+x,0)/l.length;o.forEach((i,j)=>f[j]=Math.round((v[i]-(r.tie=='split'?av(u.filter((_,m)=>v[o[m]]==v[i])):u[j]))*10)*100+r.ret);
@@ -444,14 +447,19 @@ function oldFit(v,r){
 /* 按这套规则，哪几行不是单独的一场：上一行写点数、这一行写同一场的得分；没写“合计”的合计。
    返回每行一个标记：'' 单独一场，'dup' 和旁边那行是同一场，别的是说明 */
 function oldMarks(rows,r){
-  const F=rows.map(x=>x.err?null:oldFit(x.v,r)),P=rows.map((x,i)=>!F[i]||F[i].err?null:F[i].pt?x.v:settle(F[i].final,r).pt),mk=rows.map(()=>''),near=(a,b)=>a.names.length==b.names.length&&a.names.every(x=>b.names.includes(x)),to=(a,b,v)=>a.names.map(x=>v[b.names.indexOf(x)]);
+  const F=rows.map(x=>x.err?null:oldFit(x.v,r)),P=rows.map((x,i)=>!F[i]||F[i].err?null:F[i].pt?x.v:settle(F[i].final,r).pt),mk=rows.map(()=>''),B=[],near=(a,b)=>a.names.length==b.names.length&&a.names.every(x=>b.names.includes(x)),to=(a,b,v)=>a.names.map(x=>v[b.names.indexOf(x)]);
   rows.forEach((x,i)=>{if(x.err)return;const a=rows[i-1],z=oldZ(x.v)&&!!(F[i].pt||F[i].err);
     if(a&&!a.err&&!mk[i-1]&&near(x,a)&&x.day+''==a.day+''&&!(x.hm&&a.hm&&x.hm+''!=a.hm+'')){const za=!!F[i-1].pt,y=to(x,a,a.v);
       if(y.every((q,j)=>q==x.v[j]))return void(mk[i]='dup');
       if(z!=za&&(z?P[i-1]:P[i])){const[p,q]=z?[x.v,to(x,a,P[i-1])]:[y,P[i]],same=p.every((c,j)=>Math.abs(c-q[j])<.06),v=z?y:x.v,ord=p.every((c,j)=>p.every((d,m)=>(c-d)*(v[j]-v[m])>=0));
         if(same)return void(mk[z?i:i-1]='dup');if(z&&ord)return void(mk[i]='像是上一行那场的得分，但和规则算出来的不一样')}}
-    if(!oldZ(x.v))return;const t=Object.create(null),u=Object.create(null);for(let j=i-1,k=0;j>=0;j--){if(mk[j]||!P[j])continue;k++;rows[j].names.forEach((n,m)=>{t[n]=(t[n]||0)+P[j][m];u[n]=(u[n]||0)+rows[j].v[m]});if(k>1&&[t,u].some(t=>x.names.every((n,m)=>Math.abs((t[n]||0)-x.v[m])<.06)))return void(mk[i]='和上面几场加起来一样，像是合计')}
-    // 上面有写错的行，合计就对不上了：把错的那几行也加进去，错几行就许几列对不上，别的列都对得上就是合计。连数都没认出来的（nd 是 2）没法加，最后一行就当合计。后面还有认得出的场就不算
-    const ok=rows.slice(0,i).filter((_,j)=>P[j]&&!mk[j]),bad=rows.slice(0,i).filter((o,j)=>o.v&&F[j]?.err),tot=()=>(x.nd==2||bad.length)&&!P.some((p,j)=>j>i&&p)&&(x.nd==2||[t,u].some(t=>x.names.filter((n,m)=>Math.abs((t[n]||0)+bad.reduce((a,o)=>a+(o.v[o.names.indexOf(n)]||0),0)-x.v[m])<.06).length>=Math.max(2,x.names.length-bad.length)));if(x.nd&&(i>1&&ok.length>1&&!ok.some(o=>oldZ(o.v))||tot()))mk[i]='像是合计。真是一场，就在这一行前面写上日期'});
+    if(!oldZ(x.v))return;
+    /* 从这一行往上一场一场加，加到和这一行一样，它就是合计。中间有写错的行，错几行就许几列对不上；有一格没认出来的，那一列不比。
+       点数的表里没写日期的一行得分，上面不止一场，也是合计。实在没法比的，只有最后一行当合计，不猜 */
+    const t=Object.create(null),u=Object.create(null),add=(t,o,v)=>o.names.forEach((n,m)=>t[n]=v[m]==null||t[n]===null?null:(t[n]||0)+v[m]),big=v=>Math.max(...v.map(Math.abs))>=150&&!oldZ(v);let k=0,e=0,pts=true,no=false;
+    for(const o of x.up?[...rows.slice(0,i),...x.up].sort((a,b)=>b.n-a.n):rows.slice(0,i).reverse()){const j=o.err?-1:rows.indexOf(o);if(mk[j])continue;k++;if(!o.v){no=true;break}if(F[j]?.err)e++;if(!big(o.v))pts=false;
+      add(u,o,o.v);add(t,o,P[j]||(!big(o.v)?o.v:j<0?o.v.map(()=>null):B[j]||=(m=>settle(o.v.map(y=>y*m),r).pt)(Math.max(...o.v)>=2000?1:100)));
+      if(k>1&&[t,u].some(t=>{const K=x.names.filter(n=>t[n]!==null),h=K.filter(n=>Math.abs((t[n]||0)-x.v[x.names.indexOf(n)])<.06).length;return h==x.names.length||x.nd&&h>1&&K.length-h<=e&&(e>0||K.length<x.names.length)}))return void(mk[i]=e||x.up?'像是合计。真是一场，就在这一行前面写上日期':'和上面几场加起来一样，像是合计')}
+    if(x.nd&&k>1&&(pts&&!no||i==rows.length-1&&(no||x.names.filter(n=>u[n]!==null).length<2)))mk[i]='像是合计。真是一场，就在这一行前面写上日期'});
   return mk;
 }
