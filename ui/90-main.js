@@ -207,7 +207,7 @@ let daT;document.addEventListener('input',e=>{const t=e.target,k=t.dataset.c,i=+
   // 日期是一格一格填的，停手半秒再算，免得填到一半就换
   else if(k=='da'||k=='db'){S[k]=v;clearTimeout(daT);daT=setTimeout(render,500);return}
   else{if(k=='ft'&&v=='pick'&&!S.da&&!S.db){const l=done(),z=l.at(-1);if(z){S.db=dkey(z.ts);S.da=dkey(l.find(g=>g.ts>=z.ts-6*864e5).ts)}}if(k=='fg'&&v=='pick'&&S.fg)S.gp=S.fg.split(',');return S[k]=v,render()}dSave()});
-matchMedia('(min-width:1000px)').addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
+for(const w of[760,1000])matchMedia(`(min-width:${w}px)`).addEventListener('change',()=>soft()); // 单栏、两栏的内容位置不同
 // 改了规则没点保存就走开：提一句，点一下就存上。没填对的不提
 const pic=p=>p?.catch(e=>{toast('这张图没画出来，刷新后再试一次');throw e});
 let rLeft=null;function ruleLeft(){const c={};for(const n of[4,3])if(S.rd[n]){const r=ruleOf(S.rd[n]);if(!ruleBad(n,r)&&JSON.stringify(ruleOf(rule(n)))!=JSON.stringify(r))c['r'+n]=r}const k=Object.keys(c);if(!k.length)return;rLeft=c;setTimeout(()=>toast(`改过的${k.length>1?'':k[0]=='r4'?'四麻':'三麻'}规则还没有保存`,['svr','保存',''],12000))}
