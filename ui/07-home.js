@@ -2,6 +2,9 @@
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(!/Android/.test(UA)&&navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),
   // 认得出名字的几个 App；另外 iPhone 上不带 Safari 字样的、安卓上带 wv 的，也都是 App 里的网页
   INAPP=/MicroMessenger|\bQQ\/|Weibo|DingTalk|\bLine\/|FBA[NV]|Instagram|; wv\)/i.test(UA)||IOS&&!navigator.standalone&&!/Safari\//.test(UA); // 从主屏幕打开的也不带 Safari 字样，那不算
+// LINE 认一个参数：带着它的网址会跳到外面的浏览器打开。点过了还停在 LINE 里，就只好说怎么点菜单；到了浏览器里把参数去掉
+const LN=/\bLine\//i.test(UA),LN1=/[?&]openExternalBrowser=1/.test(location.search),outB=LN&&!LN1?'<button data-a="outb">用浏览器打开</button>':'',MENU=LN?'点屏幕边上的菜单':'点右上角的“…”';
+if(LN1&&!LN)history.replaceState(history.state,'',location.pathname+location.hash);
 const homed=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 // 安卓和电脑上的 Chrome 会给一个安装的机会，先收着，等人点了“安装”再用
 let canAdd=null;
@@ -18,7 +21,7 @@ function homeTip(){
   // 战绩只在这台设备上：攒了二十场没备份就提醒一次，说了“以后再说”再等二十场
   const lf=bkLeft(),bt=lf>=20&&done().length-(bkGet().s||0)>=20?C(`有 ${lf} 场还没有备份`,'战绩只存在这台设备的浏览器里。存一份文件，换手机、清过数据都找得回来。','<div class="row"><button class="go" data-a="bk">下载备份</button><button class="tx" data-a="bklt">以后再说</button></div>'):'';
   if(homed())return bt;
-  if(INAPP)return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。点右上角的“…”，选择用浏览器打开。',done().length?'<div class="row"><button data-a="go" data-v="rules-b">把记过的带过去</button></div>':'');
+  if(INAPP){const b=outB.replace('<button','<button class="go"')+(done().length?'<button data-a="go" data-v="rules-b">把记过的带过去</button>':'');return C('换到浏览器里打开','在这个 App 里记的战绩可能留不住。'+(outB?'':MENU+'，选择用浏览器打开。'),b&&`<div class="row">${b}</div>`)}
   if(tipOff())return bt;const n=games.length,no='<button class="tx" data-a="notip">不用了</button>';
   if(bt&&canAdd)return bt;
   if(canAdd)return C('装到桌面上','像 App 一样打开，断网也能记。',`<div class="row"><button class="go" data-a="addhome">安装</button>${no}</div>`);

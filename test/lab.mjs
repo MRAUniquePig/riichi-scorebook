@@ -10,7 +10,7 @@ const wait=ms=>new Promise(z=>setTimeout(z,ms)),live=new Set();
 http.createServer(async(q,r)=>{const u=new URL(q.url,'http://x');
   if(u.pathname=='/ctl'){for(const[k,v]of u.searchParams)F[k]=+v;if(F.cut){for(const s of live)s.destroy();live.clear()}return r.end('ok')}
   if(u.pathname=='/'){r.setHeader('content-type','text/html; charset=utf-8');return r.end(fs.readFileSync(new URL('./sync.html',import.meta.url),'utf8').replace('@@K@@',up.k))}
-  const W=u.pathname.match(/^\/web\/(index\.html|tiles\.css|[\w-]+\.png|manifest\.webmanifest)?$/);if(W){const f=W[1]||'index.html';r.setHeader('content-type',{html:'text/html; charset=utf-8',css:'text/css'}[f.split('.').pop()]||'application/octet-stream');return r.end(fs.readFileSync(new URL('../docs/'+f,import.meta.url)))}
+  const W=u.pathname.match(/^\/web\/(index\.html|tiles\.css|demo\.js|[\w-]+\.png|manifest\.webmanifest)?$/);if(W){const f=W[1]||'index.html';r.setHeader('content-type',{html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript'}[f.split('.').pop()]||'application/octet-stream');return r.end(fs.readFileSync(new URL('../docs/'+f,import.meta.url)))}
   if(u.pathname.startsWith('/web/')){r.statusCode=404;return r.end()}
   if(F.cut)return q.socket.destroy();
   // 每台“手机”带着自己的 ?d=编号 打开页面，按编号拖慢或丢回应

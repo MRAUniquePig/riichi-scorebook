@@ -67,7 +67,7 @@ const isGu=g=>!!guest?.gs?.includes(g),GG=id=>{const u=guest?.gs?.find(g=>g.id==
 const nth=g=>(isGu(g)?guest.gs:done()).filter(q=>dkey(q.ts)==dkey(g.ts)&&(q.ts<g.ts||q.id==g.id)).length,hmg=g=>g.nt?`第 ${nth(g)} 场`:hm(g.ts),hmng=g=>g.nt?hmg(g):hmn(g.ts);
 function vGuest(h){const[v,at]=h.split('/');if(guest?.k!=v){openGuest(v);return['<p class="crumb">正在打开朋友发来的对局…</p>','']}
   if(!guest.gs)return guest.bad?lost('这个链接打不开',v[2]=='z'&&!window.DecompressionStream?'这台手机的系统太旧，请朋友改发战绩图':'可能复制时少了一截，请朋友再发一次','play','去我的战绩本'):['<p class="crumb">正在打开朋友发来的对局…</p>',''];
-  const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(class="ln" )?(href="#|data-v=")g-([\w-]+)"/g,(m,ln,a,id)=>{const i=gs.findIndex(g=>g.id==id);return ln||i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?'$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先点右上角的“…”，用浏览器打开这一页再存。</p>':'$&');
+  const gs=guest.gs,g=gs.length<2?gs[0]:gs[+at],x=s=>s.replace(/<a href="#p-[^"]*">/g,'<a>').replace(/(class="ln" )?(href="#|data-v=")g-([\w-]+)"/g,(m,ln,a,id)=>{const i=gs.findIndex(g=>g.id==id);return ln||i<0?m:`${a}${v}/${i}"`}).replace('自己也记一本</a></span>',INAPP?`$&<p class="dim">在这个 App 里存的可能留不住。想长期存，先${outB?'':MENU+'，'}用浏览器打开这一页再存。</p>${outB}`:'$&');
   if(g?.status=='live')return vTake(g);
   if(at&&g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>',`<a href="#${v}">这 ${gs.length} 场</a>`),x(m)]}
   if(g){const[b,m]=vGame(g);return[x(b).replace('<a href="#log">记录</a>','<b class="gs">朋友发来的一场</b>'),x(m)]}
